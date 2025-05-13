@@ -1,0 +1,152 @@
+const db = require("../config/db");
+
+exports.createExam = async (req, res) => {
+    try {
+      const { examId, examName, examDates,dueDate } = req.body;
+  
+      const [examResult] = await db.promise().query(
+        "INSERT INTO exams (exam_id, exam_name) VALUES (?, ?)",
+        [examId, examName,dueDate]
+      );
+  
+      const examDbId = examResult.insertId;
+  
+      const insertPromises = examDates.map(date => {
+        return db.promise().query(
+          "INSERT INTO exam_dates (exam_id, exam_date, exam_duty_count, reliever_duty_count) VALUES (?, ?, ?, ?)",
+          [
+            examDbId,
+            date.examDate,
+            date.examDuty ?? 0,
+            date.relieverDuty ?? 0
+          ]
+        );
+      });
+      await Promise.all(insertPromises);
+  
+      res.status(201).json({ message: "Exam created successfully" });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Server error while creating exam" });
+    }
+  };
+  
+// Get exam by ID
+exports.getExamById = async (req, res) => {
+  try {
+    const { id } = req.params; // id = exams.id
+
+    const [examRows] = await db.promise().query(
+      "SELECT id, exam_id, exam_name, created_at FROM exams WHERE id = ?",
+      [id]
+    );
+
+    if (!examRows.length) {
+      return res.status(404).json({ message: "Exam not found" });
+    }
+
+    const [dateRows] = await db.promise().query(
+      "SELECT id, exam_date, exam_duty_count, reliever_duty_count, created_at FROM exam_dates WHERE exam_id = ?",
+      [id]
+    );
+
+    res.status(200).json({
+      exam: examRows[0],
+      examDates: dateRows
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error while fetching exam" });
+  }
+};
+
+// Update an exam
+exports.updateExam = async (req, res) => {
+  try {
+    const { id } = req.params; // id = exams.id
+    const { examName, examDates } = req.body;
+
+    // Update exam name
+    await db.promise().query(
+      "UPDATE exams SET exam_name = ? WHERE id = ?",
+      [examName, id]
+    );
+
+    // Delete old exam dates
+    await db.promise().query(
+      "DELETE FROM exam_dates WHERE exam_id = ?",
+      [id]
+    );
+
+    // Insert new exam dates
+    const insertPromises = examDates.map(date => {
+      return db.promise().query(
+        "INSERT INTO exam_dates (exam_id, exam_date, exam_duty_count, reliever_duty_count) VALUES (?, ?, ?, ?)",
+        [id, date.examDate, date.examDutyCount, date.relieverDutyCount]
+      );
+    });
+    await Promise.all(insertPromises);
+
+    res.status(200).json({ message: "Exam updated successfully" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error while updating exam" });
+  }
+};
+
+// Delete exam and its dates
+exports.deleteExam = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Since ON DELETE CASCADE is there on exam_dates, no need to manually delete exam_dates
+    await db.promise().query(
+      "DELETE FROM exams WHERE id = ?",
+      [id]
+    );
+
+    res.status(200).json({ message: "Exam deleted successfully" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error while deleting exam" });
+  }
+};
+
+
+exports.getAllExamsWithDates = async (req, res) => {
+    try {
+      // Fetch all exams
+      const [exams] = await db.promise().query("SELECT * FROM exams");
+  
+      // For each exam, fetch its corresponding dates
+      const examsWithDates = await Promise.all(
+        exams.map(async (exam) => {
+          const [dates] = await db.promise().query(
+            `SELECT 
+              exam_date AS examDate, 
+              exam_duty_count AS lecturersRequired, 
+              reliever_duty_count AS relieverRequired
+            FROM exam_dates 
+            WHERE exam_id = ?`,
+            [exam.id] // use exam.id, not exam.exam_id
+          );
+  
+          return {
+            examId: exam.exam_id,
+            examName: exam.exam_name,
+            dates: dates.map((d) => ({
+              examDate: d.examDate,
+              examDutyCount : d.lecturersRequired,
+              relieverDutyCount: d.relieverRequired,
+              relieverDuty: d.relieverRequired > 0 ? "Yes" : "No"
+            })),
+          };
+        })
+      );
+  
+      res.status(200).json(examsWithDates);
+    } catch (error) {
+      console.error("Error fetching exams with dates:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  };
