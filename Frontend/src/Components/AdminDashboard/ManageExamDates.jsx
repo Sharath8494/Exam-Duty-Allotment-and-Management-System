@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import axios from "axios";
 
 const ManageExamDates = () => {
@@ -17,9 +17,14 @@ const ManageExamDates = () => {
 
   const [isSaved, setIsSaved] = useState(false);
 
+  const today = new Date();
+  const formatDate = (date) => date.toISOString().split("T")[0];
+
+  const minExamDate = formatDate(new Date(today.setDate(today.getDate() + 5)));
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    if (name === "examId" || name === "examName") {
+    if (["examId", "examName", "dueDate"].includes(name)) {
       setExamDetails((prevState) => ({
         ...prevState,
         [name]: value,
@@ -38,17 +43,21 @@ const ManageExamDates = () => {
       alert("Please fill in all fields before adding a row.");
       return;
     }
+
+    const selectedDate = new Date(newExamRow.examDate);
+    const currentPlusFive = new Date();
+    currentPlusFive.setDate(currentPlusFive.getDate() + 5);
+
+    if (selectedDate < currentPlusFive) {
+      alert("Exam Date must be at least 5 days from today.");
+      return;
+    }
+
     setExamDetails((prevState) => ({
       ...prevState,
-      examDates: [
-        ...prevState.examDates,
-        {
-          examDate: newExamRow.examDate,
-          examDuty: newExamRow.examDuty,
-          relieverDuty: newExamRow.relieverDuty,
-        },
-      ],
+      examDates: [...prevState.examDates, newExamRow],
     }));
+
     setNewExamRow({
       examDate: "",
       examDuty: "",
@@ -57,8 +66,30 @@ const ManageExamDates = () => {
   };
 
   const handleSave = async () => {
+    if (examDetails.examDates.length === 0) {
+      alert("Please add at least one exam date before saving.");
+      return;
+    }
+
+    const dueDate = new Date(examDetails.dueDate);
+    const earliestExamDate = new Date(
+      Math.min(...examDetails.examDates.map((d) => new Date(d.examDate)))
+    );
+
+    const latestAllowedDue = new Date(earliestExamDate);
+    latestAllowedDue.setDate(latestAllowedDue.getDate() - 2);
+
+    if (dueDate > latestAllowedDue) {
+      alert(
+        `Due Date should be at least 2 days before the first exam date (${formatDate(
+          latestAllowedDue
+        )})`
+      );
+      return;
+    }
+
     try {
-      await axios.post("http://localhost:3000/api/v1/exam/exams", examDetails); // POST to Express backend
+      await axios.post("http://localhost:3000/api/v1/exam/exams", examDetails);
       setIsSaved(true);
       alert("Exam details saved successfully!");
     } catch (error) {
@@ -82,7 +113,7 @@ const ManageExamDates = () => {
     setIsSaved(false);
     alert("Form cleared.");
   };
-  
+
   const handleEditDate = (index) => {
     const row = examDetails.examDates[index];
     setNewExamRow(row);
@@ -102,8 +133,7 @@ const ManageExamDates = () => {
   };
 
   return (
-    <section className="p-6 space-y-6 relative ">
-      {/* Exam Details Form */}
+    <section className="p-6 space-y-6 relative">
       <div className="bg-gradient-to-r from-blue-500 to-indigo-600 p-6 rounded-lg shadow-lg">
         <div>
           <label htmlFor="examId" className="block font-bold text-white mb-1">Exam ID</label>
@@ -113,7 +143,7 @@ const ManageExamDates = () => {
             name="examId"
             value={examDetails.examId}
             onChange={handleInputChange}
-            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            className="w-full px-4 py-2 border rounded-lg"
             placeholder="Enter Exam ID"
             required
           />
@@ -126,7 +156,7 @@ const ManageExamDates = () => {
             name="examName"
             value={examDetails.examName}
             onChange={handleInputChange}
-            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            className="w-full px-4 py-2 border rounded-lg"
             placeholder="Enter Exam Name"
             required
           />
@@ -139,13 +169,12 @@ const ManageExamDates = () => {
             name="dueDate"
             value={examDetails.dueDate}
             onChange={handleInputChange}
-            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400"
-            placeholder="Enter due date"
+            className="w-full px-4 py-2 border rounded-lg"
+            min={formatDate(new Date())}
             required
           />
         </div>
 
-        {/* Add Exam Date and Duty Form */}
         <div className="bg-white p-6 rounded-lg shadow-lg mt-6">
           <h3 className="text-xl font-semibold text-gray-700 mb-4">Add Exam Dates and Duty Details</h3>
           <form onSubmit={handleAddRow} className="space-y-6">
@@ -157,7 +186,8 @@ const ManageExamDates = () => {
                   name="examDate"
                   value={newExamRow.examDate}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  className="w-full px-4 py-2 border rounded-lg"
+                  min={minExamDate}
                   required
                 />
               </div>
@@ -168,7 +198,7 @@ const ManageExamDates = () => {
                   name="examDuty"
                   value={newExamRow.examDuty}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  className="w-full px-4 py-2 border rounded-lg"
                   required
                 />
               </div>
@@ -179,14 +209,14 @@ const ManageExamDates = () => {
                   name="relieverDuty"
                   value={newExamRow.relieverDuty}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  className="w-full px-4 py-2 border rounded-lg"
                   required
                 />
               </div>
             </div>
             <button
               type="submit"
-              className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg mt-6 transition duration-300 ease-in-out"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg mt-6"
             >
               Add Row
             </button>
@@ -194,9 +224,8 @@ const ManageExamDates = () => {
         </div>
       </div>
 
-      {/* Display Table of Exam Dates */}
       {examDetails.examDates.length > 0 && (
-        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 mt-6 bg-white p-6 rounded-lg shadow-lg">
+        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 mt-6 p-6 rounded-lg shadow-lg">
           <h4 className="text-lg font-semibold text-white mb-4">Exam Dates</h4>
           <table className="min-w-full table-auto bg-gray-50 rounded-lg">
             <thead className="bg-gray-200 text-gray-700">
@@ -234,7 +263,6 @@ const ManageExamDates = () => {
         </div>
       )}
 
-      {/* Save and Clear Buttons */}
       <div className="flex justify-between mt-6">
         <button
           onClick={handleClear}

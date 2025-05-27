@@ -12,6 +12,7 @@ const Sidebar = ({ activeSection, setActiveSection }) => {
     { id: "faculty-duty", label: "Faculty Selections" },
     { id: "add-faculty", label: "Add New Faculty" },
     { id: "manage-faculty", label: "Manage Faculty" },
+    { id: "manual-assign", label: "Manual Assign" },
   ];
 
   return (
@@ -28,7 +29,7 @@ const Sidebar = ({ activeSection, setActiveSection }) => {
 
       {/* Sidebar for desktop and mobile */}
       <div
-        className={`fixed top-16 left-0 h-full w-64 bg-blue-600 text-white transform transition-transform duration-300 z-40 ${
+        className={`fixed top-16 left-0 h-screen w-64 bg-blue-600 text-white transform transition-transform duration-300 z-40 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } md:translate-x-0 md:static md:block`}
       >
