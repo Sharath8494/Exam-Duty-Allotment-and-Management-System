@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import Navbar from "./Navbar";
+import Navbar from "../shared/Navbar";
 import Sidebar from "./Sidebar";
 import SelectExamDates from "./SelectExamDates";
+
 const UserDashboard = () => {
   const [activeSection, setActiveSection] = useState("select-dates");
   const [selectedSlots, setSelectedSlots] = useState({});
@@ -9,14 +10,14 @@ const UserDashboard = () => {
 
   const toggleDateSelection = (date, dutyType) => {
     setSelectedSlots((prev) => {
-      const currentSelection = prev[date] === dutyType ? null : dutyType; // Toggle selection
+      const currentSelection = prev[date] === dutyType ? null : dutyType;
       return { ...prev, [date]: currentSelection };
     });
   };
 
   const handleSave = () => {
     const newSavedDates = Object.entries(selectedSlots)
-      .filter(([date, duty]) => duty) // Only save slots with selected duties
+      .filter(([date, duty]) => duty)
       .map(([date, duty]) => ({ date, duty }));
 
     setSavedDates((prev) => [...prev, ...newSavedDates]);
@@ -25,12 +26,20 @@ const UserDashboard = () => {
   };
 
   return (
-    <div className="flex">
-      
-      <Sidebar activeSection={activeSection} setActiveSection={setActiveSection} />
-      <div className="ml-64 w-full p-8">
-        <Navbar />
-        <div className="mt-8">
+    <div className="flex flex-col h-screen">
+      <Navbar />
+
+      <div className="flex flex-1 pt-24">
+        {/* Sidebar */}
+        <div className="w-64 fixed top-24 left-0 h-[calc(100vh-6rem)] overflow-y-auto bg-gray-100 shadow-md z-40">
+          <Sidebar
+            activeSection={activeSection}
+            setActiveSection={setActiveSection}
+          />
+        </div>
+
+        {/* Main Content */}
+        <main className="ml-64 flex-1 p-6 overflow-y-auto">
           {activeSection === "select-dates" && (
             <SelectExamDates
               selectedSlots={selectedSlots}
@@ -38,8 +47,7 @@ const UserDashboard = () => {
               handleSave={handleSave}
             />
           )}
-        </div>
-      
+        </main>
       </div>
     </div>
   );
