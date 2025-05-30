@@ -11,15 +11,18 @@ import {
   Button,
   Paper,
   Box,
+  Pagination,
 } from "@mui/material";
 
 const SelectExamDates = () => {
   const [examList, setExamList] = useState([]);
   const [selectedSlots, setSelectedSlots] = useState({});
+  const [page, setPage] = useState(1);
+  const rowsPerPage = 2; // Customize how many exams to show per page
 
   useEffect(() => {
     axios
-      .get("http://localhost:3000/api/v1/exam/exams-with-dates") // Update this URL as needed
+      .get("http://localhost:3000/api/v1/exam/exams-with-dates")
       .then((res) => setExamList(res.data))
       .catch((err) => console.error("API error:", err));
   }, []);
@@ -33,8 +36,18 @@ const SelectExamDates = () => {
 
   const handleSave = () => {
     console.log("Selected Slots:", selectedSlots);
-    // You can send this data to the backend here
+    // Send to backend if needed
   };
+
+  const handlePageChange = (event, value) => {
+    setPage(value);
+  };
+
+  // Pagination logic
+  const paginatedExams = examList.slice(
+    (page - 1) * rowsPerPage,
+    page * rowsPerPage
+  );
 
   if (!examList || examList.length === 0) {
     return <Typography>Loading or No Data...</Typography>;
@@ -46,7 +59,7 @@ const SelectExamDates = () => {
         Select Exam Dates
       </Typography>
 
-      {examList.map((exam) => (
+      {paginatedExams.map((exam) => (
         <Box key={exam.examId} mb={4}>
           <Typography variant="h6" gutterBottom color="primary">
             {exam.examId} - {exam.examName}
@@ -90,10 +103,16 @@ const SelectExamDates = () => {
                           >
                             Reliever Duty
                           </Button>
+                          
                         </TableCell>
+                        
                       </TableRow>
+                      
                     );
                   })}
+                    <Button variant="contained" color="secondary" onClick={handleSave} sx={{ mb:2,mt:2}}>
+          Save Selections
+        </Button>
                 </TableBody>
               </Table>
             </TableContainer>
@@ -105,9 +124,16 @@ const SelectExamDates = () => {
         </Box>
       ))}
 
-      <Button variant="contained" color="secondary" onClick={handleSave}>
-        Save Selections
-      </Button>
+      <Box mt={3} display="flex" justifyContent="space-between" alignItems="center">
+      
+        <Pagination
+          count={Math.ceil(examList.length / rowsPerPage)}
+          page={page}
+          onChange={handlePageChange}
+          variant="outlined"
+          shape="rounded"
+        />
+      </Box>
     </Box>
   );
 };
