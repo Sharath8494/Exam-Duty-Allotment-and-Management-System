@@ -150,3 +150,52 @@ exports.getAllExamsWithDates = async (req, res) => {
       res.status(500).json({ message: "Internal server error" });
     }
   };
+
+
+  exports.saveExamSelections = async (req, res) => {
+    const { userId, selections } = req.body;
+    
+    try {
+      const insertPromises = selections.map(selection => {
+        const formattedDate = new Date(selection.examDate)
+          .toISOString()
+          .split('T')[0]; 
+      
+        return db.promise().query(
+          "INSERT INTO exam_selections (user_id, exam_id, exam_date, duty_type) VALUES (?, ?, ?, ?)",
+          [
+            userId,
+            selection.examId,
+            formattedDate,
+            selection.dutyType
+          ]
+        );
+      });
+  
+      await Promise.all(insertPromises);
+  
+      res.json({ success: true, message: "Selections saved!" });
+    } catch (err) {
+      console.error("Error saving exam selections:", err);
+      res.status(500).json({ success: false, error: "Database error" });
+    }
+  };
+
+  
+  exports.selected_exams = async (req, res) => {
+    const { id } = req.params;
+     console.log(id)
+    try {
+      const [selected_exams] = await db.promise().query(
+        "SELECT * FROM exam_selections WHERE user_id = ?",
+        [id]
+      );
+  
+      res.status(200).json({ success: true, data: selected_exams });
+    } catch (err) {
+      console.error("Error getting exam selections:", err);
+      res.status(500).json({ success: false, error: "Database error" });
+    }
+  };
+  
+  

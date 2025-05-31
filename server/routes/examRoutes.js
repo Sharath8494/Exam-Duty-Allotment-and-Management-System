@@ -16,4 +16,8 @@ router.get("/exams-with-dates", examController.getAllExamsWithDates);
 // Delete exam
 router.delete("/exams/:id", examController.deleteExam);
 
+router.post("/save-selections",examController.saveExamSelections);
+
+router.get("/saved-selections/:id",examController.selected_exams)
+
 module.exports = router;

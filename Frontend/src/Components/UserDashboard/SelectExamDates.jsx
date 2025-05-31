@@ -12,13 +12,14 @@ import {
   Paper,
   Box,
   Pagination,
+  Container,
 } from "@mui/material";
 
 const SelectExamDates = () => {
   const [examList, setExamList] = useState([]);
   const [selectedSlots, setSelectedSlots] = useState({});
   const [page, setPage] = useState(1);
-  const rowsPerPage = 2; // Customize how many exams to show per page
+  const rowsPerPage = 2; 
 
   useEffect(() => {
     axios
@@ -34,9 +35,40 @@ const SelectExamDates = () => {
     }));
   };
 
-  const handleSave = () => {
-    console.log("Selected Slots:", selectedSlots);
-    // Send to backend if needed
+  const handleSave = async () => {
+    console.log("handleSave called");
+    const user = JSON.parse(localStorage.getItem("user"));
+    const userId = user.id;
+
+    if (!userId) {
+      alert("User ID not found. Please log in again.");
+      return;
+    }
+    const selections = Object.entries(selectedSlots)
+      .filter(([_, dutyType]) => dutyType !== null)
+      .map(([key, dutyType]) => {
+        const [examId, examDate] = key.split("_");
+        return {
+          examId,
+          examDate,
+          dutyType,
+        };
+      });
+
+      
+      
+   try {
+      const res = await axios.post("http://localhost:3000/api/v1/exam/save-selections", {
+        userId,
+        selections,
+      });
+  
+      alert("Selections saved successfully!");
+      console.log("Response:", res.data);
+    } catch (error) {
+      console.error("Error saving selections:", error);
+      alert("Failed to save selections. Please try again.");
+    } 
   };
 
   const handlePageChange = (event, value) => {
@@ -65,7 +97,7 @@ const SelectExamDates = () => {
             {exam.examId} - {exam.examName}
           </Typography>
 
-          {exam.dates.length > 0 ? (
+          {exam.dates.length > 0 ? ( <Container>
             <TableContainer component={Paper}>
               <Table>
                 <TableHead>
@@ -110,12 +142,15 @@ const SelectExamDates = () => {
                       
                     );
                   })}
-                    <Button variant="contained" color="secondary" onClick={handleSave} sx={{ mb:2,mt:2}}>
-          Save Selections
-        </Button>
+                    
                 </TableBody>
               </Table>
             </TableContainer>
+            <Button variant="contained" color="secondary" onClick={handleSave} sx={{ mb:2,mt:2}}>
+          Save Selections
+        </Button>
+          </Container>
+           
           ) : (
             <Typography variant="body2" color="text.secondary" mt={1}>
               No dates available for this exam.
