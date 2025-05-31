@@ -5,21 +5,23 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import UserLogin from "./UserLogin";
 import UserDashboard from "./Components/UserDashboard/UserDashboard";  // Modified import for User Dashboard
 import AdminDashboard from "./Components/AdminDashboard/AdminDashboard";  // Modified import for Admin Dashboard
-import Faculty from "./Components/faculty/Faculty"; // Importing Faculty component
+
 import Profile from "./Components/shared/Profile"; // Importing Profile component
+import PrivateRoutes from "./PrivateRoutes"
+
 
 const App = () => {
   const [examDates, setExamDates] = useState([]);
   return (
     <Router>
       <Routes>
-        {/* User Routes */}
+        
      
     
-        <Route path="/faculty" element={<Faculty />} /> 
+   
         <Route path="/" element={<UserLogin />} />
-        <Route path="/user" element={<UserDashboard />} /> 
-        <Route path="/admindashboard" element={<AdminDashboard />} />
+        <Route path="/user" element={<PrivateRoutes><UserDashboard /></PrivateRoutes>} /> 
+        <Route path="/admindashboard" element={<PrivateRoutes><AdminDashboard /></PrivateRoutes>} />
       </Routes>
     </Router>
   );
