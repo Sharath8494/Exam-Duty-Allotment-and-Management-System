@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Drawer, IconButton, CircularProgress, Typography, Button, Box } from "@mui/material";
 import { X } from "lucide-react";
-import axios from "axios";
 import UpdateProfile from "./UpdateProfile";
 
 const Profile = ({ isOpen, onClose }) => {
@@ -10,20 +9,23 @@ const Profile = ({ isOpen, onClose }) => {
   const [showUpdateModal, setShowUpdateModal] = useState(false);
 
   useEffect(() => {
-    const fetchUserProfile = async () => {
+    if (isOpen) {
+      setLoading(true);
       try {
-        const response = await axios.get("http://localhost:3000/api/v1/users/1");
-        setUser(response.data);
-        console.log(response);
+        const storedUser = localStorage.getItem("user");
+        if (storedUser) {
+          const parsedUser = JSON.parse(storedUser);
+          setUser(parsedUser);
+        } else {
+          console.warn("No user found in localStorage");
+          setUser(null);
+        }
       } catch (error) {
-        console.error("Error fetching user profile:", error);
+        console.error("Failed to parse user from localStorage", error);
+        setUser(null);
       } finally {
         setLoading(false);
       }
-    };
-
-    if (isOpen) {
-      fetchUserProfile();
     }
   }, [isOpen]);
 
@@ -31,7 +33,6 @@ const Profile = ({ isOpen, onClose }) => {
     <>
       <Drawer anchor="right" open={isOpen} onClose={onClose}>
         <Box sx={{ width: 350, p: 3, position: "relative" }}>
-          {/* Close Button */}
           <IconButton
             onClick={onClose}
             sx={{ position: "absolute", top: 16, right: 16, color: "grey.500" }}
@@ -39,7 +40,6 @@ const Profile = ({ isOpen, onClose }) => {
             <X size={24} />
           </IconButton>
 
-          {/* Loading */}
           {loading ? (
             <Box
               display="flex"
@@ -52,7 +52,6 @@ const Profile = ({ isOpen, onClose }) => {
             </Box>
           ) : user ? (
             <>
-              {/* Profile Picture */}
               <Box display="flex" justifyContent="center" mb={2}>
                 <Box
                   sx={{
@@ -65,34 +64,33 @@ const Profile = ({ isOpen, onClose }) => {
                   }}
                 >
                   <img
-                    src={user.profile_picture ? `/${user.profile_picture}` : "https://via.placeholder.com/150"}
+                    src={
+                      user.profile_picture
+                        ? `/${user.profile_picture}`
+                        : "https://via.placeholder.com/150"
+                    }
                     alt="Profile"
                     style={{ width: "100%", height: "100%", objectFit: "cover" }}
                   />
                 </Box>
               </Box>
 
-              {/* Name */}
               <Typography variant="h5" align="center" fontWeight={600} gutterBottom>
                 {user.name}
               </Typography>
 
-              {/* Email */}
               <Typography variant="body2" align="center" color="textSecondary">
                 {user.email}
               </Typography>
 
-              {/* Mobile */}
               <Typography variant="body2" align="center" color="textSecondary" mt={1}>
                 {user.phone}
               </Typography>
 
-              {/* Department */}
               <Typography variant="body2" align="center" color="textSecondary" mt={2}>
-                Department: <b>{user.department}</b>
+                Department: <b>{user.department || "N/A"}</b>
               </Typography>
 
-              {/* Update Profile Button */}
               <Button
                 variant="contained"
                 fullWidth
@@ -110,7 +108,6 @@ const Profile = ({ isOpen, onClose }) => {
         </Box>
       </Drawer>
 
-      {/* Update Profile Modal */}
       <UpdateProfile
         isOpen={showUpdateModal}
         onClose={() => setShowUpdateModal(false)}

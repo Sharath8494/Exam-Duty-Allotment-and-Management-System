@@ -43,7 +43,7 @@ const ManualAssignExamDuty = () => {
   const handleManualAssignClick = (exam) => {
     setSelectedExam(exam);
     setExpandedExamId(exam.examId);
-    // Fake API call to get faculties (replace with real one)
+    
     axios.get("http://localhost:3000/api/v1/faculties/available").then((res) => {
       setAvailableFaculties(res.data);
     });

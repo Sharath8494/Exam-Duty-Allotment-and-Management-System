@@ -25,9 +25,15 @@ const UserDashboard = () => {
     alert("Slots saved successfully!");
   };
 
+  const handleLogout = () => {
+    localStorage.clear();
+   window.location.href = "/"; 
+  };
+
+
   return (
     <div className="flex flex-col h-screen">
-      <Navbar />
+      <Navbar onLogout={handleLogout} />
 
       <div className="flex flex-1 pt-24">
         {/* Sidebar */}

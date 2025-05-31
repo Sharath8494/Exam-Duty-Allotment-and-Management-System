@@ -16,10 +16,10 @@ const App = () => {
         {/* User Routes */}
      
     
-        <Route path="/faculty" element={<Faculty />} /> {/* Corrected route to Faculty */}
+        <Route path="/faculty" element={<Faculty />} /> 
         <Route path="/" element={<UserLogin />} />
-        <Route path="/user" element={<UserDashboard />} /> {/* Corrected route to UserDashboard */}
-        <Route path="/admindashboard" element={<AdminDashboard />} /> {/* Corrected route to AdminDashboard */}
+        <Route path="/user" element={<UserDashboard />} /> 
+        <Route path="/admindashboard" element={<AdminDashboard />} />
       </Routes>
     </Router>
   );
