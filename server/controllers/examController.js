@@ -184,7 +184,7 @@ exports.getAllExamsWithDates = async (req, res) => {
   
   exports.selected_exams = async (req, res) => {
     const { id } = req.params;
-     console.log(id)
+    
     try {
       const [selected_exams] = await db.promise().query(
         "SELECT * FROM exam_selections WHERE user_id = ?",

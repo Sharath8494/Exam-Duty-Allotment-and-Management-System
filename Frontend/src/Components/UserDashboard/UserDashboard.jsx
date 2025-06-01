@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Navbar from "../shared/Navbar";
 import Sidebar from "./Sidebar";
 import SelectExamDates from "./SelectExamDates";
+import ShowSelection from "./ShowSelection";
 
 const UserDashboard = () => {
   const [activeSection, setActiveSection] = useState("select-dates");
@@ -34,7 +35,6 @@ const UserDashboard = () => {
   return (
     <div className="flex flex-col h-screen">
       <Navbar onLogout={handleLogout} />
-
       <div className="flex flex-1 pt-24">
         {/* Sidebar */}
         <div className="w-64 fixed top-24 left-0 h-[calc(100vh-6rem)] overflow-y-auto bg-gray-100 shadow-md z-40">
@@ -46,13 +46,16 @@ const UserDashboard = () => {
 
         {/* Main Content */}
         <main className="ml-64 flex-1 p-6 overflow-y-auto">
-          {activeSection === "select-dates" && (
-            <SelectExamDates
-              selectedSlots={selectedSlots}
-              toggleDateSelection={toggleDateSelection}
-              handleSave={handleSave}
-            />
-          )}
+        
+            {activeSection === "select-dates" && (
+              <SelectExamDates
+                selectedSlots={selectedSlots}
+                toggleDateSelection={toggleDateSelection}
+                handleSave={handleSave}
+              />
+            )}
+            {activeSection === "view-dates" && <ShowSelection />}
+
         </main>
       </div>
     </div>
