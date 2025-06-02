@@ -1,13 +1,83 @@
 
 const db= require('../config/db');
 // Get all users
-exports.getAllUsers = (req, res) => {
-    db.query('SELECT * FROM users', (err, results) => {
-      if (err) return res.status(500).json({ error: 'Database error' });
-      res.json(results);
+exports.getAllUsers = async (req, res) => {
+  try {
+    // Base query
+    let query = `
+      SELECT 
+        id, 
+        name, 
+        email, 
+        role, 
+        department,
+        phone,
+        profile_picture,
+        is_email_verified,
+        created_at
+      FROM users
+    `;
+
+    const params = [];
+    const conditions = [];
+
+    // Filter by role if specified
+    if (req.query.role) {
+      conditions.push(`role = ?`);
+      params.push(req.query.role);
+    }
+
+    // Filter by department if specified
+    if (req.query.department) {
+      conditions.push(`department = ?`);
+      params.push(req.query.department);
+    }
+
+    // Filter by email verification status if specified
+    if (req.query.verified !== undefined) {
+      const isVerified = req.query.verified === 'true' ? 1 : 0;
+      conditions.push(`is_email_verified = ?`);
+      params.push(isVerified);
+    }
+
+    // Add WHERE clause if there are any conditions
+    if (conditions.length > 0) {
+      query += ` WHERE ${conditions.join(' AND ')}`;
+    }
+
+    // Add sorting
+    query += ` ORDER BY name ASC`;
+
+    // Execute query
+    const [users] = await db.promise().query(query, params);
+
+    // Format response
+    const response = {
+      success: true,
+      count: users.length,
+      data: users.map(user => ({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        department: user.department,
+        phone: user.phone,
+        profilePicture: user.profile_picture,
+        isEmailVerified: Boolean(user.is_email_verified),
+        createdAt: user.created_at
+      }))
+    };
+
+    res.status(200).json(response);
+  } catch (error) {
+    console.error('Error fetching users:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch users',
+      error: error.message
     });
-  };
-  
+  }
+};
   // Get user by ID
   exports.getUserById = (req, res) => {
     const { id } = req.params;

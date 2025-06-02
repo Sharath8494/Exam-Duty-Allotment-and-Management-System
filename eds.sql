@@ -32,7 +32,7 @@ CREATE TABLE `exam_dates` (
   PRIMARY KEY (`id`),
   KEY `exam_id` (`exam_id`),
   CONSTRAINT `exam_dates_ibfk_1` FOREIGN KEY (`exam_id`) REFERENCES `exams` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -41,8 +41,36 @@ CREATE TABLE `exam_dates` (
 
 LOCK TABLES `exam_dates` WRITE;
 /*!40000 ALTER TABLE `exam_dates` DISABLE KEYS */;
-INSERT INTO `exam_dates` VALUES (1,3,'2025-04-28',0,0,'2025-04-26 06:27:38'),(2,3,'2025-04-29',0,0,'2025-04-26 06:27:38'),(3,4,'2025-04-28',0,0,'2025-04-26 06:29:34'),(4,4,'2025-04-29',0,0,'2025-04-26 06:29:34'),(5,5,'2025-04-28',10,10,'2025-04-26 06:32:36'),(6,5,'2025-04-29',10,10,'2025-04-26 06:32:36'),(7,7,'2025-04-28',10,10,'2025-04-26 06:43:32'),(8,7,'2025-04-29',10,10,'2025-04-26 06:43:32'),(9,8,'2025-04-29',122,123,'2025-04-26 07:00:49');
+INSERT INTO `exam_dates` VALUES (12,11,'2025-06-09',10,10,'2025-05-31 04:17:02'),(13,11,'2025-06-10',10,10,'2025-05-31 04:17:02'),(14,11,'2025-06-11',10,10,'2025-05-31 04:17:02'),(15,12,'2025-06-09',10,10,'2025-06-02 04:58:08'),(16,12,'2025-06-10',10,10,'2025-06-02 04:58:08'),(17,12,'2025-06-11',10,10,'2025-06-02 04:58:08'),(18,13,'2025-06-30',23,30,'2025-06-02 05:17:32'),(19,13,'2025-07-01',12,12,'2025-06-02 05:17:33'),(20,13,'2025-07-02',12,14,'2025-06-02 05:17:33');
 /*!40000 ALTER TABLE `exam_dates` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `exam_selections`
+--
+
+DROP TABLE IF EXISTS `exam_selections`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `exam_selections` (
+  `selection_id` int NOT NULL AUTO_INCREMENT,
+  `user_id` varchar(100) NOT NULL,
+  `exam_id` varchar(50) NOT NULL,
+  `exam_date` date NOT NULL,
+  `duty_type` enum('Exam Duty','Reliever Duty') NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`selection_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `exam_selections`
+--
+
+LOCK TABLES `exam_selections` WRITE;
+/*!40000 ALTER TABLE `exam_selections` DISABLE KEYS */;
+INSERT INTO `exam_selections` VALUES (1,'15','SEM1','2025-06-08','Exam Duty','2025-05-31 16:14:34'),(2,'15','SEM1','2025-06-09','Reliever Duty','2025-05-31 16:14:34'),(3,'15','SEM1','2025-06-10','Exam Duty','2025-05-31 16:14:34'),(4,'15','SEM1','2025-06-08','Exam Duty','2025-06-01 08:37:56'),(5,'15','SEM1','2025-06-09','Exam Duty','2025-06-01 08:37:56'),(6,'15','SEM1','2025-06-10','Reliever Duty','2025-06-01 08:37:57'),(7,'15','SEM2','2025-06-08','Exam Duty','2025-06-02 05:26:08'),(8,'15','SEM2','2025-06-09','Reliever Duty','2025-06-02 05:26:08'),(9,'15','SEM2','2025-06-10','Exam Duty','2025-06-02 05:26:08'),(10,'15','SEM3','2025-06-29','Exam Duty','2025-06-02 05:28:34'),(11,'15','SEM3','2025-06-30','Exam Duty','2025-06-02 05:28:34'),(12,'15','SEM3','2025-07-01','Reliever Duty','2025-06-02 05:28:35');
+/*!40000 ALTER TABLE `exam_selections` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -59,7 +87,7 @@ CREATE TABLE `exams` (
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `exam_id` (`exam_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -68,7 +96,7 @@ CREATE TABLE `exams` (
 
 LOCK TABLES `exams` WRITE;
 /*!40000 ALTER TABLE `exams` DISABLE KEYS */;
-INSERT INTO `exams` VALUES (1,'Test301','Testapi','2025-04-26 06:24:55'),(3,'Test302','Testapi','2025-04-26 06:27:38'),(4,'Test303','Testapi3','2025-04-26 06:29:34'),(5,'Test304','Testapi3','2025-04-26 06:32:36'),(6,'Test305','Testapi3','2025-04-26 06:42:36'),(7,'Test306','Testapi3','2025-04-26 06:43:32'),(8,'test200','test2001','2025-04-26 07:00:49');
+INSERT INTO `exams` VALUES (11,'SEM1','1 Sem MCA','2025-05-31 04:17:02'),(12,'SEM2','Semister 2','2025-06-02 04:58:08'),(13,'SEM3','SEM3','2025-06-02 05:17:32');
 /*!40000 ALTER TABLE `exams` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -92,7 +120,7 @@ CREATE TABLE `users` (
   `is_email_verified` tinyint(1) DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -101,7 +129,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Test User','testuser@example.com','$2b$10$bsFXsh4Px/R2odYM/kwUjupjv2AQN7HISJF/0T8x7jaAW9vtmGOru','faculty','2025-04-24 08:30:28','9876543211','uploads/profile_pictures/testuser.jpg','Computer Science',0),(4,'Admin User','admin@example.com','$2b$10$DdTMl0JKrifO7YkyRQYKYuCoTD8o130LGiwNJurTMwY1Ieq3/sBNW','admin','2025-04-28 04:49:01','9999999999','uploads/profile/adminpic.png','Administration',0),(5,'Sanketh','23ca085.sanketh@sjec.ac.in','$2b$10$p36ikhLWRpDZZpIiY/yl2.DJPmtruw8FCV.AXxPHBto8kGV9Gjbqq','faculty','2025-05-04 15:35:13','9800324244',NULL,'mca',0),(12,'Dhanush','dhan@gmail.com','$2b$10$f8sA4zC3fHOJaq56mHeCg.KNA1ZH4MMm0uQ.DZtlOUjiy50BlumNa','admin','2025-05-04 16:29:53','9800324244',NULL,'EC',0);
+INSERT INTO `users` VALUES (14,'admin','admin@gmail.com','$2b$10$oEhcGC3ph.mvUb1xZeuc0uhNtDBjvdExlW.Am8c8aAyEAUkS/wwdS','admin','2025-05-31 03:47:41','9800324244',NULL,'mca',0),(15,'faculty','faculty@gmail.com','$2b$10$/tLTsRYcdQV39pKHktNiNuXDi2E6mHtSqAwgMhghOG/VPj9Me..V2','faculty','2025-05-31 03:48:39','6578909878',NULL,'mca',0);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -114,4 +142,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-05-13 12:00:56
+-- Dump completed on 2025-06-02 13:28:06
