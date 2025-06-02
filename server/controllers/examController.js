@@ -207,4 +207,137 @@ exports.getAllExamsWithDates = async (req, res) => {
     }
   };
   
-  
+  exports.displayUserSelections = async (req, res) => {
+    try {
+        
+        const [selections] = await db.promise().query(`
+            SELECT 
+                es.selection_id,
+                u.id as user_id,
+                u.name as user_name,
+                u.email,
+                u.department,
+                e.id as exam_id,
+                e.exam_name,
+                es.exam_date,
+                es.duty_type,
+                es.created_at as selection_time
+            FROM 
+                exam_selections es
+            JOIN 
+                users u ON es.user_id = u.id
+            JOIN 
+                exams e ON es.exam_id = e.exam_id
+            ORDER BY 
+                es.created_at DESC
+        `);
+
+        if (selections.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "No selections found in the database."
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            count: selections.length,
+            data: selections
+        });
+    } catch (error) {
+        console.error("Error fetching user selections:", error);
+        res.status(500).json({
+            success: false,
+            message: "An error occurred while fetching selections."
+        });
+    }
+};
+
+exports.displaySelectionsByUser = async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        
+        const [selections] = await db.promise().query(`
+         SELECT 
+    es.selection_id, 
+    e.id as exam_id, 
+    e.exam_name, 
+    es.exam_date, 
+    es.duty_type, 
+    es.created_at as selection_time 
+FROM 
+    exam_selections es 
+JOIN 
+    exams e ON es.exam_id = e.exam_id 
+WHERE 
+    es.user_id = ?
+ORDER BY 
+    es.exam_date, es.duty_type;
+        `, [id]);
+
+        if (selections.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: `No selections found for user ID ${userId}.`
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            count: selections.length,
+            data: selections
+        });
+    } catch (error) {
+        console.error("Error fetching user selections:", error);
+        res.status(500).json({
+            success: false,
+            message: "An error occurred while fetching selections."
+        });
+    }
+};
+
+exports.displaySelectionsByExam = async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        
+        const [selections] = await db.promise().query(`
+            SELECT 
+                es.selection_id,
+                u.id as user_id,
+                u.name as user_name,
+                u.department,
+                es.exam_date,
+                es.duty_type,
+                es.created_at as selection_time
+            FROM 
+                exam_selections es
+            JOIN 
+                users u ON es.user_id = u.id
+            WHERE 
+                es.exam_id = ?
+            ORDER BY 
+                es.exam_date, u.name
+        `, [id]);
+
+        if (selections.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: `No selections found for exam ID ${id}.`
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            count: selections.length,
+            data: selections
+        });
+    } catch (error) {
+        console.error("Error fetching exam selections:", error);
+        res.status(500).json({
+            success: false,
+            message: "An error occurred while fetching selections."
+        });
+    }
+};

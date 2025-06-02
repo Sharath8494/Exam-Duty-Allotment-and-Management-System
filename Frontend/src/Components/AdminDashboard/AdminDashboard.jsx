@@ -3,7 +3,7 @@ import Navbar from "../shared/Navbar";
 import Sidebar from "./Sidebar";
 import ManageExamDates from "./ManageExamDates";
 import ViewExamDates from "./ViewExamDates";
-import FacultyDutyCards from "./FacultySelection";
+import FacultyDutyCards from "./FacultyDutyCards";
 import AddFaculty from "./AddFaculty";
 import ManageFaculty from "./ManageFaculty";
 import ManualAssignExamDuty from "./ManualAssign";
