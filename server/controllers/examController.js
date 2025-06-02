@@ -154,32 +154,41 @@ exports.getAllExamsWithDates = async (req, res) => {
 
   exports.saveExamSelections = async (req, res) => {
     const { userId, selections } = req.body;
-    
+  
     try {
-      const insertPromises = selections.map(selection => {
-        const formattedDate = new Date(selection.examDate)
-          .toISOString()
-          .split('T')[0]; 
-      
-        return db.promise().query(
-          "INSERT INTO exam_selections (user_id, exam_id, exam_date, duty_type) VALUES (?, ?, ?, ?)",
-          [
-            userId,
-            selection.examId,
-            formattedDate,
-            selection.dutyType
-          ]
+      const insertPromises = selections.map(async (selection) => {
+        const formattedDate = new Date(selection.examDate).toISOString().split('T')[0];
+  
+        
+        const [existing] = await db.promise().query(
+          "SELECT 1 FROM exam_selections WHERE user_id = ? AND exam_id = ?",
+          [userId, selection.examId]
         );
+  
+        if (existing.length === 0) {
+        
+          await db.promise().query(
+            "INSERT INTO exam_selections (user_id, exam_id, exam_date, duty_type) VALUES (?, ?, ?, ?)",
+            [userId, selection.examId, formattedDate, selection.dutyType]
+          );
+        }
       });
   
       await Promise.all(insertPromises);
   
-      res.json({ success: true, message: "Selections saved!" });
-    } catch (err) {
-      console.error("Error saving exam selections:", err);
-      res.status(500).json({ success: false, error: "Database error" });
+      res.status(200).json({
+        success: true,
+        message: "Selections saved successfully (skipped duplicates)."
+      });
+    } catch (error) {
+      console.error("Error saving exam selections:", error);
+      res.status(500).json({
+        success: false,
+        message: "An error occurred while saving selections."
+      });
     }
   };
+  
 
   
   exports.selected_exams = async (req, res) => {

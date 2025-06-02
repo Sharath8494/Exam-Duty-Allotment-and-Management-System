@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const ManageExamDates = () => {
   const [examDetails, setExamDetails] = useState({
@@ -15,7 +17,7 @@ const ManageExamDates = () => {
     relieverDuty: "",
   });
 
-  const [isSaved, setIsSaved] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const today = new Date();
   const formatDate = (date) => date.toISOString().split("T")[0];
@@ -37,11 +39,10 @@ const ManageExamDates = () => {
     }
   };
 
-  const handleAddRow = (e) => {
-    e.preventDefault();
+  const validateRow = () => {
     if (!newExamRow.examDate || !newExamRow.examDuty || !newExamRow.relieverDuty) {
-      alert("Please fill in all fields before adding a row.");
-      return;
+      toast.error("Please fill in all fields before adding a row.");
+      return false;
     }
 
     const selectedDate = new Date(newExamRow.examDate);
@@ -49,9 +50,21 @@ const ManageExamDates = () => {
     currentPlusFive.setDate(currentPlusFive.getDate() + 5);
 
     if (selectedDate < currentPlusFive) {
-      alert("Exam Date must be at least 5 days from today.");
-      return;
+      toast.error("Exam Date must be at least 5 days from today.");
+      return false;
     }
+
+    if (parseInt(newExamRow.examDuty) <= 0 || parseInt(newExamRow.relieverDuty) <= 0) {
+      toast.error("Duty counts must be positive numbers.");
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleAddRow = (e) => {
+    e.preventDefault();
+    if (!validateRow()) return;
 
     setExamDetails((prevState) => ({
       ...prevState,
@@ -63,12 +76,19 @@ const ManageExamDates = () => {
       examDuty: "",
       relieverDuty: "",
     });
+
+    toast.success("Exam date added successfully!");
   };
 
-  const handleSave = async () => {
+  const validateExamDetails = () => {
+    if (!examDetails.examId || !examDetails.examName || !examDetails.dueDate) {
+      toast.error("Please fill in all exam details.");
+      return false;
+    }
+
     if (examDetails.examDates.length === 0) {
-      alert("Please add at least one exam date before saving.");
-      return;
+      toast.error("Please add at least one exam date before saving.");
+      return false;
     }
 
     const dueDate = new Date(examDetails.dueDate);
@@ -80,21 +100,41 @@ const ManageExamDates = () => {
     latestAllowedDue.setDate(latestAllowedDue.getDate() - 2);
 
     if (dueDate > latestAllowedDue) {
-      alert(
+      toast.error(
         `Due Date should be at least 2 days before the first exam date (${formatDate(
           latestAllowedDue
         )})`
       );
-      return;
+      return false;
     }
+
+    return true;
+  };
+
+  const handleSave = async () => {
+    if (!validateExamDetails()) return;
+
+    setIsSubmitting(true);
+    const saveToast = toast.loading("Saving exam details...");
 
     try {
       await axios.post("http://localhost:3000/api/v1/exam/exams", examDetails);
-      setIsSaved(true);
-      alert("Exam details saved successfully!");
+      toast.update(saveToast, {
+        render: "Exam details saved successfully!",
+        type: "success",
+        isLoading: false,
+        autoClose: 3000,
+      });
     } catch (error) {
       console.error("Error saving exam details:", error);
-      alert("Failed to save exam details.");
+      toast.update(saveToast, {
+        render: error.response?.data?.message || "Failed to save exam details.",
+        type: "error",
+        isLoading: false,
+        autoClose: 3000,
+      });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -110,8 +150,7 @@ const ManageExamDates = () => {
       examDuty: "",
       relieverDuty: "",
     });
-    setIsSaved(false);
-    alert("Form cleared.");
+    toast.info("Form cleared successfully.");
   };
 
   const handleEditDate = (index) => {
@@ -122,6 +161,7 @@ const ManageExamDates = () => {
       ...prevState,
       examDates: updatedRows,
     }));
+    toast.info("Exam date ready for editing.");
   };
 
   const handleDeleteDate = (index) => {
@@ -130,10 +170,24 @@ const ManageExamDates = () => {
       ...prevState,
       examDates: updatedRows,
     }));
+    toast.success("Exam date removed successfully.");
   };
 
   return (
     <section className="p-6 space-y-6 relative">
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="colored"
+      />
+
       <div className="bg-gradient-to-r from-blue-500 to-indigo-600 p-6 rounded-lg shadow-lg">
         <div>
           <label htmlFor="examId" className="block font-bold text-white mb-1">Exam ID</label>
@@ -178,7 +232,7 @@ const ManageExamDates = () => {
         <div className="bg-white p-6 rounded-lg shadow-lg mt-6">
           <h3 className="text-xl font-semibold text-gray-700 mb-4">Add Exam Dates and Duty Details</h3>
           <form onSubmit={handleAddRow} className="space-y-6">
-            <div className="grid grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
                 <label htmlFor="examDate" className="block font-bold text-gray-700 mb-1">Exam Date</label>
                 <input
@@ -199,6 +253,7 @@ const ManageExamDates = () => {
                   value={newExamRow.examDuty}
                   onChange={handleInputChange}
                   className="w-full px-4 py-2 border rounded-lg"
+                  min="1"
                   required
                 />
               </div>
@@ -210,6 +265,7 @@ const ManageExamDates = () => {
                   value={newExamRow.relieverDuty}
                   onChange={handleInputChange}
                   className="w-full px-4 py-2 border rounded-lg"
+                  min="1"
                   required
                 />
               </div>
@@ -227,54 +283,58 @@ const ManageExamDates = () => {
       {examDetails.examDates.length > 0 && (
         <div className="bg-gradient-to-r from-blue-500 to-indigo-600 mt-6 p-6 rounded-lg shadow-lg">
           <h4 className="text-lg font-semibold text-white mb-4">Exam Dates</h4>
-          <table className="min-w-full table-auto bg-gray-50 rounded-lg">
-            <thead className="bg-gray-200 text-gray-700">
-              <tr>
-                <th className="px-4 py-2">Exam Date</th>
-                <th className="px-4 py-2">Exam Duties</th>
-                <th className="px-4 py-2">Reliever Duties</th>
-                <th className="px-4 py-2">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {examDetails.examDates.map((row, index) => (
-                <tr key={index} className="hover:bg-gray-100">
-                  <td className="px-4 py-2">{row.examDate}</td>
-                  <td className="px-4 py-2">{row.examDuty}</td>
-                  <td className="px-4 py-2">{row.relieverDuty}</td>
-                  <td className="px-4 py-2 flex gap-2">
-                    <button
-                      onClick={() => handleEditDate(index)}
-                      className="bg-yellow-400 hover:bg-yellow-500 text-white px-4 py-2 rounded-lg"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => handleDeleteDate(index)}
-                      className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg"
-                    >
-                      Delete
-                    </button>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="min-w-full table-auto bg-gray-50 rounded-lg">
+              <thead className="bg-gray-200 text-gray-700">
+                <tr>
+                  <th className="px-4 py-2">Exam Date</th>
+                  <th className="px-4 py-2">Exam Duties</th>
+                  <th className="px-4 py-2">Reliever Duties</th>
+                  <th className="px-4 py-2">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {examDetails.examDates.map((row, index) => (
+                  <tr key={index} className="hover:bg-gray-100">
+                    <td className="px-4 py-2 text-center">{row.examDate}</td>
+                    <td className="px-4 py-2 text-center">{row.examDuty}</td>
+                    <td className="px-4 py-2 text-center">{row.relieverDuty}</td>
+                    <td className="px-4 py-2 flex gap-2 justify-center">
+                      <button
+                        onClick={() => handleEditDate(index)}
+                        className="bg-yellow-400 hover:bg-yellow-500 text-white px-4 py-2 rounded-lg"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDeleteDate(index)}
+                        className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
-      <div className="flex justify-between mt-6">
+      <div className="flex flex-col sm:flex-row justify-between gap-4 mt-6">
         <button
           onClick={handleClear}
           className="bg-gray-400 hover:bg-gray-500 text-white px-6 py-3 rounded-lg"
+          disabled={isSubmitting}
         >
           Clear
         </button>
         <button
           onClick={handleSave}
           className="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg"
+          disabled={isSubmitting || examDetails.examDates.length === 0}
         >
-          Save Exam
+          {isSubmitting ? "Saving..." : "Save Exam"}
         </button>
       </div>
     </section>

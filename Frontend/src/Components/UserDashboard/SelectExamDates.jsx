@@ -14,161 +14,249 @@ import {
   Pagination,
   Container,
 } from "@mui/material";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const SelectExamDates = () => {
-  const [examList, setExamList] = useState([]);
+  const [originalExamList, setOriginalExamList] = useState([]);
+  const [filteredExamList, setFilteredExamList] = useState([]);
   const [selectedSlots, setSelectedSlots] = useState({});
+  const [savedSelections, setSavedSelections] = useState([]);
   const [page, setPage] = useState(1);
-  const rowsPerPage = 2; 
+  const [loading, setLoading] = useState(true);
+  const rowsPerPage = 2;
 
   useEffect(() => {
-    axios
-      .get("http://localhost:3000/api/v1/exam/exams-with-dates")
-      .then((res) => setExamList(res.data))
-      .catch((err) => console.error("API error:", err));
+    const fetchData = async () => {
+      try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        const userId = user?.id;
+        if (!userId) {
+          toast.error("User ID not found");
+          return;
+        }
+
+        setLoading(true);
+        toast.info("Loading exam data...");
+
+        // Fetch exams with dates
+        const examsRes = await axios.get(
+          `http://localhost:3000/api/v1/exam/exams-with-dates?userId=${userId}`
+        );
+
+        // Fetch saved selections
+        const savedRes = await axios.get(
+          `http://localhost:3000/api/v1/exam/saved-selections/${userId}`
+        );
+
+        setOriginalExamList(examsRes.data);
+        setSavedSelections(savedRes.data.data || []);
+
+        // Initialize selected slots from saved selections
+        const savedSlots = {};
+        savedRes.data.data.forEach(selection => {
+          const dateStr = new Date(selection.exam_date).toLocaleDateString();
+          const key = `${selection.exam_id}_${dateStr}`;
+          savedSlots[key] = selection.duty_type;
+        });
+
+        setSelectedSlots(savedSlots);
+      
+      } catch (err) {
+        console.error("Error fetching data:", err);
+        toast.error(`Failed to load data: ${err.message}`);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
   }, []);
+
+  // Filter exams
+  useEffect(() => {
+    if (originalExamList.length === 0) return;
+    const savedExamIds = [...new Set(savedSelections.map(s => s.exam_id))];
+
+    
+    const filtered = originalExamList.filter(exam => 
+      !savedExamIds.includes(exam.examId)
+    );
+
+    setFilteredExamList(filtered);
+  }, [originalExamList, savedSelections]);
 
   const toggleDateSelection = (key, type) => {
     setSelectedSlots((prev) => ({
       ...prev,
       [key]: prev[key] === type ? null : type,
     }));
+    
   };
 
   const handleSave = async () => {
-    console.log("handleSave called");
     const user = JSON.parse(localStorage.getItem("user"));
-    const userId = user.id;
-
+    const userId = user?.id;
     if (!userId) {
-      alert("User ID not found. Please log in again.");
+      toast.error("User ID not found");
       return;
     }
-    const selections = Object.entries(selectedSlots)
-      .filter(([_, dutyType]) => dutyType !== null)
-      .map(([key, dutyType]) => {
-        const [examId, examDate] = key.split("_");
-        return {
-          examId,
-          examDate,
-          dutyType,
-        };
-      });
 
+    // Get all current selections that aren't already saved
+    const newSelections = [];
+    Object.entries(selectedSlots).forEach(([key, dutyType]) => {
+      if (!dutyType) return;
       
+      const [examId, examDate] = key.split("_");
+      const isAlreadySaved = savedSelections.some(
+        s => s.exam_id === examId && 
+             new Date(s.exam_date).toLocaleDateString() === examDate
+      );
       
-   try {
-      const res = await axios.post("http://localhost:3000/api/v1/exam/save-selections", {
+      if (!isAlreadySaved) {
+        newSelections.push({ examId, examDate, dutyType });
+      }
+    });
+
+    if (newSelections.length === 0) {
+      toast.warning("No new selections to save");
+      return;
+    }
+
+    try {
+      const saveToast = toast.loading("Saving selections...");
+      
+      await axios.post("http://localhost:3000/api/v1/exam/save-selections", {
         userId,
-        selections,
+        selections: newSelections,
       });
-  
-      alert("Selections saved successfully!");
-      console.log("Response:", res.data);
+
+      const savedRes = await axios.get(
+        `http://localhost:3000/api/v1/exam/saved-selections/${userId}`
+      );
+      setSavedSelections(savedRes.data.data || []);
+
+      toast.update(saveToast, {
+        render: "Selections saved successfully!",
+        type: "success",
+        isLoading: false,
+        autoClose: 3000,
+      });
     } catch (error) {
-      console.error("Error saving selections:", error);
-      alert("Failed to save selections. Please try again.");
-    } 
+      console.error("Save failed:", error);
+      toast.error(`Failed to save: ${error.response?.data?.message || error.message}`);
+    }
   };
 
-  const handlePageChange = (event, value) => {
+  const handlePageChange = (e, value) => {
     setPage(value);
+    toast.dismiss(); 
   };
 
-  // Pagination logic
-  const paginatedExams = examList.slice(
+  const paginatedExams = filteredExamList.slice(
     (page - 1) * rowsPerPage,
     page * rowsPerPage
   );
 
-  if (!examList || examList.length === 0) {
-    return <Typography>Loading or No Data...</Typography>;
-  }
+  if (loading) return <Typography>Loading...</Typography>;
+  if (originalExamList.length === 0) return <Typography>No data available</Typography>;
 
   return (
     <Box p={2}>
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="colored"
+      />
+      
       <Typography variant="h5" gutterBottom>
         Select Exam Dates
       </Typography>
 
-      {paginatedExams.map((exam) => (
-        <Box key={exam.examId} mb={4}>
-          <Typography variant="h6" gutterBottom color="primary">
-            {exam.examId} - {exam.examName}
-          </Typography>
+      {filteredExamList.length === 0 ? (
+        <Typography>No available exams to select.</Typography>
+      ) : (
+        <>
+          {paginatedExams.map((exam) => (
+            <Box key={exam.examId} mb={4}>
+              <Typography variant="h6" color="primary">
+                {exam.examId} - {exam.examName}
+              </Typography>
 
-          {exam.dates.length > 0 ? ( <Container>
-            <TableContainer component={Paper}>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Exam Date</TableCell>
-                    <TableCell>Exam Duty Count</TableCell>
-                    <TableCell>Reliever Duty Count</TableCell>
-                    <TableCell>Select Duty Type</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {exam.dates.map((dateObj, idx) => {
-                    const dateStr = new Date(dateObj.examDate).toLocaleDateString();
-                    const key = `${exam.examId}_${dateStr}`;
-                    const selected = selectedSlots[key];
-
-                    return (
-                      <TableRow key={idx}>
-                        <TableCell>{dateStr}</TableCell>
-                        <TableCell>{dateObj.examDutyCount}</TableCell>
-                        <TableCell>{dateObj.relieverDutyCount}</TableCell>
-                        <TableCell>
-                          <Button
-                            variant={selected === "Exam Duty" ? "contained" : "outlined"}
-                            color="success"
-                            onClick={() => toggleDateSelection(key, "Exam Duty")}
-                            sx={{ mr: 1 }}
-                          >
-                            Exam Duty
-                          </Button>
-                          <Button
-                            variant={selected === "Reliever Duty" ? "contained" : "outlined"}
-                            color="primary"
-                            onClick={() => toggleDateSelection(key, "Reliever Duty")}
-                          >
-                            Reliever Duty
-                          </Button>
-                          
-                        </TableCell>
-                        
+              <Container>
+                <TableContainer component={Paper}>
+                  <Table>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>Exam Date</TableCell>
+                        <TableCell>Exam Duty Count</TableCell>
+                        <TableCell>Reliever Duty Count</TableCell>
+                        <TableCell>Select Duty Type</TableCell>
                       </TableRow>
-                      
-                    );
-                  })}
-                    
-                </TableBody>
-              </Table>
-            </TableContainer>
-            <Button variant="contained" color="secondary" onClick={handleSave} sx={{ mb:2,mt:2}}>
-          Save Selections
-        </Button>
-          </Container>
-           
-          ) : (
-            <Typography variant="body2" color="text.secondary" mt={1}>
-              No dates available for this exam.
-            </Typography>
-          )}
-        </Box>
-      ))}
+                    </TableHead>
+                    <TableBody>
+                      {exam.dates.map((d, i) => {
+                        const dateStr = new Date(d.examDate).toLocaleDateString();
+                        const key = `${exam.examId}_${dateStr}`;
+                        const selected = selectedSlots[key];
 
-      <Box mt={3} display="flex" justifyContent="space-between" alignItems="center">
-      
-        <Pagination
-          count={Math.ceil(examList.length / rowsPerPage)}
-          page={page}
-          onChange={handlePageChange}
-          variant="outlined"
-          shape="rounded"
-        />
-      </Box>
+                        return (
+                          <TableRow key={i}>
+                            <TableCell>{dateStr}</TableCell>
+                            <TableCell>{d.examDutyCount}</TableCell>
+                            <TableCell>{d.relieverDutyCount}</TableCell>
+                            <TableCell>
+                              <Button
+                                variant={selected === "Exam Duty" ? "contained" : "outlined"}
+                                color="success"
+                                onClick={() => toggleDateSelection(key, "Exam Duty")}
+                                sx={{ mr: 1 }}
+                              >
+                                Exam Duty
+                              </Button>
+                              <Button
+                                variant={selected === "Reliever Duty" ? "contained" : "outlined"}
+                                color="primary"
+                                onClick={() => toggleDateSelection(key, "Reliever Duty")}
+                              >
+                                Reliever Duty
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  onClick={handleSave}
+                  sx={{ mb: 2, mt: 2 }}
+                >
+                  Save Selections
+                </Button>
+              </Container>
+            </Box>
+          ))}
+
+          <Box mt={3} display="flex" justifyContent="center">
+            <Pagination
+              count={Math.ceil(filteredExamList.length / rowsPerPage)}
+              page={page}
+              onChange={handlePageChange}
+            />
+          </Box>
+        </>
+      )}
     </Box>
   );
 };
