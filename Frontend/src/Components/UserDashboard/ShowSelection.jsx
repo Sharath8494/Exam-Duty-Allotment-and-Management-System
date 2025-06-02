@@ -6,7 +6,8 @@ import {
   CircularProgress,
   Grid,
   Card,
-  CardContent
+  CardContent,
+  Pagination
 } from '@mui/material';
 import { Navigate } from 'react-router-dom';
 
@@ -14,9 +15,11 @@ const ShowSelection = () => {
   const [selections, setSelections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [page, setPage] = useState(1);
+  const itemsPerPage = 3;
+
   const hasFetched = useRef(false);
 
-  
   let user = null;
   try {
     user = JSON.parse(localStorage.getItem('user'));
@@ -48,8 +51,13 @@ const ShowSelection = () => {
       });
   }, [userId]);
 
-  
   if (!userId) return <Navigate to="/" replace />;
+
+  
+  const startIndex = (page - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentItems = selections.slice(startIndex, endIndex);
+  const totalPages = Math.ceil(selections.length / itemsPerPage);
 
   return (
     <Container sx={{ mt: 4 }}>
@@ -65,7 +73,7 @@ const ShowSelection = () => {
       )}
 
       <Grid container spacing={3}>
-        {selections.map((item) => (
+        {currentItems.map((item) => (
           <Grid item xs={12} sm={6} md={4} key={item.selection_id}>
             <Card sx={{ minHeight: 180 }}>
               <CardContent>
@@ -84,6 +92,18 @@ const ShowSelection = () => {
           </Grid>
         ))}
       </Grid>
+
+      {totalPages > 1 && (
+        <Pagination
+          count={totalPages}
+          page={page}
+          onChange={(e, value) => setPage(value)}
+          color="primary"
+          sx={{ mt: 4, display: 'flex', justifyContent: 'center' }}
+           variant="outlined"
+          shape="rounded"
+        />
+      )}
     </Container>
   );
 };
