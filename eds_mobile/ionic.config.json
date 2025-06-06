@@ -1,5 +1,7 @@
 {
-  "name": "ionic-app-base",
-  "integrations": {},
+  "name": "eds_mobile",
+  "integrations": {
+    "capacitor": {}
+  },
   "type": "angular-standalone"
 }
