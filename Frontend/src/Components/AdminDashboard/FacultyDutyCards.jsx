@@ -14,16 +14,24 @@ const FacultyDutyCards = () => {
       try {
         // Fetch all users with faculty role
         const usersResponse = await axios.get("http://localhost:3000/api/v1/users");
-        const users = usersResponse.data.filter(user => user.role === "faculty");
-         console.log("Fetched users:", users);
+
+        // Ensure we are accessing the correct array inside the response
+        const users = Array.isArray(usersResponse.data?.data)
+          ? usersResponse.data.data.filter(user => user.role === "faculty")
+          : [];
+
+        console.log("Fetched faculty users:", users);
+
         // Fetch all selections
         const selectionsResponse = await axios.get("http://localhost:3000/api/v1/exam/user-selections");
-        const allSelections = selectionsResponse.data.data;
+        const allSelections = Array.isArray(selectionsResponse.data?.data)
+          ? selectionsResponse.data.data
+          : [];
 
         // Map users with their duties
         const facultyWithDuties = users.map(user => {
-          const userSelections = allSelections.filter(sel => sel.user_id == user.id);
-          
+          const userSelections = allSelections.filter(sel => sel.user_id === user.id);
+
           const duties = userSelections.map(sel => ({
             exam: sel.exam_name,
             date: sel.exam_date,
@@ -42,7 +50,7 @@ const FacultyDutyCards = () => {
         setFacultyData(facultyWithDuties);
         setLoading(false);
       } catch (err) {
-        setError(err.message);
+        setError(err.message || "Failed to fetch faculty data");
         setLoading(false);
         console.error("Error fetching data:", err);
       }
@@ -70,15 +78,15 @@ const FacultyDutyCards = () => {
   return (
     <div className="p-4 mt-14 ml-10 sm:p-6 lg:p-8">
       <h2 className="text-2xl font-bold text-gray-800 mb-6">Faculty Duty Assignments</h2>
-      
-      <FacultyListTable 
-        facultyData={facultyData} 
-        onSelectFaculty={setSelectedFaculty} 
+
+      <FacultyListTable
+        facultyData={facultyData}
+        onSelectFaculty={setSelectedFaculty}
       />
 
       {selectedFaculty && (
-        <FacultyDutyDetails 
-          faculty={selectedFaculty} 
+        <FacultyDutyDetails
+          faculty={selectedFaculty}
           onGenerateReport={() => console.log("Report generated")}
         />
       )}

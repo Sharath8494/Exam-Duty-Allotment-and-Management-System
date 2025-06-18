@@ -11,7 +11,7 @@ const DutyReportGenerator = ({ faculty, onGenerate }) => {
     // College Header
     doc.setFontSize(16);
     doc.setFont("helvetica", "bold");
-    doc.text("Saint Joseph Engineering College Mangalore", pageWidth / 2, 20, { align: "center" });
+    doc.text("ST Joseph Engineering College Mangalore", pageWidth / 2, 20, { align: "center" });
 
     doc.addImage(logo, "PNG", pageWidth - 40, 10, 25, 25); // top-right logo
 
