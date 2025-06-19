@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { TextField, Button, Checkbox, FormControlLabel, Typography, Alert, Box } from "@mui/material";
+import { motion } from "framer-motion";
 
 const UserLogin = () => {
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -27,11 +27,9 @@ const UserLogin = () => {
 
       const { token, user } = response.data;
 
-      // Save auth info
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
 
-      // Navigate based on role
       switch (user.role) {
         case "admin":
           navigate("/admindashboard");
@@ -39,7 +37,6 @@ const UserLogin = () => {
         case "faculty":
           navigate("/user");
           break;
-   
         default:
           navigate("/user");
       }
@@ -51,77 +48,79 @@ const UserLogin = () => {
   };
 
   return (
-    <Box
-      display="flex"
-      justifyContent="center"
-      alignItems="center"
-      minHeight="100vh"
-      bgcolor="#f4f6f8"
-      padding={2}
-    >
-      <Box
-        component="form"
+    <div className="min-h-screen font-sans  bg-gradient-to-br from-[#0f172a] to-[#1e293b] flex items-center justify-center px-4">
+      <motion.form
         onSubmit={handleSubmit}
-        bgcolor="white"
-        boxShadow={3}
-        padding={3}
-        borderRadius={2}
-        maxWidth={400}
-        width="100%"
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="w-full max-w-md bg-white dark:bg-[#0f172a] rounded-2xl shadow-xl p-8 space-y-6 backdrop-blur-sm"
       >
-        <Typography variant="h5" align="center" gutterBottom>
+        <h2 className="text-3xl  font-semibold text-center text-gray-900 dark:text-white">
           Login
-        </Typography>
+        </h2>
 
-        <TextField
-          label="Email"
-          variant="outlined"
-          fullWidth
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          margin="normal"
-          required
-        />
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            Email
+          </label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className="mt-1 w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
 
-        <TextField
-          label="Password"
-          variant="outlined"
-          type={passwordVisible ? "text" : "password"}
-          fullWidth
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          margin="normal"
-          required
-        />
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            Password
+          </label>
+          <input
+            type={passwordVisible ? "text" : "password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            className="mt-1 w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
 
-        <FormControlLabel
-          control={
-            <Checkbox
+        <div className="flex items-center justify-between text-sm">
+          <label className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+            <input
+              type="checkbox"
               checked={passwordVisible}
               onChange={() => setPasswordVisible(!passwordVisible)}
-              color="primary"
+              className="accent-blue-500"
             />
-          }
-          label="Show Password"
-        />
+            Show Password
+          </label>
+          <a href="#" className="text-blue-500 hover:underline">
+            Forgot Password?
+          </a>
+        </div>
 
         {errorMessage && (
-          <Alert severity="error" sx={{ marginTop: 2 }}>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-red-600 text-sm text-center"
+          >
             {errorMessage}
-          </Alert>
+          </motion.div>
         )}
 
-        <Button
+        <button
           type="submit"
-          variant="contained"
-          color="primary"
-          fullWidth
-          sx={{ marginTop: 2 }}
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-xl transition duration-300"
         >
           Login
-        </Button>
-      </Box>
-    </Box>
+        </button>
+
+     
+      </motion.form>
+    </div>
   );
 };
 

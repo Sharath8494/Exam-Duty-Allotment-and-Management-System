@@ -7,67 +7,61 @@ const Navbar = ({ onLogout }) => {
   const [showProfile, setShowProfile] = useState(false);
 
   const toggleMenu = () => setIsOpen(!isOpen);
-
   const handleProfileClick = () => {
     setShowProfile(true);
-    setIsOpen(false); // close mobile menu on open
+    setIsOpen(false);
   };
-
   const handleCloseProfile = () => setShowProfile(false);
 
   return (
     <>
-      <nav className="bg-blue-500 text-white shadow-md fixed w-full top-0 z-50 font-serif">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-          {/* Left - Logo */}
+      <nav className="fixed top-0 w-full z-50 backdrop-blur-lg bg-blue-500 text-white font-poppins shadow-md">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+          {/* Logo */}
           <div className="flex items-center">
             <img
               src="https://sjec.ac.in/storage/config/1718876544_6673f9807e469.png"
               alt="Logo"
-              className="h-16 w-auto"
+              className="h-14 w-auto drop-shadow"
             />
           </div>
 
-          {/* Right - Desktop Buttons */}
+          {/* Desktop buttons */}
           <div className="hidden md:flex items-center space-x-4">
             <button
-              className="bg-white text-blue-600 px-4 py-2 rounded hover:bg-blue-100"
+              className="bg-white/90 hover:bg-white text-blue-600 font-semibold px-4 py-2 rounded-md transition-all"
               onClick={handleProfileClick}
             >
               Profile
             </button>
             <button
               onClick={onLogout}
-              className="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-md text-white font-semibold transition duration-300"
+              className="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-md text-white font-semibold transition-all"
             >
               Logout
             </button>
           </div>
 
-          {/* Mobile Hamburger */}
+          {/* Mobile hamburger */}
           <div className="md:hidden">
-            <button
-              onClick={toggleMenu}
-              aria-label="Toggle menu"
-              className="text-white focus:outline-none"
-            >
+            <button onClick={toggleMenu} aria-label="Toggle menu">
               {isOpen ? <X size={28} /> : <Menu size={28} />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Dropdown */}
+        {/* Mobile menu */}
         {isOpen && (
-          <div className="md:hidden bg-blue-600 px-4 py-4 space-y-2">
+          <div className="md:hidden px-4 py-4 bg-white/10 backdrop-blur-md border-t border-white/10 space-y-2">
             <button
               onClick={handleProfileClick}
-              className="block w-full text-left text-white font-medium"
+              className="block w-full text-left font-medium hover:underline"
             >
               Profile
             </button>
             <button
               onClick={onLogout}
-             className="block w-full text-left text-white font-medium"
+              className="block w-full text-left font-medium hover:underline"
             >
               Logout
             </button>
@@ -75,10 +69,10 @@ const Navbar = ({ onLogout }) => {
         )}
       </nav>
 
-      {/* Profile Popup outside nav for positioning */}
+      {/* Profile popup */}
       <Profile isOpen={showProfile} onClose={handleCloseProfile} />
 
-      {/* Push page content down to avoid being hidden behind fixed navbar */}
+      {/* Spacer to offset fixed navbar */}
       <div className="pt-24" />
     </>
   );

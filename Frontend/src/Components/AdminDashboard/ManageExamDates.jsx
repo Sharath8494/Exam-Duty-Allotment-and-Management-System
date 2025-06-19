@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { motion } from "framer-motion";
 
 const ManageExamDates = () => {
   const [examDetails, setExamDetails] = useState({
@@ -27,15 +28,9 @@ const ManageExamDates = () => {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     if (["examId", "examName", "dueDate"].includes(name)) {
-      setExamDetails((prevState) => ({
-        ...prevState,
-        [name]: value,
-      }));
+      setExamDetails((prevState) => ({ ...prevState, [name]: value }));
     } else {
-      setNewExamRow((prevState) => ({
-        ...prevState,
-        [name]: value,
-      }));
+      setNewExamRow((prevState) => ({ ...prevState, [name]: value }));
     }
   };
 
@@ -71,12 +66,7 @@ const ManageExamDates = () => {
       examDates: [...prevState.examDates, newExamRow],
     }));
 
-    setNewExamRow({
-      examDate: "",
-      examDuty: "",
-      relieverDuty: "",
-    });
-
+    setNewExamRow({ examDate: "", examDuty: "", relieverDuty: "" });
     toast.success("Exam date added successfully!");
   };
 
@@ -92,19 +82,12 @@ const ManageExamDates = () => {
     }
 
     const dueDate = new Date(examDetails.dueDate);
-    const earliestExamDate = new Date(
-      Math.min(...examDetails.examDates.map((d) => new Date(d.examDate)))
-    );
-
+    const earliestExamDate = new Date(Math.min(...examDetails.examDates.map((d) => new Date(d.examDate))));
     const latestAllowedDue = new Date(earliestExamDate);
     latestAllowedDue.setDate(latestAllowedDue.getDate() - 2);
 
     if (dueDate > latestAllowedDue) {
-      toast.error(
-        `Due Date should be at least 2 days before the first exam date (${formatDate(
-          latestAllowedDue
-        )})`
-      );
+      toast.error(`Due Date should be at least 2 days before the first exam date (${formatDate(latestAllowedDue)})`);
       return false;
     }
 
@@ -139,17 +122,8 @@ const ManageExamDates = () => {
   };
 
   const handleClear = () => {
-    setExamDetails({
-      examId: "",
-      examName: "",
-      dueDate: "",
-      examDates: [],
-    });
-    setNewExamRow({
-      examDate: "",
-      examDuty: "",
-      relieverDuty: "",
-    });
+    setExamDetails({ examId: "", examName: "", dueDate: "", examDates: [] });
+    setNewExamRow({ examDate: "", examDuty: "", relieverDuty: "" });
     toast.info("Form cleared successfully.");
   };
 
@@ -157,186 +131,75 @@ const ManageExamDates = () => {
     const row = examDetails.examDates[index];
     setNewExamRow(row);
     const updatedRows = examDetails.examDates.filter((_, idx) => idx !== index);
-    setExamDetails((prevState) => ({
-      ...prevState,
-      examDates: updatedRows,
-    }));
+    setExamDetails((prevState) => ({ ...prevState, examDates: updatedRows }));
     toast.info("Exam date ready for editing.");
   };
 
   const handleDeleteDate = (index) => {
     const updatedRows = examDetails.examDates.filter((_, idx) => idx !== index);
-    setExamDetails((prevState) => ({
-      ...prevState,
-      examDates: updatedRows,
-    }));
+    setExamDetails((prevState) => ({ ...prevState, examDates: updatedRows }));
     toast.success("Exam date removed successfully.");
   };
 
   return (
-    <section className="p-6 space-y-6 relative">
-      <ToastContainer
-        position="top-right"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="colored"
-      />
+    <section className="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 text-white font-poppins p-8">
+      <ToastContainer position="top-right" autoClose={5000} theme="colored" />
 
-      <div className="bg-gradient-to-r from-blue-500 to-indigo-600 p-6 rounded-lg shadow-lg">
-        <div>
-          <label htmlFor="examId" className="block font-bold text-white mb-1">Exam ID</label>
-          <input
-            type="text"
-            id="examId"
-            name="examId"
-            value={examDetails.examId}
-            onChange={handleInputChange}
-            className="w-full px-4 py-2 border rounded-lg"
-            placeholder="Enter Exam ID"
-            required
-          />
-        </div>
-        <div className="mt-4">
-          <label htmlFor="examName" className="block font-bold text-white mb-1">Exam Name</label>
-          <input
-            type="text"
-            id="examName"
-            name="examName"
-            value={examDetails.examName}
-            onChange={handleInputChange}
-            className="w-full px-4 py-2 border rounded-lg"
-            placeholder="Enter Exam Name"
-            required
-          />
-        </div>
-        <div className="mt-4">
-          <label htmlFor="dueDate" className="block font-bold text-white mb-1">Due date</label>
-          <input
-            type="date"
-            id="dueDate"
-            name="dueDate"
-            value={examDetails.dueDate}
-            onChange={handleInputChange}
-            className="w-full px-4 py-2 border rounded-lg"
-            min={formatDate(new Date())}
-            required
-          />
+      <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="max-w-4xl mx-auto backdrop-blur-md bg-white/5 p-6 rounded-2xl shadow-xl">
+        <h2 className="text-2xl font-semibold mb-6">Manage Exam Details</h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <input type="text" name="examId" placeholder="Exam ID" value={examDetails.examId} onChange={handleInputChange} className="px-4 py-2 rounded-xl bg-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input type="text" name="examName" placeholder="Exam Name" value={examDetails.examName} onChange={handleInputChange} className="px-4 py-2 rounded-xl bg-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input type="date" name="dueDate" min={formatDate(new Date())} value={examDetails.dueDate} onChange={handleInputChange} className="px-4 py-2 rounded-xl bg-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
 
-        <div className="bg-white p-6 rounded-lg shadow-lg mt-6">
-          <h3 className="text-xl font-semibold text-gray-700 mb-4">Add Exam Dates and Duty Details</h3>
-          <form onSubmit={handleAddRow} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div>
-                <label htmlFor="examDate" className="block font-bold text-gray-700 mb-1">Exam Date</label>
-                <input
-                  type="date"
-                  name="examDate"
-                  value={newExamRow.examDate}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-2 border rounded-lg"
-                  min={minExamDate}
-                  required
-                />
-              </div>
-              <div>
-                <label htmlFor="examDuty" className="block font-bold text-gray-700 mb-1">Number of Exam Duties</label>
-                <input
-                  type="number"
-                  name="examDuty"
-                  value={newExamRow.examDuty}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-2 border rounded-lg"
-                  min="1"
-                  required
-                />
-              </div>
-              <div>
-                <label htmlFor="relieverDuty" className="block font-bold text-gray-700 mb-1">Number of Reliever Duties</label>
-                <input
-                  type="number"
-                  name="relieverDuty"
-                  value={newExamRow.relieverDuty}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-2 border rounded-lg"
-                  min="1"
-                  required
-                />
-              </div>
-            </div>
-            <button
-              type="submit"
-              className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg mt-6"
-            >
-              Add Row
-            </button>
-          </form>
-        </div>
-      </div>
+        <h3 className="text-xl mt-8 mb-4">Add Exam Dates</h3>
+        <form onSubmit={handleAddRow} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <input type="date" name="examDate" min={minExamDate} value={newExamRow.examDate} onChange={handleInputChange} className="px-4 py-2 rounded-xl bg-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input type="number" name="examDuty" min="1" placeholder="Exam Duties" value={newExamRow.examDuty} onChange={handleInputChange} className="px-4 py-2 rounded-xl bg-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input type="number" name="relieverDuty" min="1" placeholder="Reliever Duties" value={newExamRow.relieverDuty} onChange={handleInputChange} className="px-4 py-2 rounded-xl bg-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="submit" className="col-span-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-6 rounded-xl">Add Exam Date</button>
+        </form>
 
-      {examDetails.examDates.length > 0 && (
-        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 mt-6 p-6 rounded-lg shadow-lg">
-          <h4 className="text-lg font-semibold text-white mb-4">Exam Dates</h4>
-          <div className="overflow-x-auto">
-            <table className="min-w-full table-auto bg-gray-50 rounded-lg">
-              <thead className="bg-gray-200 text-gray-700">
-                <tr>
-                  <th className="px-4 py-2">Exam Date</th>
-                  <th className="px-4 py-2">Exam Duties</th>
-                  <th className="px-4 py-2">Reliever Duties</th>
-                  <th className="px-4 py-2">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {examDetails.examDates.map((row, index) => (
-                  <tr key={index} className="hover:bg-gray-100">
-                    <td className="px-4 py-2 text-center">{row.examDate}</td>
-                    <td className="px-4 py-2 text-center">{row.examDuty}</td>
-                    <td className="px-4 py-2 text-center">{row.relieverDuty}</td>
-                    <td className="px-4 py-2 flex gap-2 justify-center">
-                      <button
-                        onClick={() => handleEditDate(index)}
-                        className="bg-yellow-400 hover:bg-yellow-500 text-white px-4 py-2 rounded-lg"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDeleteDate(index)}
-                        className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg"
-                      >
-                        Delete
-                      </button>
-                    </td>
+        {examDetails.examDates.length > 0 && (
+          <div className="mt-8">
+            <h4 className="text-lg font-medium mb-2">Added Exam Dates</h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead className="bg-white/10">
+                  <tr>
+                    <th className="p-2">Date</th>
+                    <th className="p-2">Exam Duties</th>
+                    <th className="p-2">Reliever Duties</th>
+                    <th className="p-2">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {examDetails.examDates.map((row, index) => (
+                    <tr key={index} className="border-b border-white/10">
+                      <td className="p-2">{row.examDate}</td>
+                      <td className="p-2">{row.examDuty}</td>
+                      <td className="p-2">{row.relieverDuty}</td>
+                      <td className="p-2 flex gap-2">
+                        <button onClick={() => handleEditDate(index)} className="bg-yellow-500 px-3 py-1 rounded-xl">Edit</button>
+                        <button onClick={() => handleDeleteDate(index)} className="bg-red-500 px-3 py-1 rounded-xl">Delete</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <div className="flex flex-col sm:flex-row justify-between gap-4 mt-6">
-        <button
-          onClick={handleClear}
-          className="bg-gray-400 hover:bg-gray-500 text-white px-6 py-3 rounded-lg"
-          disabled={isSubmitting}
-        >
-          Clear
-        </button>
-        <button
-          onClick={handleSave}
-          className="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg"
-          disabled={isSubmitting || examDetails.examDates.length === 0}
-        >
-          {isSubmitting ? "Saving..." : "Save Exam"}
-        </button>
-      </div>
+        <div className="flex justify-between mt-8">
+          <button onClick={handleClear} className="bg-gray-500 hover:bg-gray-600 text-white py-2 px-6 rounded-xl" disabled={isSubmitting}>Clear</button>
+          <button onClick={handleSave} className="bg-green-500 hover:bg-green-600 text-white py-2 px-6 rounded-xl" disabled={isSubmitting || examDetails.examDates.length === 0}>
+            {isSubmitting ? "Saving..." : "Save Exam"}
+          </button>
+        </div>
+      </motion.div>
     </section>
   );
 };
