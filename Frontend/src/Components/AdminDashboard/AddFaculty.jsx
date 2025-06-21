@@ -55,13 +55,11 @@ const AddFaculty = ({ onAddFaculty }) => {
 
       if (response.status === 200 || response.status === 201) {
         toast.success("Faculty added successfully!");
-      
-        // Delay navigation or state updates slightly
+
         setTimeout(() => {
           onAddFaculty?.(formData);
         }, 1000);
-      
-        // Reset form
+
         setFormData({
           name: "",
           email: "",
@@ -79,11 +77,11 @@ const AddFaculty = ({ onAddFaculty }) => {
   };
 
   return (
-    <div className="min-h-screen font-serif mt-14 ml-5 bg-gradient-to-br from-blue-50 via-purple-100 to-pink-200 flex items-center justify-center p-4 sm:p-6 md:p-10">
+    <div className="min-h-screen font-serif mt-14 ml-5 bg-gradient-to-br from-gray-900 to-gray-800 flex items-center justify-center p-4 sm:p-6 md:p-10 text-white">
       <ToastContainer />
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl p-6 sm:p-8 md:p-12 border border-purple-200 hover:shadow-gray-900 transition-shadow duration-300">
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-center text-black animate-pulse drop-shadow-md mb-8">
-          🎓 Add New Faculty
+      <div className="bg-white/5 backdrop-blur-md rounded-2xl shadow-xl w-full max-w-6xl p-6 sm:p-8 md:p-12 border border-white/10">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-center text-white drop-shadow-md mb-8">
+           Add New Faculty
         </h2>
 
         <form onSubmit={handleSubmit}>
@@ -98,7 +96,7 @@ const AddFaculty = ({ onAddFaculty }) => {
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="Full Name"
-                  className="w-full border border-gray-300 p-2 sm:p-3 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                  className="w-full bg-white/10 text-white placeholder-gray-300 border-none p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
@@ -110,7 +108,7 @@ const AddFaculty = ({ onAddFaculty }) => {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="Email Address"
-                  className="w-full border border-gray-300 p-2 sm:p-3 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                  className="w-full bg-white/10 text-white placeholder-gray-300 border-none p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
@@ -122,7 +120,7 @@ const AddFaculty = ({ onAddFaculty }) => {
                   value={formData.password}
                   onChange={handleChange}
                   placeholder="Password"
-                  className="w-full border border-gray-300 p-2 sm:p-3 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                  className="w-full bg-white/10 text-white placeholder-gray-300 border-none p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -137,7 +135,7 @@ const AddFaculty = ({ onAddFaculty }) => {
                   value={formData.phone}
                   onChange={handleChange}
                   placeholder="Phone Number"
-                  className="w-full border border-gray-300 p-2 sm:p-3 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                  className="w-full bg-white/10 text-white placeholder-gray-300 border-none p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
@@ -149,7 +147,7 @@ const AddFaculty = ({ onAddFaculty }) => {
                   value={formData.department}
                   onChange={handleChange}
                   placeholder="Department"
-                  className="w-full border border-gray-300 p-2 sm:p-3 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                  className="w-full bg-white/10 text-white placeholder-gray-300 border-none p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
@@ -159,7 +157,7 @@ const AddFaculty = ({ onAddFaculty }) => {
                   name="role"
                   value={formData.role}
                   onChange={handleChange}
-                  className="w-full border border-gray-300 p-2 sm:p-3 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                  className="w-full bg-white/10 text-white border-none p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="faculty">Faculty</option>
                   <option value="admin">Admin</option>
@@ -172,7 +170,7 @@ const AddFaculty = ({ onAddFaculty }) => {
           <div className="mt-8 text-center">
             <button
               type="submit"
-              className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-6 sm:px-8 md:px-10 rounded-lg font-semibold shadow-lg transition-transform transform hover:scale-105 hover:shadow-2xl"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 sm:px-8 md:px-10 rounded-lg font-semibold shadow-lg transition-transform transform hover:scale-105 hover:shadow-2xl"
             >
               Add Faculty
             </button>

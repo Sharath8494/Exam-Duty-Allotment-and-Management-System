@@ -1,7 +1,9 @@
+"use client";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
+import {BackgroundBeams} from "./Components/ui/Background-beams";
 
 const UserLogin = () => {
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -117,9 +119,14 @@ const UserLogin = () => {
         >
           Login
         </button>
-
+      
      
       </motion.form>
+      <div className="pointer-events-none">
+  {/* your background effect */}
+  <BackgroundBeams />
+</div>
+     
     </div>
   );
 };

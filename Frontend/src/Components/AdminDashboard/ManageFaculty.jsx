@@ -8,12 +8,12 @@ const ManageFaculty = () => {
   const [newRole, setNewRole] = useState("");
   const [loading, setLoading] = useState(true);
 
-  // Fetch faculty list from backend
   const fetchFaculty = async () => {
     try {
       setLoading(true);
       const res = await axios.get("http://localhost:3000/api/v1/users");
-      setFacultyList(res.data);
+      
+      setFacultyList(res.data.data); 
       setLoading(false);
     } catch (error) {
       console.error("Error fetching faculty data:", error);

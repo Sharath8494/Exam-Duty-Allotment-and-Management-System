@@ -13,12 +13,13 @@ exports.createExam = async (req, res) => {
   
       const insertPromises = examDates.map(date => {
         return db.promise().query(
-          "INSERT INTO exam_dates (exam_id, exam_date, exam_duty_count, reliever_duty_count) VALUES (?, ?, ?, ?)",
+          "INSERT INTO exam_dates (exam_id, exam_date, exam_duty_count, reliever_duty_count,session) VALUES (?, ?, ?, ?,?)",
           [
             examDbId,
             date.examDate,
             date.examDuty ?? 0,
-            date.relieverDuty ?? 0
+            date.relieverDuty ?? 0,
+            date.session ?? 'morning'
           ]
         );
       });
@@ -46,7 +47,7 @@ exports.getExamById = async (req, res) => {
     }
 
     const [dateRows] = await db.promise().query(
-      "SELECT id, exam_date, exam_duty_count, reliever_duty_count, created_at FROM exam_dates WHERE exam_id = ?",
+      "SELECT id, exam_date, exam_duty_count, reliever_duty_count,session, created_at FROM exam_dates WHERE exam_id = ?",
       [id]
     );
 
@@ -81,8 +82,8 @@ exports.updateExam = async (req, res) => {
     // Insert new exam dates
     const insertPromises = examDates.map(date => {
       return db.promise().query(
-        "INSERT INTO exam_dates (exam_id, exam_date, exam_duty_count, reliever_duty_count) VALUES (?, ?, ?, ?)",
-        [id, date.examDate, date.examDutyCount, date.relieverDutyCount]
+        "INSERT INTO exam_dates (exam_id, exam_date, exam_duty_count, reliever_duty_count,session) VALUES (?, ?, ?, ?,?)",
+        [id, date.examDate, date.examDutyCount, date.relieverDutyCount,date.session]
       );
     });
     await Promise.all(insertPromises);
@@ -125,7 +126,8 @@ exports.getAllExamsWithDates = async (req, res) => {
             `SELECT 
               exam_date AS examDate, 
               exam_duty_count AS lecturersRequired, 
-              reliever_duty_count AS relieverRequired
+              reliever_duty_count AS relieverRequired,
+              session as examSession
             FROM exam_dates 
             WHERE exam_id = ?`,
             [exam.id] // use exam.id, not exam.exam_id
@@ -138,8 +140,11 @@ exports.getAllExamsWithDates = async (req, res) => {
               examDate: d.examDate,
               examDutyCount : d.lecturersRequired,
               relieverDutyCount: d.relieverRequired,
-              relieverDuty: d.relieverRequired > 0 ? "Yes" : "No"
-            })),
+              relieverDuty: d.relieverRequired > 0 ? "Yes" : "No",
+              session:d.examSession
+            })
+            
+          ),
           };
         })
       );

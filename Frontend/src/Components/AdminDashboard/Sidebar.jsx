@@ -18,7 +18,7 @@ const Sidebar = ({ activeSection, setActiveSection }) => {
   return (
     <>
       {/* Mobile toggle button */}
-      <div className="md:hidden fixed top-20 left-4 z-50">
+      <div className="md:hidden fixed top-10 left-4 z-50">
         <button
           onClick={toggleSidebar}
           className="bg-blue-600 text-white p-2 rounded-full shadow-lg backdrop-blur-md"
@@ -33,8 +33,8 @@ const Sidebar = ({ activeSection, setActiveSection }) => {
           isOpen ? "translate-x-0" : "-translate-x-full"
         } md:translate-x-0 md:static md:block`}
       >
-        <div className="p-6 font-poppins">
-          <h2 className="text-lg font-bold mb-4 text-center text-white">Admin Panel</h2>
+        <div className="p-6  pt-32 font-poppins">
+          <h2 className="text-lg font-bold mb-4  text-center text-white">Admin Panel</h2>
           <nav className="space-y-2">
             {navItems.map((item) => (
               <button

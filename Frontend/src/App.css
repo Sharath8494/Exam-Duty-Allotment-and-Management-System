@@ -40,3 +40,13 @@
 .read-the-docs {
   color: #888;
 }
+@keyframes meteor {
+  0% {
+    transform: translate(0, 0) rotate(-45deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-1000px, 1000px) rotate(-45deg);
+    opacity: 0;
+  }
+}

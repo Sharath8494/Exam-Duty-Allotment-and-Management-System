@@ -22,9 +22,17 @@ const AdminDashboard = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 text-white font-poppins">
       <Navbar onLogout={handleLogout} />
-      <div className="flex pt-16 mt-10">
-        <Sidebar activeSection={activeSection} setActiveSection={setActiveSection} />
-        <div className="ml-20 w-full p-8">
+      <div className="flex">
+        {/* Fixed Sidebar */}
+        <div className="fixed top-0 left-0  h-screen w-64 z-40">
+          <Sidebar
+            activeSection={activeSection}
+            setActiveSection={setActiveSection}
+          />
+        </div>
+
+        {/* Main Content */}
+        <div className="ml-64 w-full px-6 pt-6">
           <motion.div
             key={activeSection}
             initial={{ opacity: 0, y: 20 }}

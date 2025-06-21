@@ -84,6 +84,10 @@ const ViewExamDates = () => {
                             )
                           : "N/A"}
                       </p>
+                      <p className="text-gray-700">
+                       <strong>Session :</strong>
+                       {date.session}
+                      </p>
                     </div>
                   ))}
                 </div>

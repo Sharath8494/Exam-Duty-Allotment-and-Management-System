@@ -16,17 +16,23 @@ const ManageExamDates = () => {
     examDate: "",
     examDuty: "",
     relieverDuty: "",
+    session: "",
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const today = new Date();
   const formatDate = (date) => date.toISOString().split("T")[0];
-
   const minExamDate = formatDate(new Date(today.setDate(today.getDate() + 5)));
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+
+    if (name === "session") {
+      setNewExamRow((prevState) => ({ ...prevState, session: value }));
+      return;
+    }
+
     if (["examId", "examName", "dueDate"].includes(name)) {
       setExamDetails((prevState) => ({ ...prevState, [name]: value }));
     } else {
@@ -35,12 +41,14 @@ const ManageExamDates = () => {
   };
 
   const validateRow = () => {
-    if (!newExamRow.examDate || !newExamRow.examDuty || !newExamRow.relieverDuty) {
+    const { examDate, examDuty, relieverDuty, session } = newExamRow;
+
+    if (!examDate || !examDuty || !relieverDuty || !session) {
       toast.error("Please fill in all fields before adding a row.");
       return false;
     }
 
-    const selectedDate = new Date(newExamRow.examDate);
+    const selectedDate = new Date(examDate);
     const currentPlusFive = new Date();
     currentPlusFive.setDate(currentPlusFive.getDate() + 5);
 
@@ -49,7 +57,7 @@ const ManageExamDates = () => {
       return false;
     }
 
-    if (parseInt(newExamRow.examDuty) <= 0 || parseInt(newExamRow.relieverDuty) <= 0) {
+    if (parseInt(examDuty) <= 0 || parseInt(relieverDuty) <= 0) {
       toast.error("Duty counts must be positive numbers.");
       return false;
     }
@@ -66,7 +74,7 @@ const ManageExamDates = () => {
       examDates: [...prevState.examDates, newExamRow],
     }));
 
-    setNewExamRow({ examDate: "", examDuty: "", relieverDuty: "" });
+    setNewExamRow({ examDate: "", examDuty: "", relieverDuty: "", session: "" });
     toast.success("Exam date added successfully!");
   };
 
@@ -123,7 +131,7 @@ const ManageExamDates = () => {
 
   const handleClear = () => {
     setExamDetails({ examId: "", examName: "", dueDate: "", examDates: [] });
-    setNewExamRow({ examDate: "", examDuty: "", relieverDuty: "" });
+    setNewExamRow({ examDate: "", examDuty: "", relieverDuty: "", session: "" });
     toast.info("Form cleared successfully.");
   };
 
@@ -145,7 +153,12 @@ const ManageExamDates = () => {
     <section className="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 text-white font-poppins p-8">
       <ToastContainer position="top-right" autoClose={5000} theme="colored" />
 
-      <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="max-w-4xl mx-auto backdrop-blur-md bg-white/5 p-6 rounded-2xl shadow-xl">
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="max-w-4xl mx-auto backdrop-blur-md bg-white/5 p-6 rounded-2xl shadow-xl"
+      >
         <h2 className="text-2xl font-semibold mb-6">Manage Exam Details</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -159,6 +172,11 @@ const ManageExamDates = () => {
           <input type="date" name="examDate" min={minExamDate} value={newExamRow.examDate} onChange={handleInputChange} className="px-4 py-2 rounded-xl bg-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <input type="number" name="examDuty" min="1" placeholder="Exam Duties" value={newExamRow.examDuty} onChange={handleInputChange} className="px-4 py-2 rounded-xl bg-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <input type="number" name="relieverDuty" min="1" placeholder="Reliever Duties" value={newExamRow.relieverDuty} onChange={handleInputChange} className="px-4 py-2 rounded-xl bg-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <select name="session" value={newExamRow.session} onChange={handleInputChange} className="px-4 py-2 rounded-xl bg-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="" disabled className="text-gray-400">Select Session</option>
+            <option value="morning" className="text-black">Morning</option>
+            <option value="afternoon" className="text-black">Afternoon</option>
+          </select>
           <button type="submit" className="col-span-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-6 rounded-xl">Add Exam Date</button>
         </form>
 
@@ -172,6 +190,7 @@ const ManageExamDates = () => {
                     <th className="p-2">Date</th>
                     <th className="p-2">Exam Duties</th>
                     <th className="p-2">Reliever Duties</th>
+                    <th className="p-2">Session</th>
                     <th className="p-2">Actions</th>
                   </tr>
                 </thead>
@@ -181,6 +200,7 @@ const ManageExamDates = () => {
                       <td className="p-2">{row.examDate}</td>
                       <td className="p-2">{row.examDuty}</td>
                       <td className="p-2">{row.relieverDuty}</td>
+                      <td className="p-2">{row.session}</td>
                       <td className="p-2 flex gap-2">
                         <button onClick={() => handleEditDate(index)} className="bg-yellow-500 px-3 py-1 rounded-xl">Edit</button>
                         <button onClick={() => handleDeleteDate(index)} className="bg-red-500 px-3 py-1 rounded-xl">Delete</button>
