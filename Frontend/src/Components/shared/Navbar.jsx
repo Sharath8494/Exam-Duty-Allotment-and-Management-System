@@ -36,7 +36,7 @@ const Navbar = ({ onLogout }) => {
             </button>
             <button
               onClick={onLogout}
-              className="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-md text-white font-semibold transition-all"
+              className="bg-indigo-700 hover:bg-indigo-800 px-4 py-2 rounded-md text-white font-semibold transition-all"
             >
               Logout
             </button>

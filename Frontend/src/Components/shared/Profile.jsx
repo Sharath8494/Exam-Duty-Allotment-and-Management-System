@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { Drawer, IconButton, CircularProgress, Typography, Button, Box } from "@mui/material";
+import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import UpdateProfile from "./UpdateProfile";
 
 const Profile = ({ isOpen, onClose }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (isOpen) {
@@ -14,10 +14,8 @@ const Profile = ({ isOpen, onClose }) => {
       try {
         const storedUser = localStorage.getItem("user");
         if (storedUser) {
-          const parsedUser = JSON.parse(storedUser);
-          setUser(parsedUser);
+          setUser(JSON.parse(storedUser));
         } else {
-          console.warn("No user found in localStorage");
           setUser(null);
         }
       } catch (error) {
@@ -31,83 +29,62 @@ const Profile = ({ isOpen, onClose }) => {
 
   return (
     <>
-      <Drawer anchor="right" open={isOpen} onClose={onClose}>
-        <Box sx={{ width: 350, p: 3, position: "relative" }}>
-          <IconButton
-            onClick={onClose}
-            sx={{ position: "absolute", top: 16, right: 16, color: "grey.500" }}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className="fixed top-0 right-0 h-full w-[360px] z-50 bg-zinc-900 text-white shadow-2xl border-l border-zinc-800 overflow-y-auto"
           >
-            <X size={24} />
-          </IconButton>
+            <div className="relative p-6">
+              {/* Close Icon */}
+              <button
+                onClick={onClose}
+                className="absolute top-4 right-4 p-2 rounded-full hover:bg-zinc-800 transition"
+              >
+                <X className="w-5 h-5 text-white" />
+              </button>
 
-          {loading ? (
-            <Box
-              display="flex"
-              flexDirection="column"
-              alignItems="center"
-              justifyContent="center"
-              height="80%"
-            >
-              <CircularProgress color="primary" />
-            </Box>
-          ) : user ? (
-            <>
-              <Box display="flex" justifyContent="center" mb={2}>
-                <Box
-                  sx={{
-                    width: 96,
-                    height: 96,
-                    borderRadius: "50%",
-                    overflow: "hidden",
-                    border: "4px solid #c7d2fe",
-                    boxShadow: 3,
-                  }}
-                >
+              {/* Profile Image */}
+              <div className="flex justify-center mt-4">
+                <div className="w-24 h-24 rounded-full border-4 border-indigo-400 shadow-lg overflow-hidden hover:scale-105 transition-all duration-300">
                   <img
                     src={
-                      user.profile_picture
+                      user?.profile_picture
                         ? `/${user.profile_picture}`
                         : "https://via.placeholder.com/150"
                     }
                     alt="Profile"
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    className="w-full h-full object-cover"
                   />
-                </Box>
-              </Box>
+                </div>
+              </div>
 
-              <Typography variant="h5" align="center" fontWeight={600} gutterBottom>
-                {user.name}
-              </Typography>
+              {/* User Info */}
+              <div className="text-center mt-6 space-y-1">
+                <h2 className="text-2xl font-bold">{user?.name || "Unknown"}</h2>
+                <p className="text-zinc-400">{user?.email}</p>
+                <p className="text-zinc-400">{user?.phone}</p>
+                <p className="text-sm text-zinc-300 mt-2">
+                  Department: <span className="font-semibold">{user?.department || "N/A"}</span>
+                </p>
+              </div>
 
-              <Typography variant="body2" align="center" color="textSecondary">
-                {user.email}
-              </Typography>
-
-              <Typography variant="body2" align="center" color="textSecondary" mt={1}>
-                {user.phone}
-              </Typography>
-
-              <Typography variant="body2" align="center" color="textSecondary" mt={2}>
-                Department: <b>{user.department || "N/A"}</b>
-              </Typography>
-
-              <Button
-                variant="contained"
-                fullWidth
-                sx={{ mt: 4 }}
+              {/* Update Button */}
+              <button
                 onClick={() => setShowUpdateModal(true)}
+                className="mt-6 w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2 px-4 rounded-lg font-semibold transition-all"
               >
                 Update Profile
-              </Button>
-            </>
-          ) : (
-            <Typography align="center" color="textSecondary">
-              Failed to load profile.
-            </Typography>
-          )}
-        </Box>
-      </Drawer>
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
+      {/* Update Modal */}
       <UpdateProfile
         isOpen={showUpdateModal}
         onClose={() => setShowUpdateModal(false)}

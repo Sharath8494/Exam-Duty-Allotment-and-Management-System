@@ -1,12 +1,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import Pagination from "@mui/material/Pagination";
-import Stack from "@mui/material/Stack";
 
 const ViewExamDates = () => {
   const [examDates, setExamDates] = useState([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const examsPerPage = 1;
 
   useEffect(() => {
     const fetchExamDates = async () => {
@@ -24,91 +20,73 @@ const ViewExamDates = () => {
   const getRemainingSlots = (required, filled) => {
     const remaining = required - filled;
     return remaining <= 0 ? (
-      <span className="text-red-600 font-semibold">Full</span>
+      <span className="text-red-500 font-semibold">Full</span>
     ) : (
-      remaining
+      <span className="text-green-500 font-semibold">{remaining}</span>
     );
   };
 
-  const totalPages = Math.ceil(examDates.length / examsPerPage);
-  const indexOfLastExam = currentPage * examsPerPage;
-  const indexOfFirstExam = indexOfLastExam - examsPerPage;
-  const currentExams = examDates.slice(indexOfFirstExam, indexOfLastExam);
-
-  const handlePageChange = (event, value) => {
-    setCurrentPage(value);
-  };
-
   return (
-    <div className="bg-gray-50 min-h-screen p-6">
-      <h2 className="text-4xl font-extrabold text-center text-indigo-600 mb-8">
-        All Scheduled Exam Dates
+    <div className="min-h-screen px-4 py-10 bg-gray-100 dark:bg-[#0f172a] transition-colors duration-300">
+      <h2 className="text-4xl font-bold text-center text-gray-800 dark:text-white mb-10">
+         All Scheduled Exam Dates
       </h2>
 
       {examDates.length === 0 ? (
-        <p className="text-xl text-gray-700 text-center">No exam dates added yet.</p>
+        <p className="text-center text-lg text-gray-600 dark:text-gray-300">
+          No exam dates available yet.
+        </p>
       ) : (
-        <>
-          <div className="space-y-6">
-            {currentExams.map((exam) => (
-              <div key={exam.examId} className="bg-white p-6 rounded-lg shadow-lg">
-                <h3 className="text-2xl font-bold text-indigo-600 mb-4">{exam.examName}</h3>
-                <h4 className="text-xl font-medium text-gray-700 mb-4">
-                  Exam ID: {exam.examId}
-                </h4>
-                <div className="flex flex-wrap gap-4">
-                  {exam.dates.map((date, index) => (
-                    <div key={index} className="bg-gray-100 p-4 rounded-lg shadow-sm">
-                      <p className="text-gray-700 mb-2">
-                        <strong>Exam Date: </strong>{date.examDate || "N/A"}
-                      </p>
-                      <p className="text-gray-700 mb-2">
-                        <strong>Lecturers Required: </strong>{date.examDutyCount || "N/A"}
-                      </p>
-                      <p className="text-gray-700 mb-2">
-                        <strong>Reliever Duty: </strong>{date.relieverDutyCount || "N/A"}
-                      </p>
-                      <p className="text-gray-700 mb-2">
-                        <strong>Exam Duty Left: </strong>
-                        {getRemainingSlots(
-                          date.examDutyCount,
-                          date.examDutyFilled || 0
-                        )}
-                      </p>
-                      <p className="text-gray-700">
-                        <strong>Reliever Duty Left: </strong>
-                        {date.relieverDutyCount > 0
-                          ? getRemainingSlots(
-                              date.relieverDutyCount,
-                              date.relieverDutyFilled || 0
-                            )
-                          : "N/A"}
-                      </p>
-                      <p className="text-gray-700">
-                       <strong>Session :</strong>
-                       {date.session}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+        <div className="max-w-6xl mx-auto space-y-10">
+          {examDates.map((exam) => (
+            <div
+              key={exam.examId}
+              className="rounded-xl border border-gray-200 dark:border-gray-700 shadow-md p-6 bg-white dark:bg-gray-900 transition hover:shadow-xl hover:ring-2 hover:ring-indigo-400 dark:hover:ring-indigo-500  duration-300"
+            >
+              <div className="mb-4">
+                <h3 className="text-2xl font-semibold text-indigo-600 dark:text-indigo-400">
+                  {exam.examName}
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Exam ID: {exam.examId}</p>
               </div>
-            ))}
-          </div>
 
-          {/* MUI Pagination */}
-          <Stack spacing={2} className="mt-10 items-center">
-            <Pagination
-              count={totalPages}
-              page={currentPage}
-              onChange={handlePageChange}
-              variant="outlined"
-              color="primary"
-              shape="rounded"
-              siblingCount={0}
-              boundaryCount={1}
-            />
-          </Stack>
-        </>
+              <div className="grid gap-4 md:grid-cols-2">
+                {exam.dates.map((date, index) => (
+                  <div
+                    key={index}
+                    className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-100 dark:border-gray-700 transition transform hover:scale-[1.015] hover:shadow-md hover:ring-1 hover:ring-indigo-300 dark:hover:ring-indigo-500 duration-200"
+                  >
+                    <p className="text-gray-800 dark:text-gray-100">
+                      <strong>Date:</strong> {date.examDate || "N/A"}
+                    </p>
+                    <p className="text-gray-700 dark:text-gray-300">
+                      <strong>Lecturers Required:</strong> {date.examDutyCount || "N/A"}
+                    </p>
+                    <p className="text-gray-700 dark:text-gray-300">
+                      <strong>Reliever Duty:</strong> {date.relieverDutyCount || "N/A"}
+                    </p>
+                    <p className="text-gray-700 dark:text-gray-300">
+                      <strong>Exam Duty Left:</strong>{" "}
+                      {getRemainingSlots(date.examDutyCount, date.examDutyFilled || 0)}
+                    </p>
+                    <p className="text-gray-700 dark:text-gray-300">
+                      <strong>Reliever Duty Left:</strong>{" "}
+                      {date.relieverDutyCount > 0
+                        ? getRemainingSlots(
+                            date.relieverDutyCount,
+                            date.relieverDutyFilled || 0
+                          )
+                        : "N/A"}
+                    </p>
+                    <p className="text-gray-700 dark:text-gray-300">
+                      <strong>Session:</strong> {date.session}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );

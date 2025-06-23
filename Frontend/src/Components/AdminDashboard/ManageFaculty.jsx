@@ -12,8 +12,7 @@ const ManageFaculty = () => {
     try {
       setLoading(true);
       const res = await axios.get("http://localhost:3000/api/v1/users");
-      
-      setFacultyList(res.data.data); 
+      setFacultyList(res.data.data);
       setLoading(false);
     } catch (error) {
       console.error("Error fetching faculty data:", error);
@@ -30,7 +29,7 @@ const ManageFaculty = () => {
     if (confirmDelete) {
       try {
         await axios.delete(`http://localhost:3000/api/v1/users/${id}`);
-        await fetchFaculty(); // Refresh list
+        await fetchFaculty();
       } catch (error) {
         console.error("Error deleting faculty:", error);
       }
@@ -53,41 +52,41 @@ const ManageFaculty = () => {
     try {
       await axios.put(`http://localhost:3000/api/v1/users/${faculty.id}/role`, { role: newRole });
       setIsModalOpen(false);
-      await fetchFaculty(); // Refresh list
+      await fetchFaculty();
     } catch (error) {
       console.error("Error updating role:", error);
     }
   };
 
   return (
-    <section className="min-h-screen bg-gradient-to-br font-serif from-slate-100 via-blue-50 to-purple-100 p-6">
-      <div className="max-w-6xl mx-auto bg-white rounded-3xl shadow-xl p-8">
-        <h2 className="text-4xl font-bold text-center mb-8 text-black-700 drop-shadow-md">
-          Faculty Management System
+    <section className="min-h-screen bg-gray-100 dark:bg-[#0f172a] px-4 py-10 transition-colors duration-300">
+      <div className="max-w-6xl mx-auto bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-6 md:p-10">
+        <h2 className="text-4xl font-bold text-center text-indigo-600 dark:text-indigo-400 mb-8">
+          Faculty Management
         </h2>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full table-auto bg-white border border-purple-200 rounded-lg shadow-lg">
+          <table className="w-full table-auto border-separate border-spacing-y-3">
             <thead>
-              <tr className="bg-purple-200 text-black-800 text-left text-sm uppercase tracking-wide">
-                <th className="px-6 py-3">Name</th>
+              <tr className="bg-indigo-100 dark:bg-indigo-900 text-gray-700 dark:text-gray-100 text-left text-sm uppercase">
+                <th className="px-6 py-3 rounded-l-xl">Name</th>
                 <th className="px-6 py-3">Email</th>
                 <th className="px-6 py-3">Phone</th>
                 <th className="px-6 py-3">Department</th>
                 <th className="px-6 py-3">Role</th>
-                <th className="px-6 py-3">Actions</th>
+                <th className="px-6 py-3 rounded-r-xl">Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-6 text-gray-500 italic">
+                  <td colSpan="6" className="text-center py-6 text-gray-500 dark:text-gray-300 italic">
                     Loading faculty data...
                   </td>
                 </tr>
               ) : facultyList.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-6 text-gray-500 italic">
+                  <td colSpan="6" className="text-center py-6 text-gray-500 dark:text-gray-300 italic">
                     No faculty members found.
                   </td>
                 </tr>
@@ -95,25 +94,23 @@ const ManageFaculty = () => {
                 facultyList.map((faculty, index) => (
                   <tr
                     key={faculty.id}
-                    className="border-t border-gray-200 hover:bg-purple-50 transition duration-150"
+                    className="bg-white dark:bg-gray-800 text-sm text-gray-800 dark:text-gray-200 shadow-md rounded-xl transition hover:scale-[1.01] hover:ring-2 hover:ring-indigo-300 dark:hover:ring-indigo-600 duration-200"
                   >
-                    <td className="px-6 py-3 text-sm">{faculty.name}</td>
-                    <td className="px-6 py-3 text-sm">{faculty.email}</td>
-                    <td className="px-6 py-3 text-sm">{faculty.phone}</td>
-                    <td className="px-6 py-3 text-sm">{faculty.department}</td>
-                    <td className="px-6 py-3 text-sm capitalize font-medium text-black-700">
-                      {faculty.role}
-                    </td>
-                    <td className="px-6 py-3 flex gap-4">
+                    <td className="px-6 py-4 font-medium">{faculty.name}</td>
+                    <td className="px-6 py-4">{faculty.email}</td>
+                    <td className="px-6 py-4">{faculty.phone}</td>
+                    <td className="px-6 py-4">{faculty.department}</td>
+                    <td className="px-6 py-4 capitalize font-semibold">{faculty.role}</td>
+                    <td className="px-6 py-4 flex flex-wrap gap-2">
                       <button
                         onClick={() => handleDelete(faculty.id)}
-                        className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm shadow-md transition"
+                        className="bg-red-500 hover:bg-red-600 text-white px-4 py-1 rounded-lg text-xs transition"
                       >
                         Delete
                       </button>
                       <button
                         onClick={() => handleToggleRole(index)}
-                        className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg text-sm shadow-md transition"
+                        className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-1 rounded-lg text-xs transition"
                       >
                         Manage Access
                       </button>
@@ -126,42 +123,40 @@ const ManageFaculty = () => {
         </div>
       </div>
 
+      {/* Role Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-          <div className="bg-white rounded-lg p-8 w-96 shadow-lg">
-            <h3 className="text-2xl font-semibold text-center text-purple-700 mb-6">
-              Manage Access
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center">
+          <div className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-xl w-[90%] max-w-md">
+            <h3 className="text-xl font-semibold text-center mb-4 text-indigo-600 dark:text-indigo-400">
+              Update Role
             </h3>
-            <form onSubmit={handleSubmitRoleChange}>
-              <div className="mb-6">
-                <label
-                  htmlFor="role"
-                  className="block text-sm text-gray-700 font-medium mb-2"
-                >
+            <form onSubmit={handleSubmitRoleChange} className="space-y-6">
+              <div>
+                <label htmlFor="role" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
                   Select Role
                 </label>
                 <select
                   id="role"
                   value={newRole}
                   onChange={handleRoleChange}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-300 font-serif"
+                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 dark:bg-gray-800 dark:text-white dark:border-gray-600"
                 >
                   <option value="faculty">Faculty</option>
                   <option value="admin">Admin</option>
                   <option value="exam_duty_officer">Exam Duty Officer</option>
                 </select>
               </div>
-              <div className="flex justify-end gap-4">
+              <div className="flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="bg-gray-500 text-white px-6 py-2 rounded-lg text-sm shadow-md transition"
+                  className="px-4 py-2 text-sm bg-gray-500 hover:bg-gray-600 text-white rounded-md"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="bg-blue-500 text-white px-6 py-2 rounded-lg text-sm shadow-md transition"
+                  className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-md"
                 >
                   Save Changes
                 </button>
