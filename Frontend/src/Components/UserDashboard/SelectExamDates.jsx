@@ -39,12 +39,10 @@ const SelectExamDates = () => {
         setLoading(true);
         toast.info("Loading exam data...");
 
-        // Fetch exams with dates
         const examsRes = await axios.get(
           `http://localhost:3000/api/v1/exam/exams-with-dates?userId=${userId}`
         );
 
-        // Fetch saved selections
         const savedRes = await axios.get(
           `http://localhost:3000/api/v1/exam/saved-selections/${userId}`
         );
@@ -52,16 +50,18 @@ const SelectExamDates = () => {
         setOriginalExamList(examsRes.data);
         setSavedSelections(savedRes.data.data || []);
 
-        // Initialize selected slots from saved selections
         const savedSlots = {};
         savedRes.data.data.forEach(selection => {
           const dateStr = new Date(selection.exam_date).toLocaleDateString();
           const key = `${selection.exam_id}_${dateStr}`;
-          savedSlots[key] = selection.duty_type;
+          savedSlots[key] = {
+            dutyType: selection.duty_type,
+            session: selection.session,
+          };
         });
 
         setSelectedSlots(savedSlots);
-      
+
       } catch (err) {
         console.error("Error fetching data:", err);
         toast.error(`Failed to load data: ${err.message}`);
@@ -73,25 +73,28 @@ const SelectExamDates = () => {
     fetchData();
   }, []);
 
-  // Filter exams
   useEffect(() => {
     if (originalExamList.length === 0) return;
-    const savedExamIds = [...new Set(savedSelections.map(s => s.exam_id))];
 
-    
-    const filtered = originalExamList.filter(exam => 
-      !savedExamIds.includes(exam.examId)
+    const savedExamIds = [...new Set(savedSelections.map(s => s.exam_id))];
+    const filtered = originalExamList.filter(
+      exam => !savedExamIds.includes(exam.examId)
     );
 
     setFilteredExamList(filtered);
   }, [originalExamList, savedSelections]);
 
-  const toggleDateSelection = (key, type) => {
+  const toggleDateSelection = (key, type, session) => {
     setSelectedSlots((prev) => ({
       ...prev,
-      [key]: prev[key] === type ? null : type,
+      [key]:
+        prev[key]?.dutyType === type
+          ? null
+          : {
+              dutyType: type,
+              session,
+            },
     }));
-    
   };
 
   const handleSave = async () => {
@@ -102,19 +105,22 @@ const SelectExamDates = () => {
       return;
     }
 
-    // Get all current selections that aren't already saved
     const newSelections = [];
-    Object.entries(selectedSlots).forEach(([key, dutyType]) => {
-      if (!dutyType) return;
-      
+
+    Object.entries(selectedSlots).forEach(([key, value]) => {
+      if (!value || !value.dutyType) return;
+
       const [examId, examDate] = key.split("_");
+      const { dutyType, session } = value;
+
       const isAlreadySaved = savedSelections.some(
-        s => s.exam_id === examId && 
-             new Date(s.exam_date).toLocaleDateString() === examDate
+        s =>
+          s.exam_id === examId &&
+          new Date(s.exam_date).toLocaleDateString() === examDate
       );
-      
+
       if (!isAlreadySaved) {
-        newSelections.push({ examId, examDate, dutyType });
+        newSelections.push({ examId, examDate, dutyType, session });
       }
     });
 
@@ -125,7 +131,7 @@ const SelectExamDates = () => {
 
     try {
       const saveToast = toast.loading("Saving selections...");
-      
+
       await axios.post("http://localhost:3000/api/v1/exam/save-selections", {
         userId,
         selections: newSelections,
@@ -144,13 +150,15 @@ const SelectExamDates = () => {
       });
     } catch (error) {
       console.error("Save failed:", error);
-      toast.error(`Failed to save: ${error.response?.data?.message || error.message}`);
+      toast.error(
+        `Failed to save: ${error.response?.data?.message || error.message}`
+      );
     }
   };
 
   const handlePageChange = (e, value) => {
     setPage(value);
-    toast.dismiss(); 
+    toast.dismiss();
   };
 
   const paginatedExams = filteredExamList.slice(
@@ -159,23 +167,17 @@ const SelectExamDates = () => {
   );
 
   if (loading) return <Typography>Loading...</Typography>;
-  if (originalExamList.length === 0) return <Typography>No data available</Typography>;
+  if (originalExamList.length === 0)
+    return <Typography>No data available</Typography>;
 
   return (
     <Box p={2}>
       <ToastContainer
         position="top-right"
         autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
         theme="colored"
       />
-      
+
       <Typography variant="h5" gutterBottom>
         Select Exam Dates
       </Typography>
@@ -199,6 +201,7 @@ const SelectExamDates = () => {
                         <TableCell>Exam Duty Count</TableCell>
                         <TableCell>Reliever Duty Count</TableCell>
                         <TableCell>Select Duty Type</TableCell>
+                        <TableCell>Session</TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>
@@ -214,21 +217,26 @@ const SelectExamDates = () => {
                             <TableCell>{d.relieverDutyCount}</TableCell>
                             <TableCell>
                               <Button
-                                variant={selected === "Exam Duty" ? "contained" : "outlined"}
+                                variant={selected?.dutyType === "Exam Duty" ? "contained" : "outlined"}
                                 color="success"
-                                onClick={() => toggleDateSelection(key, "Exam Duty")}
+                                onClick={() =>
+                                  toggleDateSelection(key, "Exam Duty", d.session)
+                                }
                                 sx={{ mr: 1 }}
                               >
                                 Exam Duty
                               </Button>
                               <Button
-                                variant={selected === "Reliever Duty" ? "contained" : "outlined"}
+                                variant={selected?.dutyType === "Reliever Duty" ? "contained" : "outlined"}
                                 color="primary"
-                                onClick={() => toggleDateSelection(key, "Reliever Duty")}
+                                onClick={() =>
+                                  toggleDateSelection(key, "Reliever Duty", d.session)
+                                }
                               >
                                 Reliever Duty
                               </Button>
                             </TableCell>
+                            <TableCell>{d.session}</TableCell>
                           </TableRow>
                         );
                       })}

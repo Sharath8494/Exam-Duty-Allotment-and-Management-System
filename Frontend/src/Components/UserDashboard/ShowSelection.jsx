@@ -52,7 +52,7 @@ const ShowSelection = () => {
   }, [userId]);
 
   if (!userId) return <Navigate to="/" replace />;
-
+  console.log(selections);
   
   const startIndex = (page - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
@@ -84,8 +84,12 @@ const ShowSelection = () => {
                 <Typography>
                   Exam Date: {new Date(item.exam_date).toLocaleDateString()}
                 </Typography>
+                <Typography>Session:{item.session}
+                  {console.log(item.session)}
+                </Typography>
                 <Typography variant="caption" color="textSecondary">
-                  Created At: {new Date(item.created_at).toLocaleString()}
+                  Created At: {new Date(item.created_at).toLocaleString()
+                  }
                 </Typography>
               </CardContent>
             </Card>
