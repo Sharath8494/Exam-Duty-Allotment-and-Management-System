@@ -13,6 +13,7 @@ const Sidebar = ({ activeSection, setActiveSection }) => {
     { id: "add-faculty", label: "Add New Faculty" },
     { id: "manage-faculty", label: "Manage Faculty" },
     { id: "manual-assign", label: "Manual Assign" },
+    {id:"generate-report", label:"Generate Report"}
   ];
 
   return (
