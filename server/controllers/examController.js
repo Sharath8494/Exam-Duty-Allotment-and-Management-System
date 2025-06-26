@@ -157,114 +157,7 @@ exports.getAllExamsWithDates = async (req, res) => {
   };
 
 
-  exports.saveExamSelections = async (req, res) => {
-    const { userId, selections } = req.body;
-  
-    db.beginTransaction(async (err) => {
-      if (err) {
-        console.error("Transaction start error:", err);
-        return res.status(500).json({ success: false, message: "Transaction start failed" });
-      }
-  
-      try {
-        for (const selection of selections) {
-          const formattedDate = new Date(selection.examDate).toISOString().split('T')[0];
-  
-          // Check for duplicate selection
-          const [existing] = await new Promise((resolve, reject) => {
-            db.query(
-              "SELECT 1 FROM exam_selections WHERE user_id = ? AND exam_id = ? AND exam_date = ? AND session = ?",
-              [userId, selection.examId, formattedDate, selection.session],
-              (err, results) => err ? reject(err) : resolve(results)
-            );
-          });
-  
-          if (existing) continue;
-  
-          // Get internal exam ID
-          const [examRow] = await new Promise((resolve, reject) => {
-            db.query(
-              "SELECT id FROM exams WHERE exam_id = ?",
-              [selection.examId],
-              (err, results) => err ? reject(err) : resolve(results)
-            );
-          });
-  
 
-          if (!examRow) throw new Error("Invalid exam_id");
-  
-          const internalExamId = examRow.id;
-  
-          const d = new Date(selection.examDate);
-const year  = d.getFullYear();
-const month = String(d.getMonth() + 1).padStart(2, '0');
-const day   = String(d.getDate()).padStart(2, '0');
-const dateStr = `${year}-${month}-${day}`; // no timezone shift
-
-
-          // Lock exam_dates row
-          const [row] = await new Promise((resolve, reject) => {
-            db.query(
-              `SELECT id, exam_duty_count, reliever_duty_count 
-               FROM exam_dates 
-               WHERE exam_id = ? AND exam_date = ? AND session = ? 
-               FOR UPDATE`,
-              [internalExamId, dateStr, selection.session],
-              (err, results) => err ? reject(err) : resolve(results)
-            );
-          });
-
-          const sessionStr = String(selection.session)
-
-       
-  
-          if (!row) throw new Error("No matching exam date");
-  
-          const isExamDuty = selection.dutyType === "Exam Duty";
-          const column = isExamDuty ? "exam_duty_count" : "reliever_duty_count";
-  
-          if (row[column] <= 0) throw new Error(`${selection.dutyType} slots are full`);
-  
-          // Insert the selection
-          await new Promise((resolve, reject) => {
-            db.query(
-              `INSERT INTO exam_selections (user_id, exam_id, exam_date, duty_type, session) 
-               VALUES (?, ?, ?, ?, ?)`,
-              [userId, selection.examId, formattedDate, selection.dutyType, selection.session],
-              (err) => err ? reject(err) : resolve()
-            );
-          });
-  
-          // Decrease the count
-          await new Promise((resolve, reject) => {
-            db.query(
-              `UPDATE exam_dates SET ${column} = ${column} - 1 WHERE id = ?`,
-              [row.id],
-              (err) => err ? reject(err) : resolve()
-            );
-          });
-        }
-  
-        db.commit((err) => {
-          if (err) {
-            return db.rollback(() => {
-              console.error("Commit failed:", err);
-              res.status(500).json({ success: false, message: "Commit failed" });
-            });
-          }
-  
-          res.status(200).json({ success: true, message: "Selections saved successfully." });
-        });
-      } catch (error) {
-        db.rollback(() => {
-          console.error("Transaction failed:", error);
-          res.status(500).json({ success: false, message: error.message });
-        });
-      }
-    });
-  };
-  
-  
 
   
   exports.selected_exams = async (req, res) => {
@@ -416,4 +309,298 @@ exports.displaySelectionsByExam = async (req, res) => {
             message: "An error occurred while fetching selections."
         });
     }
+};
+
+
+
+
+
+exports.saveExamSelections = async (req, res) => {
+  const { userId, selections } = req.body;
+
+
+
+  db.beginTransaction(async (err) => {
+    if (err) {
+      console.error("Transaction start error:", err);
+      return res.status(500).json({ success: false, message: "Transaction start failed" });
+    }
+
+    try {
+      for (const selection of selections) {
+        
+        const d = new Date(selection.examDate);
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const dateStr = `${year}-${month}-${day}`;
+      
+
+        // If Not Available, insert into exam_availability instead
+        if (selection.dutyType === "Not Available") {
+          await new Promise((resolve, reject) => {
+            db.query(
+              `INSERT INTO exam_availability (exam_id, exam_date, user_id, availability_status, reason)
+               VALUES (?, ?, ?, ?, ?)`,
+              [selection.examId, dateStr, userId, "Not Available", selection.reason || null],
+              (err) => err ? reject(err) : resolve()
+            );
+          });
+          continue; // Skip rest of the loop
+        }
+
+        // Check for duplicate selection
+        const [existing] = await new Promise((resolve, reject) => {
+          db.query(
+            "SELECT 1 FROM exam_selections WHERE user_id = ? AND exam_id = ? AND exam_date = ? AND session = ?",
+            [userId, selection.examId, dateStr, selection.session],
+            (err, results) => err ? reject(err) : resolve(results)
+          );
+        });
+
+        if (existing) continue;
+
+        // Get internal exam ID
+        const [examRow] = await new Promise((resolve, reject) => {
+          db.query(
+            "SELECT id FROM exams WHERE exam_id = ?",
+            [selection.examId],
+            (err, results) => err ? reject(err) : resolve(results)
+          );
+        });
+
+        if (!examRow) throw new Error("Invalid exam_id");
+
+        const internalExamId = examRow.id;
+
+       
+        // Lock exam_dates row
+        const [row] = await new Promise((resolve, reject) => {
+          db.query(
+            `SELECT id, exam_duty_count, reliever_duty_count 
+             FROM exam_dates 
+             WHERE exam_id = ? AND exam_date = ? AND session = ? 
+             FOR UPDATE`,
+            [internalExamId, dateStr, selection.session],
+            (err, results) => err ? reject(err) : resolve(results)
+          );
+        });
+
+        if (!row) throw new Error("No matching exam date");
+
+        const isExamDuty = selection.dutyType === "Exam Duty";
+        const column = isExamDuty ? "exam_duty_count" : "reliever_duty_count";
+
+        if (row[column] <= 0) throw new Error(`${selection.dutyType} slots are full`);
+
+        // Insert the selection
+        await new Promise((resolve, reject) => {
+          db.query(
+            `INSERT INTO exam_selections (user_id, exam_id, exam_date, duty_type, session) 
+             VALUES (?, ?, ?, ?, ?)`,
+            [userId, selection.examId, dateStr, selection.dutyType, selection.session],
+            (err) => err ? reject(err) : resolve()
+          );
+        });
+
+        // Decrease the count
+        await new Promise((resolve, reject) => {
+          db.query(
+            `UPDATE exam_dates SET ${column} = ${column} - 1 WHERE id = ?`,
+            [row.id],
+            (err) => err ? reject(err) : resolve()
+          );
+        });
+      }
+
+      db.commit((err) => {
+        if (err) {
+          return db.rollback(() => {
+            console.error("Commit failed:", err);
+            res.status(500).json({ success: false, message: "Commit failed" });
+          });
+        }
+
+        res.status(200).json({ success: true, message: "Selections saved successfully." });
+      });
+    } catch (error) {
+      db.rollback(() => {
+        console.error("Transaction failed:", error);
+        res.status(500).json({ success: false, message: error.message });
+      });
+    }
+  });
+};
+
+
+
+
+
+
+
+exports.getEligibleUsersByExamT = async (req, res) => {
+  console.log(req.query); // You can check what's being received
+
+  try {
+    const { examId, examDate, session } = req.query;
+
+    if (!examId || !examDate || !session) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing required parameters: examId, examDate, or session",
+      });
+    }
+
+    const query = `
+      SELECT id, name, email, phone, department
+      FROM users
+      WHERE role = 'faculty'
+        AND id NOT IN (
+          SELECT user_id
+          FROM exam_selections
+          WHERE exam_id = ?
+            AND exam_date = ?
+            AND session = ?
+        )
+        AND id NOT IN (
+          SELECT user_id
+          FROM exam_availability
+          WHERE exam_id = ?
+            AND exam_date = ?
+        )
+    `;
+
+    const [rows] = await db.promise().query(query, [
+      examId,
+      examDate,
+      session,
+      examId,
+      examDate
+    ]);
+
+    console.log(rows); // fixed typo here
+
+    return res.status(200).json({
+      success: true,
+      count: rows.length,
+      eligibleUsers: rows
+    });
+
+  } catch (error) {
+    console.error("Error in getEligibleUsersByExam:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+
+
+exports.assignDutyManually = async (req, res) => {
+  const { userId, examId, examDate, session, dutyType } = req.body;
+
+  if (!userId || !examId || !examDate || !session || !dutyType) {
+    return res.status(400).json({
+      success: false,
+      message: "Missing required fields",
+    });
+  }
+
+  // 👇 Format date using manual breakdown
+  const d = new Date(examDate);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const dateStr = `${year}-${month}-${day}`; // -> "YYYY-MM-DD"
+
+  db.beginTransaction(async (err) => {
+    if (err) {
+      console.error("Transaction start error:", err);
+      return res.status(500).json({ success: false, message: "Transaction start failed" });
+    }
+
+    try {
+      // Check for duplicate assignment
+      const [existing] = await new Promise((resolve, reject) => {
+        db.query(
+          "SELECT 1 FROM exam_selections WHERE user_id = ? AND exam_id = ? AND exam_date = ? AND session = ?",
+          [userId, examId, dateStr, session],
+          (err, results) => (err ? reject(err) : resolve(results))
+        );
+      });
+
+      if (existing) throw new Error("User already assigned to this duty");
+
+      // Get internal exam ID
+      const [examRow] = await new Promise((resolve, reject) => {
+        db.query(
+          "SELECT id FROM exams WHERE exam_id = ?",
+          [examId],
+          (err, results) => (err ? reject(err) : resolve(results))
+        );
+      });
+
+      if (!examRow) throw new Error("Invalid examId");
+
+      const internalExamId = examRow.id;
+
+      // Lock the exam_dates row
+      const [row] = await new Promise((resolve, reject) => {
+        db.query(
+          `SELECT id, exam_duty_count, reliever_duty_count 
+           FROM exam_dates 
+           WHERE exam_id = ? AND exam_date = ? AND session = ? 
+           FOR UPDATE`,
+          [internalExamId, dateStr, session],
+          (err, results) => (err ? reject(err) : resolve(results))
+        );
+      });
+
+      if (!row) throw new Error("No matching exam date");
+
+      const isExamDuty = dutyType === "Exam Duty";
+      const column = isExamDuty ? "exam_duty_count" : "reliever_duty_count";
+
+      if (row[column] <= 0) throw new Error(`${dutyType} slots are full`);
+
+      // Insert into exam_selections
+      await new Promise((resolve, reject) => {
+        db.query(
+          `INSERT INTO exam_selections (user_id, exam_id, exam_date, duty_type, session) 
+           VALUES (?, ?, ?, ?, ?)`,
+          [userId, examId, dateStr, dutyType, session],
+          (err) => (err ? reject(err) : resolve())
+        );
+      });
+
+      // Decrease slot count
+      await new Promise((resolve, reject) => {
+        db.query(
+          `UPDATE exam_dates SET ${column} = ${column} - 1 WHERE id = ?`,
+          [row.id],
+          (err) => (err ? reject(err) : resolve())
+        );
+      });
+
+      db.commit((err) => {
+        if (err) {
+          return db.rollback(() => {
+            console.error("Commit failed:", err);
+            res.status(500).json({ success: false, message: "Commit failed" });
+          });
+        }
+
+        res.status(200).json({
+          success: true,
+          message: "Manual duty assigned successfully.",
+        });
+      });
+    } catch (error) {
+      db.rollback(() => {
+        console.error("Transaction failed:", error);
+        res.status(500).json({ success: false, message: error.message });
+      });
+    }
+  });
 };

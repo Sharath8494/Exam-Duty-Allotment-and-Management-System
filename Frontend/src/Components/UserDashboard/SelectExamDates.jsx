@@ -13,6 +13,7 @@ import {
   Box,
   Pagination,
   Container,
+  TextField,
 } from "@mui/material";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -51,17 +52,17 @@ const SelectExamDates = () => {
         setSavedSelections(savedRes.data.data || []);
 
         const savedSlots = {};
-        savedRes.data.data.forEach(selection => {
+        savedRes.data.data.forEach((selection) => {
           const dateStr = new Date(selection.exam_date).toLocaleDateString();
           const key = `${selection.exam_id}_${dateStr}`;
           savedSlots[key] = {
             dutyType: selection.duty_type,
             session: selection.session,
+            reason: selection.reason || "",
           };
         });
 
         setSelectedSlots(savedSlots);
-
       } catch (err) {
         console.error("Error fetching data:", err);
         toast.error(`Failed to load data: ${err.message}`);
@@ -76,25 +77,38 @@ const SelectExamDates = () => {
   useEffect(() => {
     if (originalExamList.length === 0) return;
 
-    const savedExamIds = [...new Set(savedSelections.map(s => s.exam_id))];
+    const savedExamIds = [...new Set(savedSelections.map((s) => s.exam_id))];
     const filtered = originalExamList.filter(
-      exam => !savedExamIds.includes(exam.examId)
+      (exam) => !savedExamIds.includes(exam.examId)
     );
 
     setFilteredExamList(filtered);
   }, [originalExamList, savedSelections]);
 
   const toggleDateSelection = (key, type, session) => {
-    setSelectedSlots((prev) => ({
-      ...prev,
-      [key]:
-        prev[key]?.dutyType === type
-          ? null
-          : {
-              dutyType: type,
-              session,
-            },
-    }));
+    setSelectedSlots((prev) => {
+      if (type === "Not Available") {
+        return {
+          ...prev,
+          [key]: {
+            dutyType: "Not Available",
+            session,
+            reason: "",
+          },
+        };
+      }
+
+      return {
+        ...prev,
+        [key]:
+          prev[key]?.dutyType === type
+            ? null
+            : {
+                dutyType: type,
+                session,
+              },
+      };
+    });
   };
 
   const handleSave = async () => {
@@ -111,16 +125,22 @@ const SelectExamDates = () => {
       if (!value || !value.dutyType) return;
 
       const [examId, examDate] = key.split("_");
-      const { dutyType, session } = value;
+      const { dutyType, session, reason } = value;
 
       const isAlreadySaved = savedSelections.some(
-        s =>
+        (s) =>
           s.exam_id === examId &&
           new Date(s.exam_date).toLocaleDateString() === examDate
       );
 
       if (!isAlreadySaved) {
-        newSelections.push({ examId, examDate, dutyType, session });
+        newSelections.push({
+          examId,
+          examDate,
+          dutyType,
+          session,
+          reason: reason || "",
+        });
       }
     });
 
@@ -172,11 +192,7 @@ const SelectExamDates = () => {
 
   return (
     <Box p={2}>
-      <ToastContainer
-        position="top-right"
-        autoClose={5000}
-        theme="colored"
-      />
+      <ToastContainer position="top-right" autoClose={5000} theme="colored" />
 
       <Typography variant="h5" gutterBottom>
         Select Exam Dates
@@ -206,38 +222,98 @@ const SelectExamDates = () => {
                     </TableHead>
                     <TableBody>
                       {exam.dates.map((d, i) => {
-                        const dateStr = new Date(d.examDate).toLocaleDateString();
+                        const dateStr = new Date(
+                          d.examDate
+                        ).toLocaleDateString();
                         const key = `${exam.examId}_${dateStr}`;
                         const selected = selectedSlots[key];
 
                         return (
-                          <TableRow key={i}>
-                            <TableCell>{dateStr}</TableCell>
-                            <TableCell>{d.examDutyCount}</TableCell>
-                            <TableCell>{d.relieverDutyCount}</TableCell>
-                            <TableCell>
-                              <Button
-                                variant={selected?.dutyType === "Exam Duty" ? "contained" : "outlined"}
-                                color="success"
-                                onClick={() =>
-                                  toggleDateSelection(key, "Exam Duty", d.session)
-                                }
-                                sx={{ mr: 1 }}
-                              >
-                                Exam Duty
-                              </Button>
-                              <Button
-                                variant={selected?.dutyType === "Reliever Duty" ? "contained" : "outlined"}
-                                color="primary"
-                                onClick={() =>
-                                  toggleDateSelection(key, "Reliever Duty", d.session)
-                                }
-                              >
-                                Reliever Duty
-                              </Button>
-                            </TableCell>
-                            <TableCell>{d.session}</TableCell>
-                          </TableRow>
+                          <React.Fragment key={i}>
+                            <TableRow>
+                              <TableCell>{dateStr}</TableCell>
+                              <TableCell>{d.examDutyCount}</TableCell>
+                              <TableCell>{d.relieverDutyCount}</TableCell>
+                              <TableCell>
+                                <Button
+                                  variant={
+                                    selected?.dutyType === "Exam Duty"
+                                      ? "contained"
+                                      : "outlined"
+                                  }
+                                  color="success"
+                                  onClick={() =>
+                                    toggleDateSelection(
+                                      key,
+                                      "Exam Duty",
+                                      d.session
+                                    )
+                                  }
+                                  sx={{ mr: 1 }}
+                                >
+                                  Exam Duty
+                                </Button>
+                                <Button
+                                  variant={
+                                    selected?.dutyType === "Reliever Duty"
+                                      ? "contained"
+                                      : "outlined"
+                                  }
+                                  color="primary"
+                                  onClick={() =>
+                                    toggleDateSelection(
+                                      key,
+                                      "Reliever Duty",
+                                      d.session
+                                    )
+                                  }
+                                  sx={{ mr: 1 }}
+                                >
+                                  Reliever Duty
+                                </Button>
+                                <Button
+                                  variant={
+                                    selected?.dutyType === "Not Available"
+                                      ? "contained"
+                                      : "outlined"
+                                  }
+                                  color="error"
+                                  onClick={() =>
+                                    toggleDateSelection(
+                                      key,
+                                      "Not Available",
+                                      d.session
+                                    )
+                                  }
+                                >
+                                  Not Available
+                                </Button>
+                              </TableCell>
+                              <TableCell>{d.session}</TableCell>
+                            </TableRow>
+
+                            {selected?.dutyType === "Not Available" && (
+                              <TableRow>
+                                <TableCell colSpan={5}>
+                                  <TextField
+                                    fullWidth
+                                    label="Reason for unavailability"
+                                    variant="outlined"
+                                    value={selected.reason || ""}
+                                    onChange={(e) =>
+                                      setSelectedSlots((prev) => ({
+                                        ...prev,
+                                        [key]: {
+                                          ...prev[key],
+                                          reason: e.target.value,
+                                        },
+                                      }))
+                                    }
+                                  />
+                                </TableCell>
+                              </TableRow>
+                            )}
+                          </React.Fragment>
                         );
                       })}
                     </TableBody>

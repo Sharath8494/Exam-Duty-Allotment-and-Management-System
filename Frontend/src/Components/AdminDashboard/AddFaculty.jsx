@@ -161,7 +161,7 @@ const AddFaculty = ({ onAddFaculty }) => {
                 >
                   <option value="faculty">Faculty</option>
                   <option value="admin">Admin</option>
-                  <option value="examdutyofficer">Exam Duty Officer</option>
+               
                 </select>
               </div>
             </div>
@@ -170,7 +170,7 @@ const AddFaculty = ({ onAddFaculty }) => {
           <div className="mt-8 text-center">
             <button
               type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 sm:px-8 md:px-10 rounded-lg font-semibold shadow-lg transition-transform transform hover:scale-105 hover:shadow-2xl"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 sm:px-8 md:px-10 rounded-lg font-semibold shadow-lg transition-transform transform hover:shadow-2xl"
             >
               Add Faculty
             </button>

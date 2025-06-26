@@ -23,5 +23,6 @@ router.get("/saved-selections/:id",examController.selected_exams)
 router.get("/user-selections/:id", examController.displaySelectionsByUser);
 router.get("/user-selections", examController.displayUserSelections);
 router.get("/user-selections-by-exam/:id", examController.displaySelectionsByExam);
-
+router.get("/eligible-users",examController.getEligibleUsersByExamT)
+router.post("/manual-assign",examController.assignDutyManually)
 module.exports = router;

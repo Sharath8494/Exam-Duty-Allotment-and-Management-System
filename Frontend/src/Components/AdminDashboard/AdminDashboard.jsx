@@ -6,7 +6,7 @@ import ViewExamDates from "./ViewExamDates";
 import FacultyDutyCards from "./FacultyDutyCards";
 import AddFaculty from "./AddFaculty";
 import ManageFaculty from "./ManageFaculty";
-import ManualAssignExamDuty from "./ManualAssign";
+import ManualDutyAssignment from "./ManualDutyAssign";
 import { motion } from "framer-motion";
 
 const AdminDashboard = () => {
@@ -46,7 +46,7 @@ const AdminDashboard = () => {
             {activeSection === "faculty-duty" && <FacultyDutyCards />}
             {activeSection === "add-faculty" && <AddFaculty />}
             {activeSection === "manage-faculty" && <ManageFaculty />}
-            {activeSection === "manual-assign" && <ManualAssignExamDuty />}
+            {activeSection === "manual-assign" && <ManualDutyAssignment/>}
           </motion.div>
         </div>
       </div>

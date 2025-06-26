@@ -29,7 +29,7 @@ const ViewExamDates = () => {
   return (
     <div className="min-h-screen px-4 py-10 bg-gray-100 dark:bg-[#0f172a] transition-colors duration-300">
       <h2 className="text-4xl font-bold text-center text-gray-800 dark:text-white mb-10">
-         All Scheduled Exam Dates
+        All Scheduled Exam Dates
       </h2>
 
       {examDates.length === 0 ? (
@@ -41,7 +41,7 @@ const ViewExamDates = () => {
           {examDates.map((exam) => (
             <div
               key={exam.examId}
-              className="rounded-xl border border-gray-200 dark:border-gray-700 shadow-md p-6 bg-white dark:bg-gray-900 transition hover:shadow-xl hover:ring-2 hover:ring-indigo-400 dark:hover:ring-indigo-500  duration-300"
+              className="rounded-xl border border-gray-200 dark:border-gray-700 shadow-md p-6 bg-white dark:bg-gray-900 transition hover:shadow-xl hover:ring-2 hover:ring-indigo-400 dark:hover:ring-indigo-500 duration-300"
             >
               <div className="mb-4">
                 <h3 className="text-2xl font-semibold text-indigo-600 dark:text-indigo-400">
@@ -57,7 +57,12 @@ const ViewExamDates = () => {
                     className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-100 dark:border-gray-700 transition transform hover:scale-[1.015] hover:shadow-md hover:ring-1 hover:ring-indigo-300 dark:hover:ring-indigo-500 duration-200"
                   >
                     <p className="text-gray-800 dark:text-gray-100">
-                      <strong>Date:</strong> {date.examDate || "N/A"}
+                      <strong>Date:</strong>{" "}
+                      {new Date(date.examDate).toLocaleDateString("en-GB", {
+                        day: "2-digit",
+                        month: "long",
+                        year: "numeric",
+                      })}
                     </p>
                     <p className="text-gray-700 dark:text-gray-300">
                       <strong>Lecturers Required:</strong> {date.examDutyCount || "N/A"}
@@ -72,10 +77,7 @@ const ViewExamDates = () => {
                     <p className="text-gray-700 dark:text-gray-300">
                       <strong>Reliever Duty Left:</strong>{" "}
                       {date.relieverDutyCount > 0
-                        ? getRemainingSlots(
-                            date.relieverDutyCount,
-                            date.relieverDutyFilled || 0
-                          )
+                        ? getRemainingSlots(date.relieverDutyCount, date.relieverDutyFilled || 0)
                         : "N/A"}
                     </p>
                     <p className="text-gray-700 dark:text-gray-300">

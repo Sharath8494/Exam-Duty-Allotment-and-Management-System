@@ -70,7 +70,7 @@ const FacultyDutyCards = () => {
   if (error) {
     return (
       <div className="p-4 mt-14 ml-10 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-        Error loading faculty data: {error}
+        No selection Done by Faculty.
       </div>
     );
   }

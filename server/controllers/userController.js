@@ -157,3 +157,144 @@ exports.updateUserRole = (req, res) => {
     res.json({ message: 'Role updated successfully' });
   });
 };
+
+
+exports.getAvailabilityByUserId = (req, res) => {
+  const userId = req.params.userId;
+
+  if (!userId) {
+    return res.status(400).json({ success: false, message: "User ID is required" });
+  }
+
+  const query = `
+    SELECT availability_id, exam_id, exam_date, availability_status, reason, created_at
+    FROM exam_availability
+    WHERE user_id = ?
+    ORDER BY exam_date DESC
+  `;
+
+  db.query(query, [userId], (err, results) => {
+    if (err) {
+      console.error("Error fetching availability:", err);
+      return res.status(500).json({ success: false, message: "Database error" });
+    }
+
+    res.status(200).json({ success: true, data: results });
+  });
+};
+
+
+
+exports.getEligibleUsersByExam = async (req, res) => {
+  console.log(req.params)
+  try {
+    const { examId, examDate, session } = req.query;
+
+    if (!examId || !examDate || !session) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing required parameters: examId, examDate, or session",
+      });
+    }
+
+
+    const query = `
+      SELECT id, name, email, phone, department
+      FROM users
+      WHERE role = 'faculty'
+        AND id NOT IN (
+          SELECT user_id
+          FROM exam_selections
+          WHERE exam_id = ?
+            AND exam_date = ?
+            AND session = ?
+        )
+        AND id NOT IN (
+          SELECT user_id
+          FROM exam_availability
+          WHERE exam_id = ?
+            AND exam_date = ?
+        )
+    `;
+
+    const [rows] = await db.promise().query(query, [
+      examId,        // used in exam_selections
+      examDate,      // used in both
+      session,       // used in exam_selections
+      examId,        // used in exam_availability
+      examDate       // used in exam_availability
+    ]);
+  console.log(raws)
+    return res.status(200).json({
+      success: true,
+      count: rows.length,
+      eligibleUsers: rows
+    });
+
+  } catch (error) {
+    console.error("Error in getEligibleUsersByExam:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+
+
+exports.getEligibleUsersByExamT = async (req, res) => {
+  console.log(req.query); // You can check what's being received
+
+  try {
+    const { examId, examDate, session } = req.query;
+
+    if (!examId || !examDate || !session) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing required parameters: examId, examDate, or session",
+      });
+    }
+
+    const query = `
+      SELECT id, name, email, phone, department
+      FROM users
+      WHERE role = 'faculty'
+        AND id NOT IN (
+          SELECT user_id
+          FROM exam_selections
+          WHERE exam_id = ?
+            AND exam_date = ?
+            AND session = ?
+        )
+        AND id NOT IN (
+          SELECT user_id
+          FROM exam_availability
+          WHERE exam_id = ?
+            AND exam_date = ?
+        )
+    `;
+
+    const [rows] = await db.promise().query(query, [
+      examId,
+      examDate,
+      session,
+      examId,
+      examDate
+    ]);
+
+    console.log(rows); // fixed typo here
+
+    return res.status(200).json({
+      success: true,
+      count: rows.length,
+      eligibleUsers: rows
+    });
+
+  } catch (error) {
+    console.error("Error in getEligibleUsersByExam:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
