@@ -279,6 +279,7 @@ exports.displaySelectionsByExam = async (req, res) => {
                 u.department,
                 es.exam_date,
                 es.duty_type,
+                es.session,
                 es.created_at as selection_time
             FROM 
                 exam_selections es
