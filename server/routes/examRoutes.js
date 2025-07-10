@@ -1,6 +1,9 @@
 const express = require("express");
 const router = express.Router();
 const examController = require("../controllers/examController");
+const cron = require('node-cron');
+const axios = require('axios');
+const db = require('../config/db');
 
 // Create new exam
 router.post("/exams", examController.createExam);
@@ -25,4 +28,6 @@ router.get("/user-selections", examController.displayUserSelections);
 router.get("/user-selections-by-exam/:id", examController.displaySelectionsByExam);
 router.get("/eligible-users",examController.getEligibleUsersByExamT)
 router.post("/manual-assign",examController.assignDutyManually)
+router.post("/send-exam-selection-reminders", examController.sendExamSelectionReminders);
+
 module.exports = router;

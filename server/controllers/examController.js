@@ -1,11 +1,12 @@
 const db = require("../config/db");
+const { getGeminiEmailContent, sendEmail } = require('./aiEmailAgent');
 
 exports.createExam = async (req, res) => {
     try {
       const { examId, examName, examDates,dueDate } = req.body;
   
       const [examResult] = await db.promise().query(
-        "INSERT INTO exams (exam_id, exam_name) VALUES (?, ?)",
+        "INSERT INTO exams (exam_id, exam_name,dueDate) VALUES (?, ?,?)",
         [examId, examName,dueDate]
       );
   
@@ -604,4 +605,48 @@ exports.assignDutyManually = async (req, res) => {
       });
     }
   });
+};
+
+// Send reminder emails to faculty who have not selected exam duty for a given exam_id
+exports.sendExamSelectionReminders = async (req, res) => {
+  const { exam_id } = req.body; // expects exam_id in request body
+  if (!exam_id) {
+    return res.status(400).json({ message: 'exam_id is required' });
+  }
+  try {
+    // Find all faculty who have NOT selected for this exam_id
+    const [faculty] = await db.promise().query(
+      `SELECT u.*
+       FROM users u
+       WHERE u.role = 'faculty'
+         AND NOT EXISTS (
+           SELECT 1 FROM exam_selections es
+           WHERE es.user_id = u.id
+             AND es.exam_id = ?
+         )`,
+      [exam_id]
+    );
+
+    let sentCount = 0;
+    for (const user of faculty) {
+      const prompt = `Compose a polite reminder email to ${user.name} (email: ${user.email}) reminding them that tomorrow is the last day to select their exam duty dates for exam ID ${exam_id}.`;
+      let emailContent = '';
+      try {
+        emailContent = await getGeminiEmailContent(prompt);
+      } catch (err) {
+        console.error('Gemini API error:', err.message);
+        continue;
+      }
+      try {
+        await sendEmail(user.email, 'Reminder: Select Your Exam Duty Dates', emailContent);
+        sentCount++;
+      } catch (err) {
+        console.error('Email send error:', err.message);
+      }
+    }
+    res.status(200).json({ message: `Reminders sent to ${sentCount} faculty.` });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error while sending reminders' });
+  }
 };

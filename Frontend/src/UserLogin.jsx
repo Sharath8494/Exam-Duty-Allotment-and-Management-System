@@ -98,9 +98,13 @@ const UserLogin = () => {
             />
             Show Password
           </label>
-          <a href="#" className="text-blue-500 hover:underline">
+          <button
+            type="button"
+            onClick={() => navigate("/forgot-password")}
+            className="text-blue-500 hover:underline"
+          >
             Forgot Password?
-          </a>
+          </button>
         </div>
 
         {errorMessage && (
