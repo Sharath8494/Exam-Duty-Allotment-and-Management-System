@@ -9,6 +9,7 @@ const FacultyDutyCards = () => {
   const [selectedFaculty, setSelectedFaculty] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
   useEffect(() => {
     const fetchFacultyData = async () => {
@@ -51,19 +52,26 @@ const FacultyDutyCards = () => {
     };
 
     fetchFacultyData();
+
+    // Detect system dark mode
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    setIsDarkMode(mediaQuery.matches);
+    const handleThemeChange = (e) => setIsDarkMode(e.matches);
+    mediaQuery.addEventListener("change", handleThemeChange);
+    return () => mediaQuery.removeEventListener("change", handleThemeChange);
   }, []);
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64 mt-20">
-        <div className="animate-spin rounded-full h-10 w-10 border-t-4 border-indigo-500 dark:border-indigo-400"></div>
+      <div className="flex justify-center items-center h-64 ">
+        <div className="animate-spin rounded-full h-10 w-10 border-t-4 border-blue-600"></div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="mt-20 px-6 py-4 max-w-xl mx-auto bg-red-100 dark:bg-red-900/60 border border-red-300 dark:border-red-600 text-red-700 dark:text-red-200 rounded-xl shadow-md">
+      <div className={` px-6 py-4 max-w-xl mx-auto rounded-xl shadow-md border ${isDarkMode ? "bg-red-900 border-red-700 text-red-200" : "bg-red-100 border-red-300 text-red-700"}`}>
         No selection done by faculty or failed to load data.
       </div>
     );
@@ -71,27 +79,20 @@ const FacultyDutyCards = () => {
 
   return (
     <motion.div
-      className="p-4 sm:p-6 lg:p-10 mt-20 max-w-7xl mx-auto"
+      className="p-2 sm:p-4 lg:p-10 max-w-7xl mx-auto"
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
     >
-      <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-md border border-gray-200 dark:border-zinc-700 p-6 sm:p-8">
-        <h2 className="text-3xl font-bold text-zinc-800 dark:text-white mb-8">
-           Faculty Duty Assignments
+      <div className={`rounded-2xl shadow-md border p-4 sm:p-6 ${isDarkMode ? "bg-zinc-800 border-zinc-700 text-white" : "bg-white border-gray-200 text-gray-800"}`}>
+        <h2 className={`text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 ${isDarkMode ? "text-white" : "text-gray-800"}`}>
+          Faculty Duty Assignments
         </h2>
 
-        <div className="space-y-10">
-          <FacultyListTable
-            facultyData={facultyData}
-            onSelectFaculty={setSelectedFaculty}
-          />
-
+        <div className="space-y-8 sm:space-y-10">
+          <FacultyListTable facultyData={facultyData} onSelectFaculty={setSelectedFaculty} />
           {selectedFaculty && (
-            <FacultyDutyDetails
-              faculty={selectedFaculty}
-              onGenerateReport={() => console.log("Report generated")}
-            />
+            <FacultyDutyDetails faculty={selectedFaculty} onGenerateReport={() => console.log("Report generated")} />
           )}
         </div>
       </div>

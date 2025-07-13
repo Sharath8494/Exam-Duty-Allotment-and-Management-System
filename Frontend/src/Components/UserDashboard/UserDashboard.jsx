@@ -9,6 +9,7 @@ const UserDashboard = () => {
   const [activeSection, setActiveSection] = useState("select-dates");
   const [selectedSlots, setSelectedSlots] = useState({});
   const [savedDates, setSavedDates] = useState([]);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const toggleDateSelection = (date, dutyType) => {
     setSelectedSlots((prev) => {
@@ -33,22 +34,45 @@ const UserDashboard = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-[#0d0d0d] text-white font-sans">
+    <div className="flex flex-col min-h-screen bg-[#0d0d0d] text-white font-sans">
       {/* Navbar */}
       <Navbar onLogout={handleLogout} />
 
+      {/* Mobile Sidebar Toggle */}
+      <button
+        className="md:hidden fixed top-4 left-4 z-50 bg-gray-800 text-white p-2 rounded shadow"
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        aria-label="Toggle sidebar"
+      >
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
       {/* Layout */}
-      <div className="flex flex-1 pt-24">
+      <div className="flex flex-1 min-h-screen relative">
         {/* Sidebar */}
-        <aside className="w-64 fixed top-24 left-0 h-[calc(100vh-6rem)] bg-[#111827] text-white shadow-lg border-r border-gray-800 z-40">
+        <aside
+          className={`fixed md:static top-20 md:top-24 left-0 z-40 w-64 h-[calc(100vh-5rem)] md:h-[calc(100vh-6rem)] bg-[#111827] text-white shadow-lg border-r border-gray-800 transform transition-transform duration-300
+            ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
+        >
           <Sidebar
             activeSection={activeSection}
             setActiveSection={setActiveSection}
+            onNavigate={() => setSidebarOpen(false)}
           />
         </aside>
 
+        {/* Overlay on Mobile */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 bg-black bg-opacity-40 z-30 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          ></div>
+        )}
+
         {/* Main Content */}
-        <main className="ml-64 flex-1 p-6 overflow-y-auto bg-gradient-to-br from-[#0f0f0f] via-[#1a1a1a] to-[#141414] transition-all duration-300">
+        <main className="flex-1 p-4 md:p-6 min-h-screen overflow-y-auto bg-gradient-to-br from-[#0f0f0f] via-[#1a1a1a] to-[#141414] transition-all duration-300">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeSection}
