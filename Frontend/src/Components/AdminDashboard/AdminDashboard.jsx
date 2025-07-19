@@ -9,7 +9,7 @@ import ManageFaculty from "./ManageFaculty";
 import ManualDutyAssignment from "./ManualDutyAssign";
 import { motion } from "framer-motion";
 import DutyReportGenerator from "./DutyReportGenerator";
-
+import CompletedExamDates from "../shared/Completed_Exams";
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState("manage-exams");
   const [examDates, setExamDates] = useState([]);
@@ -49,6 +49,7 @@ const AdminDashboard = () => {
             {activeSection === "manage-faculty" && <ManageFaculty />}
             {activeSection === "manual-assign" && <ManualDutyAssignment/>}
             {activeSection === "generate-report" && <DutyReportGenerator/>}
+            {activeSection === 'exam_history' && <CompletedExamDates/>}
           </motion.div>
         </div>
       </div>

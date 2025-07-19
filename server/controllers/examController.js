@@ -671,3 +671,21 @@ exports.updateExamStatus = async () => {
     console.error('[CRON] Error updating exam status:', error);
   }
 };
+
+exports.getCompletedExamDates = async (req, res) => {
+  try {
+    const query = `
+      SELECT ed.*
+      FROM exam_dates ed
+      JOIN exams e ON ed.exam_id = e.id
+      WHERE e.status = 'completed'
+      ORDER BY ed.exam_date DESC
+    `;
+
+    const [rows] = await db.promise().query(query);
+    res.status(200).json({ completedExamDates: rows });
+  } catch (error) {
+    console.error('Error fetching completed exam dates:', error);
+    res.status(500).json({ error: 'Failed to fetch completed exam dates' });
+  }
+};

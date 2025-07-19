@@ -5,6 +5,11 @@ const cron = require('node-cron');
 const axios = require('axios');
 const db = require('../config/db');
 
+
+
+
+router.get("/exams/completed",examController.getCompletedExamDates);
+
 // Create new exam
 router.post("/exams", examController.createExam);
 
