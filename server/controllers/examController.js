@@ -650,3 +650,24 @@ exports.sendExamSelectionReminders = async (req, res) => {
     res.status(500).json({ message: 'Server error while sending reminders' });
   }
 };
+
+exports.updateExamStatus = async () => {
+  try {
+    const query = `
+      UPDATE exams e
+      JOIN (
+        SELECT exam_id, MAX(exam_date) AS last_exam_date
+        FROM exam_dates
+        GROUP BY exam_id
+      ) ed ON e.id = ed.exam_id
+      SET e.status = 'completed'
+      WHERE ed.last_exam_date < CURDATE()
+        AND e.status != 'completed';
+    `;
+
+    const [result] = await db.promise().query(query);
+    console.log(`[CRON] Exam statuses updated at ${new Date().toISOString()}`);
+  } catch (error) {
+    console.error('[CRON] Error updating exam status:', error);
+  }
+};
