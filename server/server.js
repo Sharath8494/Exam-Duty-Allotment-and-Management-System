@@ -10,7 +10,7 @@ const port = 3000;
 const cors = require('cors');
 const bodyParser = require('body-parser');
 const path = require('path');
-
+const exam_controller=require('./controllers/examController')
 app.use(express.static(path.join(__dirname, 'uploads')));
 
 app.use((req, res, next) => {
@@ -46,6 +46,9 @@ cron.schedule('* * * * *', async () => {
   } catch (err) {
     console.error('Error in cron job:', err.message);
   }
+
+  console.log('[CRON] Checking for completed exams...');
+ exam_controller.updateExamStatus();
 });
 
 app.listen(port, () => {

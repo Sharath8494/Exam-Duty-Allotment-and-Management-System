@@ -632,9 +632,9 @@ exports.sendExamSelectionReminders = async (req, res) => {
       const prompt = `Compose a polite reminder email to ${user.name} (email: ${user.email}) reminding them that tomorrow is the last day to select their exam duty dates for exam ID ${exam_id}.`;
       let emailContent = '';
       try {
-        emailContent = await getGeminiEmailContent(prompt);
+        emailContent = await getTinyLLaMAEmailContent(prompt);
       } catch (err) {
-        console.error('Gemini API error:', err.message);
+        console.error('ollama API error:', err.message);
         continue;
       }
       try {
@@ -648,5 +648,44 @@ exports.sendExamSelectionReminders = async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error while sending reminders' });
+  }
+};
+
+exports.updateExamStatus = async () => {
+  try {
+    const query = `
+      UPDATE exams e
+      JOIN (
+        SELECT exam_id, MAX(exam_date) AS last_exam_date
+        FROM exam_dates
+        GROUP BY exam_id
+      ) ed ON e.id = ed.exam_id
+      SET e.status = 'completed'
+      WHERE ed.last_exam_date < CURDATE()
+        AND e.status != 'completed';
+    `;
+
+    const [result] = await db.promise().query(query);
+    console.log(`[CRON] Exam statuses updated at ${new Date().toISOString()}`);
+  } catch (error) {
+    console.error('[CRON] Error updating exam status:', error);
+  }
+};
+
+exports.getCompletedExamDates = async (req, res) => {
+  try {
+    const query = `
+      SELECT ed.*
+      FROM exam_dates ed
+      JOIN exams e ON ed.exam_id = e.id
+      WHERE e.status = 'completed'
+      ORDER BY ed.exam_date DESC
+    `;
+
+    const [rows] = await db.promise().query(query);
+    res.status(200).json({ completedExamDates: rows });
+  } catch (error) {
+    console.error('Error fetching completed exam dates:', error);
+    res.status(500).json({ error: 'Failed to fetch completed exam dates' });
   }
 };
