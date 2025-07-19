@@ -632,9 +632,9 @@ exports.sendExamSelectionReminders = async (req, res) => {
       const prompt = `Compose a polite reminder email to ${user.name} (email: ${user.email}) reminding them that tomorrow is the last day to select their exam duty dates for exam ID ${exam_id}.`;
       let emailContent = '';
       try {
-        emailContent = await getGeminiEmailContent(prompt);
+        emailContent = await getTinyLLaMAEmailContent(prompt);
       } catch (err) {
-        console.error('Gemini API error:', err.message);
+        console.error('ollama API error:', err.message);
         continue;
       }
       try {
