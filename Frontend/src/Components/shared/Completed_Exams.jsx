@@ -9,7 +9,7 @@ const CompletedExamDates = () => {
   useEffect(() => {
     const fetchCompletedExamDates = async () => {
       try {
-        const response = await axios.get('http://localhost:3000/api/exams/completed');
+        const response = await axios.get('http://localhost:3000/api/v1/exam/exams/completed');
         setExamDates(response.data.completedExamDates || []);
       } catch (err) {
         setError('Failed to fetch completed exam dates');
@@ -37,18 +37,23 @@ const CompletedExamDates = () => {
               <th className="border px-4 py-2">Exam ID</th>
               <th className="border px-4 py-2">Exam Date</th>
               <th className="border px-4 py-2">Session</th>
-              <th className="border px-4 py-2">Duty Count</th>
-              <th className="border px-4 py-2">Reliever Count</th>
+             
             </tr>
           </thead>
           <tbody>
             {examDates.map((exam) => (
               <tr key={exam.id}>
                 <td className="border px-4 py-2">{exam.exam_id}</td>
-                <td className="border px-4 py-2">{exam.exam_date}</td>
+                <td className="border px-4 py-2">
+  {new Date(exam.exam_date).toLocaleDateString('en-IN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  })}
+</td>
+
                 <td className="border px-4 py-2">{exam.session}</td>
-                <td className="border px-4 py-2">{exam.exam_duty_count}</td>
-                <td className="border px-4 py-2">{exam.reliever_duty_count}</td>
+                
               </tr>
             ))}
           </tbody>

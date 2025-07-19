@@ -9,6 +9,15 @@ const DutyReportGenerator = () => {
   const [examId, setExamId] = useState("");
   const [examList, setExamList] = useState([]);
   const [dutyData, setDutyData] = useState([]);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    setIsDarkMode(mediaQuery.matches);
+    const handleChange = (e) => setIsDarkMode(e.matches);
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
 
   useEffect(() => {
     const fetchExams = async () => {
@@ -28,7 +37,6 @@ const DutyReportGenerator = () => {
       const res = await axios.get(
         `http://localhost:3000/api/v1/exam/user-selections-by-exam/${examId}`
       );
-      console.log(res.data)
       setDutyData(res.data.data || []);
     } catch (err) {
       console.error("Error fetching duty details", err);
@@ -43,7 +51,7 @@ const DutyReportGenerator = () => {
       entry.department,
       new Date(entry.exam_date).toLocaleDateString("en-GB"),
       entry.duty_type,
-      entry.session
+      entry.session,
     ]);
 
     const docDefinition = {
@@ -64,7 +72,7 @@ const DutyReportGenerator = () => {
           style: "tableStyle",
           table: {
             headerRows: 1,
-            widths: ["auto", "*", "*", "*", "*","*"],
+            widths: ["auto", "*", "*", "*", "*", "*"],
             body: [
               [
                 { text: "S.No", bold: true },
@@ -72,7 +80,7 @@ const DutyReportGenerator = () => {
                 { text: "Department", bold: true },
                 { text: "Exam Date", bold: true },
                 { text: "Duty Type", bold: true },
-                {text:"Session",bold:true}
+                { text: "Session", bold: true },
               ],
               ...rows.map((r, index) => [
                 index + 1,
@@ -80,8 +88,7 @@ const DutyReportGenerator = () => {
                 r[1],
                 r[2],
                 r[3],
-                r[4]
-
+                r[4],
               ]),
             ],
           },
@@ -122,15 +129,23 @@ const DutyReportGenerator = () => {
   };
 
   return (
-    <div className="p-6 bg-white dark:bg-zinc-900 rounded-lg shadow-lg max-w-3xl mx-auto">
-      <h2 className="text-2xl font-bold mb-4 text-zinc-800 dark:text-zinc-100">
+    <div
+      className={`p-2 sm:p-4 md:p-6 rounded-lg shadow-lg w-full max-w-3xl mx-auto mt-8 sm:mt-12 overflow-auto ${
+        isDarkMode ? "bg-zinc-800 text-white" : "bg-white text-gray-800"
+      }`}
+    >
+      <h2 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">
         Generate Exam-Wise Invigilation Report
       </h2>
 
       <select
         value={examId}
         onChange={(e) => setExamId(e.target.value)}
-        className="w-full mb-4 px-4 py-2 rounded-md border border-gray-300 dark:border-zinc-600 bg-gray-50 dark:bg-zinc-800 text-zinc-900 dark:text-white"
+        className={`w-full mb-4 px-3 sm:px-4 py-2 rounded-md border text-base sm:text-lg ${
+          isDarkMode
+            ? "bg-zinc-700 text-white border-zinc-600"
+            : "bg-gray-50 text-gray-900 border-gray-300"
+        }`}
       >
         <option value="">Select Exam</option>
         {examList.map((exam) => (
@@ -140,10 +155,10 @@ const DutyReportGenerator = () => {
         ))}
       </select>
 
-      <div className="flex gap-4">
+      <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
         <button
           onClick={fetchDutyDetails}
-          className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-2 rounded shadow-md text-base sm:text-lg"
         >
           📥 Load Duty Data
         </button>
@@ -151,7 +166,7 @@ const DutyReportGenerator = () => {
         {dutyData.length > 0 && (
           <button
             onClick={generatePdf}
-            className="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded"
+            className="bg-green-600 hover:bg-green-700 text-white px-3 sm:px-4 py-2 rounded shadow-md text-base sm:text-lg"
           >
             📄 Generate PDF
           </button>
