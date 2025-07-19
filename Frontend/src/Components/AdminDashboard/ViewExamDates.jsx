@@ -3,11 +3,30 @@ import axios from "axios";
 
 const ViewExamDates = () => {
   const [examDates, setExamDates] = useState([]);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // Detect system dark mode preference
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    setIsDarkMode(mediaQuery.matches);
+
+    const handleThemeChange = (e) => {
+      setIsDarkMode(e.matches);
+    };
+
+    mediaQuery.addEventListener("change", handleThemeChange);
+
+    return () => {
+      mediaQuery.removeEventListener("change", handleThemeChange);
+    };
+  }, []);
 
   useEffect(() => {
     const fetchExamDates = async () => {
       try {
-        const response = await axios.get("http://localhost:3000/api/v1/exam/exams-with-dates");
+        const response = await axios.get(
+          "http://localhost:3000/api/v1/exam/exams-with-dates"
+        );
         setExamDates(response.data);
       } catch (error) {
         console.error("Error fetching exam dates:", error);
@@ -27,7 +46,11 @@ const ViewExamDates = () => {
   };
 
   return (
-    <div className="min-h-screen px-4 py-10 bg-gray-100 dark:bg-[#0f172a] transition-colors duration-300">
+    <div
+      className={`w-full flex flex-col items-center px-2 sm:px-4 md:px-6 py-8 ${
+        isDarkMode ? "bg-zinc-900 text-white" : "bg-gray-100 text-gray-800"
+      }`}
+    >
       <h2 className="text-4xl font-bold text-center text-gray-800 dark:text-white mb-10">
         All Scheduled Exam Dates
       </h2>
@@ -47,7 +70,9 @@ const ViewExamDates = () => {
                 <h3 className="text-2xl font-semibold text-indigo-600 dark:text-indigo-400">
                   {exam.examName}
                 </h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Exam ID: {exam.examId}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Exam ID: {exam.examId}
+                </p>
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
@@ -65,10 +90,12 @@ const ViewExamDates = () => {
                       })}
                     </p>
                     <p className="text-gray-700 dark:text-gray-300">
-                      <strong>Lecturers Required:</strong> {date.examDutyCount || "N/A"}
+                      <strong>Lecturers Required:</strong>{" "}
+                      {date.examDutyCount || "N/A"}
                     </p>
                     <p className="text-gray-700 dark:text-gray-300">
-                      <strong>Reliever Duty:</strong> {date.relieverDutyCount || "N/A"}
+                      <strong>Reliever Duty:</strong>{" "}
+                      {date.relieverDutyCount || "N/A"}
                     </p>
                     <p className="text-gray-700 dark:text-gray-300">
                       <strong>Exam Duty Left:</strong>{" "}
@@ -77,7 +104,10 @@ const ViewExamDates = () => {
                     <p className="text-gray-700 dark:text-gray-300">
                       <strong>Reliever Duty Left:</strong>{" "}
                       {date.relieverDutyCount > 0
-                        ? getRemainingSlots(date.relieverDutyCount, date.relieverDutyFilled || 0)
+                        ? getRemainingSlots(
+                            date.relieverDutyCount,
+                            date.relieverDutyFilled || 0
+                          )
                         : "N/A"}
                     </p>
                     <p className="text-gray-700 dark:text-gray-300">
