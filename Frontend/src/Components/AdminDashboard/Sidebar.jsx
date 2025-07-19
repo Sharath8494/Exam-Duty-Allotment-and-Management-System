@@ -8,7 +8,11 @@ const Sidebar = ({ activeSection, setActiveSection, isDarkMode, sidebarOpen, set
     { id: "add-faculty", label: "Add New Faculty" },
     { id: "manage-faculty", label: "Manage Faculty" },
     { id: "manual-assign", label: "Manual Assign" },
+<<<<<<< HEAD
 
+=======
+    { id: "generate-report", label: "Generate Report" },
+>>>>>>> 3c6ccd06f78548352d903340c216910d49ef55e0
   ];
 
   return (
