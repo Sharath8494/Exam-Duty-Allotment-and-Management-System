@@ -45,68 +45,91 @@ const DutyReportGenerator = () => {
 
   const generatePdf = () => {
     if (dutyData.length === 0) return;
-
-    const rows = dutyData.map((entry) => [
-      entry.user_name,
-      entry.department,
-      new Date(entry.exam_date).toLocaleDateString("en-GB"),
-      entry.duty_type,
-      entry.session,
-    ]);
-
-    const docDefinition = {
-      content: [
-        {
-          text: "INVIGILATION DUTY FOR END SEM EXAMINATIONS",
-          style: "title",
-          alignment: "center",
-          margin: [0, 0, 0, 20],
-        },
-        {
-          text: `Exam ID: ${examId}`,
-          style: "subheader",
-          alignment: "center",
-          margin: [0, 0, 0, 10],
-        },
+  
+    // Group duties by user_name
+    const grouped = dutyData.reduce((acc, curr) => {
+      if (!acc[curr.user_name]) acc[curr.user_name] = [];
+      acc[curr.user_name].push(curr);
+      return acc;
+    }, {});
+  
+    const content = [
+      {
+        text: "INVIGILATION DUTY FOR END SEM EXAMINATIONS",
+        style: "title",
+        alignment: "center",
+        margin: [0, 0, 0, 20],
+      },
+      {
+        text: `Exam ID: ${examId}`,
+        style: "subheader",
+        alignment: "center",
+        margin: [0, 0, 0, 20],
+      },
+    ];
+  
+    // Generate a table per faculty
+    Object.entries(grouped).forEach(([name, duties], idx) => {
+      content.push(
+    
         {
           style: "tableStyle",
           table: {
-            headerRows: 1,
-            widths: ["auto", "*", "*", "*", "*", "*"],
+            headerRows: 2,
+            widths: ["auto", "*", "*", "*", "*"],
             body: [
+              // 👇 Name row as first row, spanning all 5 columns
+              [
+                { text: name, bold: true, colSpan: 5, alignment: "center", fillColor: "#f2f2f2" },
+                {}, {}, {}, {}
+              ],
+              // 👇 Table headers
               [
                 { text: "S.No", bold: true },
-                { text: "Faculty Name", bold: true },
                 { text: "Department", bold: true },
                 { text: "Exam Date", bold: true },
                 { text: "Duty Type", bold: true },
                 { text: "Session", bold: true },
               ],
-              ...rows.map((r, index) => [
-                index + 1,
-                r[0],
-                r[1],
-                r[2],
-                r[3],
-                r[4],
+              // 👇 Data rows
+              ...duties.map((duty, i) => [
+                i + 1,
+                duty.department,
+                new Date(duty.exam_date).toLocaleDateString("en-GB"),
+                duty.duty_type,
+                duty.session,
               ]),
             ],
           },
-          layout: "lightHorizontalLines",
-          margin: [0, 10, 0, 20],
-        },
+          layout: {
+            hLineWidth: () => 0.8,
+            vLineWidth: () => 0.8,
+            hLineColor: () => '#000000',
+            vLineColor: () => '#000000',
+            paddingLeft: () => 4,
+            paddingRight: () => 4,
+            paddingTop: () => 2,
+            paddingBottom: () => 2,
+          },
+        }
+        
+      );
+    });
+  
+    content.push({
+      columns: [
+        {},
         {
-          columns: [
-            {},
-            {
-              width: "auto",
-              text: `Date: ${new Date().toLocaleDateString("en-GB")}\n\nPrincipal`,
-              alignment: "right",
-              margin: [0, 0, 0, 20],
-            },
-          ],
+          width: "auto",
+          text: `Date: ${new Date().toLocaleDateString("en-GB")}\n\nPrincipal`,
+          alignment: "right",
+          margin: [0, 20, 0, 0],
         },
       ],
+    });
+  
+    const docDefinition = {
+      content,
       styles: {
         title: {
           fontSize: 15,
@@ -116,6 +139,11 @@ const DutyReportGenerator = () => {
           fontSize: 12,
           bold: false,
         },
+        facultyHeader: {
+          fontSize: 11,
+          bold: true,
+          decoration: "underline",
+        },
         tableStyle: {
           margin: [0, 5, 0, 15],
         },
@@ -124,9 +152,10 @@ const DutyReportGenerator = () => {
         fontSize: 10,
       },
     };
-
+  
     pdfMake.createPdf(docDefinition).download(`Duty_Report_${examId}.pdf`);
   };
+  
 
   return (
     <div
