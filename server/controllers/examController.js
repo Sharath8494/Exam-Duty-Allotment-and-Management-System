@@ -1,5 +1,7 @@
 const db = require("../config/db");
 const { getGeminiEmailContent, sendEmail } = require('./aiEmailAgent');
+const nodemailer = require('nodemailer');
+require('dotenv').config();
 
 exports.createExam = async (req, res) => {
     try {
@@ -436,66 +438,44 @@ exports.saveExamSelections = async (req, res) => {
 
 
 
-
-
-
-
 exports.getEligibleUsersByExamT = async (req, res) => {
-  console.log(req.query); // You can check what's being received
-
   try {
     const { examId, examDate, session } = req.query;
 
     if (!examId || !examDate || !session) {
-      return res.status(400).json({
-        success: false,
-        message: "Missing required parameters: examId, examDate, or session",
-      });
+      return res.status(400).json({ message: "Missing required fields" });
     }
 
+    // Format the date to YYYY-MM-DD
+    const formattedDate = new Date(examDate).toISOString().split("T")[0];
+
     const query = `
-      SELECT id, name, email, phone, department
-      FROM users
-      WHERE role = 'faculty'
-        AND id NOT IN (
-          SELECT user_id
-          FROM exam_selections
-          WHERE exam_id = ?
-            AND exam_date = ?
-            AND session = ?
-        )
-        AND id NOT IN (
-          SELECT user_id
-          FROM exam_availability
-          WHERE exam_id = ?
-            AND exam_date = ?
-        )
+      SELECT u.id, u.name
+      FROM users u
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM exam_selections es
+        WHERE es.user_id = u.id
+          AND es.exam_id = ?
+          AND es.exam_date = ?
+          AND es.session = ?
+      )
     `;
 
-    const [rows] = await db.promise().query(query, [
-      examId,
-      examDate,
-      session,
-      examId,
-      examDate
-    ]);
+    const [rows] = await db.promise().query(query, [examId, formattedDate, session]);
 
-    console.log(rows); // fixed typo here
-
-    return res.status(200).json({
-      success: true,
-      count: rows.length,
-      eligibleUsers: rows
+    res.status(200).json({
+      message: "Eligible users fetched successfully",
+      eligibleUsers: rows,
     });
-
   } catch (error) {
-    console.error("Error in getEligibleUsersByExam:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    console.error("Error fetching eligible users:", error);
+    res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
+
+
 
 
 
@@ -509,7 +489,7 @@ exports.assignDutyManually = async (req, res) => {
     });
   }
 
-  // 👇 Format date using manual breakdown
+  
   const d = new Date(examDate);
   const year = d.getFullYear();
   const month = String(d.getMonth() + 1).padStart(2, '0');
@@ -604,6 +584,49 @@ exports.assignDutyManually = async (req, res) => {
         res.status(500).json({ success: false, message: error.message });
       });
     }
+    const [userRow] = await new Promise((resolve, reject) => {
+      db.query("SELECT name, email FROM users WHERE id = ?", [userId], (err, results) => {
+        if (err) reject(err);
+        else resolve(results);
+      });
+    });
+  
+    if (!userRow) {
+      console.warn("Faculty email not found");
+      return;
+    }
+  
+    // Setup nodemailer transporter (replace with real credentials)
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+        // use App Passwords for Gmail, not your real password
+      }
+    });
+  
+    const mailOptions = {
+      from: '"Exam Duty System" <yourcollege@gmail.com>',
+      to: userRow.email,
+      subject: `Exam Duty Assigned on ${dateStr}`,
+      html: `
+        <p>Dear ${userRow.name},</p>
+        <p>You have been assigned a <strong>${dutyType}</strong> on <strong>${dateStr}</strong> during the <strong>${session}</strong> session.</p>
+        <p>Please check the exam portal for more details.</p>
+        <br/>
+        <p>Regards,<br/>Exam Coordinator</p>
+      `
+    };
+  
+    // Send email
+    transporter.sendMail(mailOptions, (error, info) => {
+      if (error) {
+        return console.error("Email sending failed:", error);
+      }
+      console.log("Email sent:", info.response);
+    });
+
   });
 };
 

@@ -81,7 +81,7 @@ const ManualDutyAssign = () => {
       toast.warn("All fields are required");
       return;
     }
-
+  
     try {
       await axios.post("http://localhost:3000/api/v1/exam/manual-assign", {
         userId: selectedUser,
@@ -90,15 +90,21 @@ const ManualDutyAssign = () => {
         session,
         dutyType,
       });
-
+  
       toast.success("Duty assigned successfully!");
       setSelectedUser("");
+  
+      //  Reload eligible users after assigning
+      fetchEligibleUsers();
+  
     } catch (err) {
-      toast.error("Assignment failed");
+      toast.error(
+        err?.response?.data?.message || "Assignment failed"
+      );
       console.error(err);
     }
   };
-
+  
   return (
     <div className="min-h-screen bg-white dark:bg-zinc-900 text-black dark:text-white p-6 transition-colors duration-500">
       <ToastContainer theme={theme === "dark" ? "dark" : "light"} />

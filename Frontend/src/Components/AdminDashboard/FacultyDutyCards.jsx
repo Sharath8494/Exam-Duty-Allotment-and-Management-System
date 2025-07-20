@@ -87,17 +87,17 @@ const FacultyDutyCards = () => {
       <div className={`rounded-2xl shadow-md border p-4 sm:p-6 ${isDarkMode ? "bg-zinc-800 border-zinc-700 text-white" : "bg-white border-gray-200 text-gray-800"}`}>
         <h2 className={`text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 ${isDarkMode ? "text-white" : "text-gray-800"}`}>
           Faculty Duty Assignments
-        </h2>
+          </h2>
+        </div>
 
         <div className="space-y-8 sm:space-y-10">
           <FacultyListTable facultyData={facultyData} onSelectFaculty={setSelectedFaculty} />
           {selectedFaculty && (
             <FacultyDutyDetails faculty={selectedFaculty} onGenerateReport={() => console.log("Report generated")} />
           )}
-        </div>
       </div>
     </motion.div>
-  );
-};
+);
+}
 
 export default FacultyDutyCards;
