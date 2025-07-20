@@ -14,6 +14,7 @@ const Sidebar = ({ activeSection, setActiveSection, onNavigate }) => {
       label: "View Selected Dates",
       icon: <Eye className="w-5 h-5 mr-2" />,
     },
+    { id: "exam_history", label: "Completed Exams" },
   ];
 
   return (

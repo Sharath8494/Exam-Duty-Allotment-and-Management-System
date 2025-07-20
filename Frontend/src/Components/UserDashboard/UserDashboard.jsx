@@ -3,6 +3,7 @@ import Navbar from "../shared/Navbar";
 import Sidebar from "./Sidebar";
 import SelectExamDates from "./SelectExamDates";
 import ShowSelection from "./ShowSelection";
+import CompletedExamDates from "../shared/Completed_Exams";
 import { motion, AnimatePresence } from "framer-motion";
 
 const UserDashboard = () => {
@@ -89,6 +90,7 @@ const UserDashboard = () => {
                 />
               )}
               {activeSection === "view-dates" && <ShowSelection />}
+              {activeSection === 'exam_history' && <CompletedExamDates/>}
             </motion.div>
           </AnimatePresence>
         </main>
