@@ -1,0 +1,158 @@
+<ion-card 
+  class="exam-card" 
+  [class.loading]="loading"
+  [class.animated]="animated"
+  [class.past-exam]="isExamPast()">
+  
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-skeleton">
+    <div class="skeleton-header">
+      <div class="skeleton-title"></div>
+      <div class="skeleton-badge"></div>
+    </div>
+    <div class="skeleton-content">
+      <div class="skeleton-line"></div>
+      <div class="skeleton-line short"></div>
+      <div class="skeleton-line"></div>
+    </div>
+  </div>
+  
+  <!-- Content State -->
+  <div *ngIf="!loading">
+    <!-- Card Header -->
+    <ion-card-header class="exam-header">
+      <div class="exam-info">
+        <ion-card-title>{{ exam.examName }}</ion-card-title>
+        <p class="exam-subtitle">{{ exam.subject }} - {{ exam.department }} (Sem {{ exam.semester }})</p>
+      </div>
+      <ion-badge 
+        [color]="exam.status ? getStatusColor() : (isExamPast() ? 'medium' : 'primary')"
+        class="exam-badge">
+        {{ exam.session }}
+      </ion-badge>
+    </ion-card-header>
+    
+    <!-- Card Content -->
+    <ion-card-content>
+      <!-- Exam Details Grid -->
+      <ion-grid class="exam-details">
+        <ion-row>
+          <ion-col size="6">
+            <div class="detail-item">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <span>{{ formatDate(exam.examDate) }}</span>
+            </div>
+          </ion-col>
+          <ion-col size="6">
+            <div class="detail-item">
+              <ion-icon name="time-outline"></ion-icon>
+              <span>{{ formatTime(exam.startTime) }} - {{ formatTime(exam.endTime) }}</span>
+            </div>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="6">
+            <div class="detail-item">
+              <ion-icon name="location-outline"></ion-icon>
+              <span>{{ exam.venue }}</span>
+            </div>
+          </ion-col>
+          <ion-col size="6">
+            <div class="detail-item">
+              <ion-icon name="people-outline"></ion-icon>
+              <span>{{ exam.assignedFaculty }}/{{ exam.requiredFaculty }} Faculty</span>
+            </div>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <!-- Admin Actions -->
+      <div *ngIf="mode === 'admin' && showActions" class="action-buttons">
+        <ion-button 
+          fill="outline" 
+          size="small" 
+          (click)="onActionClick('view')"
+          class="action-btn view-btn">
+          <ion-icon name="eye-outline" slot="start"></ion-icon>
+          View
+        </ion-button>
+        <ion-button 
+          fill="outline" 
+          size="small" 
+          (click)="onActionClick('edit')"
+          class="action-btn edit-btn">
+          <ion-icon name="create-outline" slot="start"></ion-icon>
+          Edit
+        </ion-button>
+        <ion-button 
+          fill="outline" 
+          size="small" 
+          color="danger"
+          (click)="onActionClick('delete')"
+          class="action-btn delete-btn">
+          <ion-icon name="trash-outline" slot="start"></ion-icon>
+          Delete
+        </ion-button>
+      </div>
+
+      <!-- Faculty Selection Options -->
+      <div *ngIf="mode === 'selection' && showSelection && !isExamPast()" class="selection-options">
+        <h4>Select Your Preference:</h4>
+        
+        <ion-item lines="none" class="selection-item">
+          <ion-checkbox
+            slot="start"
+            [checked]="isSelected"
+            (ionChange)="onSelectionChange($event.detail.checked)">
+          </ion-checkbox>
+          <ion-label>
+            <h3>Available for Duty</h3>
+            <p>Select your preferred duty type</p>
+          </ion-label>
+        </ion-item>
+
+        <!-- Duty Type Selection -->
+        <div class="duty-types" *ngIf="isSelected">
+          <ion-radio-group 
+            [value]="selectedDutyType"
+            (ionChange)="onDutyTypeChange($event.detail.value)">
+            <ion-item lines="none" *ngFor="let dutyType of dutyTypes">
+              <ion-radio 
+                slot="start" 
+                [value]="dutyType.value">
+              </ion-radio>
+              <ion-label>
+                <h3>{{ dutyType.label }}</h3>
+              </ion-label>
+              <ion-chip 
+                slot="end" 
+                [color]="dutyType.color" 
+                outline>
+                {{ dutyType.label }}
+              </ion-chip>
+            </ion-item>
+          </ion-radio-group>
+        </div>
+
+        <!-- Reason for Not Available -->
+        <div class="reason-section" *ngIf="selectedDutyType === 'Not Available'">
+          <ion-item>
+            <ion-label position="stacked">Reason (Optional)</ion-label>
+            <ion-textarea 
+              placeholder="Please specify why you're not available..."
+              rows="3">
+            </ion-textarea>
+          </ion-item>
+        </div>
+      </div>
+
+      <!-- Past Exam Notice -->
+      <div class="past-exam-notice" *ngIf="isExamPast()">
+        <ion-chip color="medium">
+          <ion-icon name="information-circle-outline"></ion-icon>
+          <ion-label>This exam date has passed</ion-label>
+        </ion-chip>
+      </div>
+    </ion-card-content>
+  </div>
+</ion-card>

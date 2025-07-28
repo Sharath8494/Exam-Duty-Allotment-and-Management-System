@@ -1,0 +1,124 @@
+<ion-card 
+  class="faculty-card" 
+  [class.loading]="loading"
+  [class.animated]="animated"
+  [class.compact]="compact">
+  
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-skeleton">
+    <div class="skeleton-header">
+      <div class="skeleton-avatar"></div>
+      <div class="skeleton-info">
+        <div class="skeleton-name"></div>
+        <div class="skeleton-email"></div>
+      </div>
+      <div class="skeleton-badge"></div>
+    </div>
+    <div class="skeleton-content">
+      <div class="skeleton-line"></div>
+      <div class="skeleton-line short"></div>
+    </div>
+  </div>
+  
+  <!-- Content State -->
+  <div *ngIf="!loading">
+    <!-- Card Header -->
+    <ion-card-header class="faculty-header">
+      <div class="faculty-info">
+        <!-- Avatar -->
+        <ion-avatar class="faculty-avatar">
+          <img 
+            *ngIf="faculty.profile_picture" 
+            [src]="faculty.profile_picture" 
+            [alt]="faculty.name">
+          <div *ngIf="!faculty.profile_picture" class="avatar-initials">
+            {{ getInitials() }}
+          </div>
+        </ion-avatar>
+        
+        <!-- Basic Info -->
+        <div class="basic-info">
+          <ion-card-title>{{ faculty.name }}</ion-card-title>
+          <p class="faculty-email">
+            <ion-icon name="mail-outline"></ion-icon>
+            {{ faculty.email }}
+            <ion-icon 
+              *ngIf="faculty.is_email_verified" 
+              name="checkmark-circle-outline" 
+              class="verified-icon">
+            </ion-icon>
+          </p>
+        </div>
+      </div>
+      
+      <!-- Status Badge -->
+      <ion-badge 
+        [color]="getStatusColor()"
+        class="status-badge">
+        {{ faculty.status || 'active' }}
+      </ion-badge>
+    </ion-card-header>
+    
+    <!-- Card Content -->
+    <ion-card-content>
+      <!-- Faculty Details -->
+      <div class="faculty-details" *ngIf="!compact">
+        <div class="detail-row">
+          <ion-icon name="call-outline"></ion-icon>
+          <span>{{ faculty.phone || 'Not provided' }}</span>
+        </div>
+        <div class="detail-row">
+          <ion-icon name="business-outline"></ion-icon>
+          <span>{{ faculty.department }}</span>
+        </div>
+        <div class="detail-row">
+          <ion-icon name="person-outline"></ion-icon>
+          <span>{{ faculty.role }}</span>
+        </div>
+        <div class="detail-row" *ngIf="faculty.created_at">
+          <ion-icon name="calendar-outline"></ion-icon>
+          <span>Joined {{ formatDate(faculty.created_at) }}</span>
+        </div>
+      </div>
+      
+      <!-- Role and Department Chips -->
+      <div class="info-chips">
+        <ion-chip [color]="getRoleColor()" outline>
+          <ion-label>{{ faculty.role }}</ion-label>
+        </ion-chip>
+        <ion-chip color="medium" outline>
+          <ion-label>{{ faculty.department }}</ion-label>
+        </ion-chip>
+      </div>
+      
+      <!-- Action Buttons -->
+      <div *ngIf="showActions" class="action-buttons">
+        <ion-button 
+          fill="outline" 
+          size="small" 
+          (click)="onActionClick('view')"
+          class="action-btn view-btn">
+          <ion-icon name="eye-outline" slot="start"></ion-icon>
+          View
+        </ion-button>
+        <ion-button 
+          fill="outline" 
+          size="small" 
+          (click)="onActionClick('edit')"
+          class="action-btn edit-btn">
+          <ion-icon name="create-outline" slot="start"></ion-icon>
+          Edit
+        </ion-button>
+        <ion-button 
+          fill="outline" 
+          size="small" 
+          color="danger"
+          (click)="onActionClick('delete')"
+          class="action-btn delete-btn">
+          <ion-icon name="trash-outline" slot="start"></ion-icon>
+          Delete
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </div>
+</ion-card>

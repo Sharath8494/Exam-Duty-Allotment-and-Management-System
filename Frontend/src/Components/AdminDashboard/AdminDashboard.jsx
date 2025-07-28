@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Navbar from "../shared/Navbar";
 import Sidebar from "./Sidebar";
+import AnalyticsDashboard from "./AnalyticsDashboard";
 import ManageExamDates from "./ManageExamDates";
 import ViewExamDates from "./ViewExamDates";
 import FacultyDutyCards from "./FacultyDutyCards";
@@ -8,109 +9,100 @@ import AddFaculty from "./AddFaculty";
 import ManageFaculty from "./ManageFaculty";
 import ManualDutyAssignment from "./ManualDutyAssign";
 import DutyReportGenerator from "./DutyReportGenerator";
+import ProfileView from "../shared/ProfileView";
 
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import CompletedExamDates from "../shared/Completed_Exams";
 
 const AdminDashboard = () => {
-  const [activeSection, setActiveSection] = useState("manage-exams");
+  const [activeSection, setActiveSection] = useState("analytics");
   const [examDates, setExamDates] = useState([]);
   const [facultyData, setFacultyData] = useState([]);
-  const [isDarkMode, setIsDarkMode] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [user, setUser] = useState(null);
 
-  useEffect(() => {
-    const matchDark = window.matchMedia("(prefers-color-scheme: dark)");
-    setIsDarkMode(matchDark.matches);
-    const handleChange = (e) => setIsDarkMode(e.matches);
-    matchDark.addEventListener("change", handleChange);
-    return () => matchDark.removeEventListener("change", handleChange);
+  React.useEffect(() => {
+    try {
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
+        setUser(JSON.parse(storedUser));
+      }
+    } catch (error) {
+      console.error("Failed to parse user from localStorage", error);
+    }
   }, []);
 
-  const handleLogout = () => {
-    localStorage.clear();
-    window.location.href = "/";
+  const handleUserUpdate = (updatedUser) => {
+    setUser(updatedUser);
   };
 
   return (
-    <div
-      className={`min-h-screen font-poppins transition-colors duration-300 ${
-        isDarkMode ? "bg-zinc-900 text-white" : "bg-white text-gray-800"
-      }`}
-    >
+    <div className="flex flex-col min-h-screen bg-gray-50 text-gray-900 font-inter">
       {/* Navbar */}
-      <Navbar onLogout={handleLogout} />
-
-      {/* Mobile sidebar toggle button */}
-      <button
-        className="md:hidden fixed top-4 left-4 z-50 bg-gray-200 dark:bg-zinc-700 p-2 rounded shadow"
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-        aria-label="Toggle sidebar"
-      >
-        <svg
-          className="w-6 h-6"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M4 6h16M4 12h16M4 18h16"
-          />
-        </svg>
-      </button>
+      <Navbar onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
 
       {/* Layout */}
-      <div className="flex flex-col md:flex-row min-h-screen overflow-hidden">
+      <div className="flex flex-1 relative">
         {/* Sidebar */}
-        <Sidebar
-          activeSection={activeSection}
-          setActiveSection={setActiveSection}
-          isDarkMode={isDarkMode}
-          sidebarOpen={sidebarOpen}
-          setSidebarOpen={setSidebarOpen}
-        />
+        <aside
+          className={`fixed md:static top-24 md:top-0 left-0 z-40 w-64 h-[calc(100vh-6rem)] md:h-screen bg-white shadow-xl border-r border-gray-200 transform transition-transform duration-300 ease-in-out
+            ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
+        >
+          <Sidebar
+            activeSection={activeSection}
+            setActiveSection={setActiveSection}
+            onNavigate={() => setSidebarOpen(false)}
+          />
+        </aside>
 
-        {/* Overlay for mobile */}
+        {/* Overlay on Mobile */}
         {sidebarOpen && (
           <div
-            className="fixed inset-0 bg-black bg-opacity-40 z-30 md:hidden"
+            className="fixed inset-0 bg-black bg-opacity-25 z-30 md:hidden backdrop-blur-sm"
             onClick={() => setSidebarOpen(false)}
           ></div>
         )}
 
-        {/* Main Content Area */}
-        <div
-          className={`flex-1 mt-16 md:mt-0 px-2 sm:px-4 md:px-6 pb-10 transition-all duration-300 ${
-            isDarkMode ? "bg-zinc-900" : "bg-gray-100"
-          }`}
-          style={{ minHeight: "100vh", overflowY: "auto" }}
-        >
-          <motion.div
-            key={activeSection}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-          >
-            {activeSection === "manage-exams" && (
-              <ManageExamDates
-                examDates={examDates}
-                setExamDates={setExamDates}
-              />
-            )}
-            {activeSection === "view-exam-dates" && <ViewExamDates />}
-            {activeSection === "faculty-duty" && <FacultyDutyCards />}
-            {activeSection === "add-faculty" && <AddFaculty />}
-            {activeSection === "manage-faculty" && <ManageFaculty />}
-
-            {activeSection === "manual-assign" && <ManualDutyAssignment/>}
-            {activeSection === "generate-report" && <DutyReportGenerator/>}
-            {activeSection === 'exam_history' && <CompletedExamDates/>}
-
-          </motion.div>
-        </div>
+        {/* Main Content */}
+        <main className="flex-1 p-4 md:p-8 min-h-screen overflow-y-auto bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/30">
+          <div className="max-w-7xl mx-auto">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeSection}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+              >
+                {activeSection === "analytics" && <AnalyticsDashboard />}
+                {activeSection === "manage-exams" && (
+                  <ManageExamDates
+                    examDates={examDates}
+                    setExamDates={setExamDates}
+                  />
+                )}
+                {activeSection === "view-exam-dates" && <ViewExamDates />}
+                {activeSection === "faculty-duty" && <FacultyDutyCards />}
+                {activeSection === "add-faculty" && <AddFaculty />}
+                {activeSection === "manage-faculty" && <ManageFaculty />}
+                {activeSection === "manual-assign" && <ManualDutyAssignment/>}
+                {activeSection === "generate-report" && <DutyReportGenerator/>}
+                {activeSection === 'exam_history' && <CompletedExamDates/>}
+                {activeSection === "profile" && (
+                  <div className="max-w-4xl mx-auto">
+                    <div className="mb-6">
+                      <h1 className="text-2xl font-bold text-gray-900">Admin Profile</h1>
+                      <p className="text-gray-600 mt-1">Manage your administrator account</p>
+                    </div>
+                    <div className="max-w-2xl mx-auto">
+                      <ProfileView user={user} onUpdate={handleUserUpdate} />
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </main>
       </div>
     </div>
   );

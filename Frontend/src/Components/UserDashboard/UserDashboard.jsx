@@ -4,57 +4,40 @@ import Sidebar from "./Sidebar";
 import SelectExamDates from "./SelectExamDates";
 import ShowSelection from "./ShowSelection";
 import CompletedExamDates from "../shared/Completed_Exams";
+import ProfileView from "../shared/ProfileView";
 import { motion, AnimatePresence } from "framer-motion";
 
 const UserDashboard = () => {
   const [activeSection, setActiveSection] = useState("select-dates");
-  const [selectedSlots, setSelectedSlots] = useState({});
-  const [savedDates, setSavedDates] = useState([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [user, setUser] = useState(null);
 
-  const toggleDateSelection = (date, dutyType) => {
-    setSelectedSlots((prev) => {
-      const currentSelection = prev[date] === dutyType ? null : dutyType;
-      return { ...prev, [date]: currentSelection };
-    });
-  };
+  // Load user data
+  React.useEffect(() => {
+    try {
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
+        setUser(JSON.parse(storedUser));
+      }
+    } catch (error) {
+      console.error("Failed to parse user from localStorage", error);
+    }
+  }, []);
 
-  const handleSave = () => {
-    const newSavedDates = Object.entries(selectedSlots)
-      .filter(([date, duty]) => duty)
-      .map(([date, duty]) => ({ date, duty }));
-
-    setSavedDates((prev) => [...prev, ...newSavedDates]);
-    setSelectedSlots({});
-    alert("Slots saved successfully!");
-  };
-
-  const handleLogout = () => {
-    localStorage.clear();
-    window.location.href = "/";
+  const handleUserUpdate = (updatedUser) => {
+    setUser(updatedUser);
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#0d0d0d] text-white font-sans">
+    <div className="flex flex-col min-h-screen bg-gray-50 text-gray-900 font-inter">
       {/* Navbar */}
-      <Navbar onLogout={handleLogout} />
-
-      {/* Mobile Sidebar Toggle */}
-      <button
-        className="md:hidden fixed top-4 left-4 z-50 bg-gray-800 text-white p-2 rounded shadow"
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-        aria-label="Toggle sidebar"
-      >
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
+      <Navbar onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
 
       {/* Layout */}
-      <div className="flex flex-1 min-h-screen relative">
+      <div className="flex flex-1 relative">
         {/* Sidebar */}
         <aside
-          className={`fixed md:static top-20 md:top-24 left-0 z-40 w-64 h-[calc(100vh-5rem)] md:h-[calc(100vh-6rem)] bg-[#111827] text-white shadow-lg border-r border-gray-800 transform transition-transform duration-300
+          className={`fixed md:static top-24 md:top-0 left-0 z-40 w-64 h-[calc(100vh-6rem)] md:h-screen bg-white shadow-xl border-r border-gray-200 transform transition-transform duration-300 ease-in-out
             ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
         >
           <Sidebar
@@ -67,32 +50,39 @@ const UserDashboard = () => {
         {/* Overlay on Mobile */}
         {sidebarOpen && (
           <div
-            className="fixed inset-0 bg-black bg-opacity-40 z-30 md:hidden"
+            className="fixed inset-0 bg-black bg-opacity-25 z-30 md:hidden backdrop-blur-sm"
             onClick={() => setSidebarOpen(false)}
           ></div>
         )}
 
         {/* Main Content */}
-        <main className="flex-1 p-4 md:p-6 min-h-screen overflow-y-auto bg-gradient-to-br from-[#0f0f0f] via-[#1a1a1a] to-[#141414] transition-all duration-300">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeSection}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              {activeSection === "select-dates" && (
-                <SelectExamDates
-                  selectedSlots={selectedSlots}
-                  toggleDateSelection={toggleDateSelection}
-                  handleSave={handleSave}
-                />
-              )}
-              {activeSection === "view-dates" && <ShowSelection />}
-              {activeSection === 'exam_history' && <CompletedExamDates/>}
-            </motion.div>
-          </AnimatePresence>
+        <main className="flex-1 p-4 md:p-8 min-h-screen overflow-y-auto bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/30">
+          <div className="max-w-7xl mx-auto">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeSection}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+              >
+                {activeSection === "select-dates" && <SelectExamDates />}
+                {activeSection === "view-dates" && <ShowSelection />}
+                {activeSection === 'exam_history' && <CompletedExamDates/>}
+                {activeSection === "profile" && (
+                  <div className="max-w-4xl mx-auto">
+                    <div className="mb-6">
+                      <h1 className="text-2xl font-bold text-gray-900">My Profile</h1>
+                      <p className="text-gray-600 mt-1">Manage your account information and settings</p>
+                    </div>
+                    <div className="max-w-2xl mx-auto">
+                      <ProfileView user={user} onUpdate={handleUserUpdate} />
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </main>
       </div>
     </div>

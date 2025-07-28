@@ -1,16 +1,20 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import {
-  Typography,
-  Button,
-  Paper,
-  Box,
-  Pagination,
-  TextField,
-  Container,
-} from "@mui/material";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { motion } from "framer-motion";
+import {
+  Calendar,
+  Clock,
+  BookOpen,
+  Users,
+  Save,
+  ChevronLeft,
+  ChevronRight,
+  AlertCircle,
+  CheckCircle2,
+  Filter
+} from "lucide-react";
 
 const SelectExamDates = () => {
   const [originalExamList, setOriginalExamList] = useState([]);
@@ -105,7 +109,7 @@ const SelectExamDates = () => {
     });
   };
 
-  const handleSave = async () => {
+  const handleSaveExam = async (examId) => {
     const user = JSON.parse(localStorage.getItem("user"));
     const userId = user?.id;
     if (!userId) {
@@ -118,7 +122,11 @@ const SelectExamDates = () => {
     Object.entries(selectedSlots).forEach(([key, value]) => {
       if (!value || !value.dutyType) return;
 
-      const [examId, examDate] = key.split("_");
+      const [keyExamId, examDate] = key.split("_");
+
+      // Only process selections for this specific exam
+      if (keyExamId !== examId) return;
+
       const { dutyType, session, reason } = value;
 
       const isAlreadySaved = savedSelections.some(
@@ -129,7 +137,7 @@ const SelectExamDates = () => {
 
       if (!isAlreadySaved) {
         newSelections.push({
-          examId,
+          examId: keyExamId,
           examDate,
           dutyType,
           session,
@@ -139,7 +147,7 @@ const SelectExamDates = () => {
     });
 
     if (newSelections.length === 0) {
-      toast.warning("No new selections to save");
+      toast.warning("No new selections to save for this exam");
       return;
     }
 
@@ -155,6 +163,14 @@ const SelectExamDates = () => {
         `http://localhost:3000/api/v1/exam/saved-selections/${userId}`
       );
       setSavedSelections(savedRes.data.data || []);
+
+      // Clear the saved selections from selectedSlots
+      const updatedSelectedSlots = { ...selectedSlots };
+      newSelections.forEach(selection => {
+        const key = `${selection.examId}_${selection.examDate}`;
+        delete updatedSelectedSlots[key];
+      });
+      setSelectedSlots(updatedSelectedSlots);
 
       toast.update(saveToast, {
         render: "Selections saved successfully!",
@@ -180,208 +196,328 @@ const SelectExamDates = () => {
     page * rowsPerPage
   );
 
-  if (loading) return <Typography>Loading...</Typography>;
-  if (originalExamList.length === 0)
-    return <Typography>No data available</Typography>;
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4" />
+        <p className="text-gray-600">Loading exam data...</p>
+      </div>
+    );
+  }
+
+  if (originalExamList.length === 0) {
+    return (
+      <div className="bg-gray-50 border border-gray-200 rounded-lg p-12 text-center">
+        <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+        <h3 className="text-xl font-semibold text-gray-900 mb-2">No Exams Available</h3>
+        <p className="text-gray-600">There are currently no exams available for selection.</p>
+      </div>
+    );
+  }
 
   return (
-    <Box p={2}>
-      <ToastContainer position="top-right" autoClose={5000} theme="colored" />
-      <Typography variant="h5" gutterBottom>
-        Select Exam Dates
-      </Typography>
+    <div className="space-y-6">
+      <ToastContainer position="top-right" autoClose={5000} theme="light" />
+
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Select Exam Dates</h1>
+          <p className="text-gray-600 mt-1">Choose your preferred exam duty assignments</p>
+        </div>
+        <div className="flex items-center space-x-2 text-sm text-gray-500">
+          <Filter className="w-4 h-4" />
+          <span>{filteredExamList.length} exams available</span>
+        </div>
+      </div>
 
       {filteredExamList.length === 0 ? (
-        <Typography>No available exams to select.</Typography>
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-8 text-center">
+          <AlertCircle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-yellow-800 mb-2">No Available Exams</h3>
+          <p className="text-yellow-700">All exams have been completed or are not available for selection.</p>
+        </div>
       ) : (
-        <>
-          {paginatedExams.map((exam) => (
-            <Box
+        <div className="space-y-6">
+          {paginatedExams.map((exam, examIndex) => (
+            <motion.div
               key={exam.examId}
-              display="flex"
-              flexDirection="column"
-              alignItems="center"
-              gap={2}
-              mb={4}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: examIndex * 0.1 }}
+              className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden"
             >
-              {exam.dates.map((d, i) => {
-                const dateStr = new Date(d.examDate).toLocaleDateString();
-                const key = `${exam.examId}_${dateStr}`;
-                const selected = selectedSlots[key];
+              {/* Exam Header */}
+              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-xl font-bold">{exam.examName}</h2>
+                    <p className="text-blue-100 mt-1">Exam ID: {exam.examId}</p>
+                  </div>
+                  <div className="text-right">
+                    <div className="bg-white/20 rounded-lg px-3 py-1">
+                      <span className="text-sm font-medium">{exam.dates.length} Date{exam.dates.length !== 1 ? 's' : ''}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-                return (
-                  <Paper
-                    key={i}
-                    elevation={3}
-                    sx={{
-                      width: "100%",
-                      maxWidth: 420,
-                      p: 2,
-                      borderRadius: 2,
-                      backgroundColor: "rgba(255, 255, 255, 0.7)",
-                      backdropFilter: "blur(8px)",
-                      boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
-                    }}
-                  >
-                    <Box display="flex" justifyContent="space-between" mb={1}>
-                      <TextField
-                        label="Exam ID"
-                        value={exam.examId}
-                        size="small"
-                        variant="outlined"
-                        fullWidth
-                        sx={{ mr: 1 }}
-                        InputProps={{ readOnly: true }}
-                      />
-                      <TextField
-                        label="Exam Name"
-                        value={exam.examName}
-                        size="small"
-                        variant="outlined"
-                        fullWidth
-                        InputProps={{ readOnly: true }}
-                      />
-                    </Box>
+              {/* Exam Dates */}
+              <div className="p-6 space-y-4">
+                {exam.dates.map((d, i) => {
+                  const dateStr = new Date(d.examDate).toLocaleDateString();
+                  const key = `${exam.examId}_${dateStr}`;
+                  const selected = selectedSlots[key];
+                  const isAlreadySaved = savedSelections.some(
+                    (s) =>
+                      s.exam_id === exam.examId &&
+                      new Date(s.exam_date).toLocaleDateString() === dateStr
+                  );
 
-                    <Box display="flex" justifyContent="space-between" mb={1}>
-                      <TextField
-                        label="Exam Date"
-                        value={dateStr}
-                        size="small"
-                        variant="outlined"
-                        fullWidth
-                        sx={{ mr: 1 }}
-                        InputProps={{ readOnly: true }}
-                      />
-                      <TextField
-                        label="Exam duty count"
-                        value={d.examDutyCount}
-                        size="small"
-                        variant="outlined"
-                        fullWidth
-                        InputProps={{ readOnly: true }}
-                      />
-                    </Box>
+                  return (
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: (examIndex * 0.1) + (i * 0.05) }}
+                      className={`border rounded-lg p-4 transition-all ${
+                        isAlreadySaved
+                          ? 'border-green-300 bg-green-50'
+                          : selected?.dutyType
+                            ? 'border-blue-300 bg-blue-50'
+                            : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                    >
+                      {/* Date Info Grid */}
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                        <div className="space-y-1">
+                          <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Exam Date</label>
+                          <div className="flex items-center space-x-2">
+                            <Calendar className="w-4 h-4 text-gray-400" />
+                            <span className="text-sm font-medium text-gray-900">
+                              {new Date(d.examDate).toLocaleDateString('en-US', {
+                                weekday: 'short',
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric'
+                              })}
+                            </span>
+                          </div>
+                        </div>
 
-                    <Box display="flex" justifyContent="space-between" mb={1}>
-                      <TextField
-                        label="Reliver duty count"
-                        value={d.relieverDutyCount}
-                        size="small"
-                        variant="outlined"
-                        fullWidth
-                        sx={{ mr: 1 }}
-                        InputProps={{ readOnly: true }}
-                      />
-                      <TextField
-                        label="Session"
-                        value={d.session}
-                        size="small"
-                        variant="outlined"
-                        fullWidth
-                        InputProps={{ readOnly: true }}
-                      />
-                    </Box>
+                        <div className="space-y-1">
+                          <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Session</label>
+                          <div className="flex items-center space-x-2">
+                            <Clock className="w-4 h-4 text-gray-400" />
+                            <span className={`text-sm font-medium px-2 py-1 rounded-full ${
+                              d.session === 'morning'
+                                ? 'bg-yellow-100 text-yellow-800'
+                                : 'bg-orange-100 text-orange-800'
+                            }`}>
+                              {d.session.charAt(0).toUpperCase() + d.session.slice(1)}
+                            </span>
+                          </div>
+                        </div>
 
-                    <Box display="flex" justifyContent="space-between" mt={2}>
-                      <Button
-                        variant={
-                          selected?.dutyType === "Exam Duty"
-                            ? "contained"
-                            : "outlined"
-                        }
-                        color="success"
-                        onClick={() =>
-                          toggleDateSelection(key, "Exam Duty", d.session)
-                        }
-                        fullWidth
-                        sx={{ mr: 1 }}
-                      >
-                        Exam duty
-                      </Button>
-                      <Button
-                        variant={
-                          selected?.dutyType === "Reliever Duty"
-                            ? "contained"
-                            : "outlined"
-                        }
-                        color="warning"
-                        onClick={() =>
-                          toggleDateSelection(key, "Reliever Duty", d.session)
-                        }
-                        fullWidth
-                        sx={{ mx: 1 }}
-                      >
-                        Reliver Duty
-                      </Button>
-                      <Button
-                        variant={
-                          selected?.dutyType === "Not Available"
-                            ? "contained"
-                            : "outlined"
-                        }
-                        color="error"
-                        onClick={() =>
-                          toggleDateSelection(key, "Not Available", d.session)
-                        }
-                        fullWidth
-                        sx={{ ml: 1 }}
-                      >
-                        Not Available
-                      </Button>
-                    </Box>
+                        <div className="space-y-1">
+                          <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Exam Duties</label>
+                          <div className="flex items-center space-x-2">
+                            <BookOpen className="w-4 h-4 text-blue-500" />
+                            <span className="text-sm font-medium text-gray-900">{d.examDutyCount}</span>
+                          </div>
+                        </div>
 
-                    {selected?.dutyType === "Not Available" && (
-                      <Box mt={2}>
-                        <TextField
-                          fullWidth
-                          label="Reason for unavailability"
-                          variant="outlined"
-                          value={selected.reason || ""}
-                          onChange={(e) =>
-                            setSelectedSlots((prev) => ({
-                              ...prev,
-                              [key]: {
-                                ...prev[key],
-                                reason: e.target.value,
-                              },
-                            }))
-                          }
-                        />
-                      </Box>
-                    )}
-                  </Paper>
-                );
-              })}
-            </Box>
+                        <div className="space-y-1">
+                          <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Reliever Duties</label>
+                          <div className="flex items-center space-x-2">
+                            <Users className="w-4 h-4 text-green-500" />
+                            <span className="text-sm font-medium text-gray-900">{d.relieverDutyCount}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Selection Status */}
+                      {isAlreadySaved && (
+                        <div className="mb-4 p-3 bg-green-100 border border-green-200 rounded-lg">
+                          <div className="flex items-center space-x-2">
+                            <CheckCircle2 className="w-4 h-4 text-green-600" />
+                            <span className="text-sm font-medium text-green-800">
+                              Already selected: {savedSelections.find(s =>
+                                s.exam_id === exam.examId &&
+                                new Date(s.exam_date).toLocaleDateString() === dateStr
+                              )?.duty_type?.replace('_', ' ').toUpperCase()}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Duty Selection Buttons */}
+                      {!isAlreadySaved && (
+                        <div className="space-y-3">
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <button
+                              onClick={() => toggleDateSelection(key, "Exam Duty", d.session)}
+                              className={`flex items-center justify-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all ${
+                                selected?.dutyType === "Exam Duty"
+                                  ? 'bg-blue-600 text-white shadow-lg'
+                                  : 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100'
+                              }`}
+                            >
+                              <BookOpen className="w-4 h-4" />
+                              <span>Exam Duty</span>
+                            </button>
+
+                            <button
+                              onClick={() => toggleDateSelection(key, "Reliever Duty", d.session)}
+                              className={`flex items-center justify-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all ${
+                                selected?.dutyType === "Reliever Duty"
+                                  ? 'bg-green-600 text-white shadow-lg'
+                                  : 'bg-green-50 text-green-700 border border-green-200 hover:bg-green-100'
+                              }`}
+                            >
+                              <Users className="w-4 h-4" />
+                              <span>Reliever Duty</span>
+                            </button>
+
+                            <button
+                              onClick={() => toggleDateSelection(key, "Not Available", d.session)}
+                              className={`flex items-center justify-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all ${
+                                selected?.dutyType === "Not Available"
+                                  ? 'bg-red-600 text-white shadow-lg'
+                                  : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
+                              }`}
+                            >
+                              <AlertCircle className="w-4 h-4" />
+                              <span>Not Available</span>
+                            </button>
+                          </div>
+
+                          {/* Reason Input for Not Available */}
+                          {selected?.dutyType === "Not Available" && (
+                            <div className="mt-3">
+                              <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Reason for unavailability <span className="text-red-500">*</span>
+                              </label>
+                              <textarea
+                                value={selected.reason || ""}
+                                onChange={(e) =>
+                                  setSelectedSlots((prev) => ({
+                                    ...prev,
+                                    [key]: {
+                                      ...prev[key],
+                                      reason: e.target.value,
+                                    },
+                                  }))
+                                }
+                                placeholder="Please provide a reason for your unavailability..."
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none"
+                                rows="3"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </motion.div>
+                  );
+                })}
+
+                {/* Save Button for this exam */}
+                {(() => {
+                  const hasUnsavedSelections = exam.dates.some(d => {
+                    const dateStr = new Date(d.examDate).toLocaleDateString();
+                    const key = `${exam.examId}_${dateStr}`;
+                    const selected = selectedSlots[key];
+                    const isAlreadySaved = savedSelections.some(
+                      (s) =>
+                        s.exam_id === exam.examId &&
+                        new Date(s.exam_date).toLocaleDateString() === dateStr
+                    );
+                    return selected?.dutyType && !isAlreadySaved;
+                  });
+
+                  const allDatesSaved = exam.dates.every(d => {
+                    const dateStr = new Date(d.examDate).toLocaleDateString();
+                    return savedSelections.some(
+                      (s) =>
+                        s.exam_id === exam.examId &&
+                        new Date(s.exam_date).toLocaleDateString() === dateStr
+                    );
+                  });
+
+                  if (allDatesSaved) {
+                    return (
+                      <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+                        <div className="flex items-center justify-center space-x-2">
+                          <CheckCircle2 className="w-5 h-5 text-green-600" />
+                          <span className="text-green-800 font-medium">All selections saved for this exam</span>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  if (hasUnsavedSelections) {
+                    return (
+                      <div className="mt-6 flex justify-center">
+                        <button
+                          onClick={() => handleSaveExam(exam.examId)}
+                          className="inline-flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all transform hover:scale-105"
+                        >
+                          <Save className="w-5 h-5" />
+                          <span>Save Selections for {exam.examName}</span>
+                        </button>
+                      </div>
+                    );
+                  }
+
+                  return null;
+                })()}
+              </div>
+            </motion.div>
           ))}
 
-          <Box display="flex" justifyContent="center" mt={2}>
-            <Pagination
-              count={Math.ceil(filteredExamList.length / rowsPerPage)}
-              page={page}
-              onChange={handlePageChange}
-              size="small"
-            />
-          </Box>
+          {/* Pagination */}
+          {Math.ceil(filteredExamList.length / rowsPerPage) > 1 && (
+            <div className="flex justify-center items-center space-x-4 py-6">
+              <button
+                onClick={() => handlePageChange(null, Math.max(1, page - 1))}
+                disabled={page === 1}
+                className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>Previous</span>
+              </button>
 
-          <Box display="flex" justifyContent="center" mt={2}>
-            <Button
-              variant="contained"
-              color="primary"
-              onClick={handleSave}
-              sx={{
-                fontSize: { xs: "0.9rem", sm: "1.1rem" },
-                px: { xs: 2, sm: 4 },
-                py: { xs: 1, sm: 2 },
-              }}
-            >
-              Save Selections
-            </Button>
-          </Box>
-        </>
+              <div className="flex items-center space-x-2">
+                {Array.from({ length: Math.ceil(filteredExamList.length / rowsPerPage) }, (_, i) => i + 1).map((pageNum) => (
+                  <button
+                    key={pageNum}
+                    onClick={() => handlePageChange(null, pageNum)}
+                    className={`w-10 h-10 rounded-lg font-medium transition-colors ${
+                      page === pageNum
+                        ? 'bg-blue-600 text-white'
+                        : 'text-gray-700 hover:bg-gray-100'
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={() => handlePageChange(null, Math.min(Math.ceil(filteredExamList.length / rowsPerPage), page + 1))}
+                disabled={page === Math.ceil(filteredExamList.length / rowsPerPage)}
+                className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <span>Next</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+
+        </div>
       )}
-    </Box>
+    </div>
   );
 };
 

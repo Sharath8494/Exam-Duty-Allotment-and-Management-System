@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
+import { Mail, ArrowLeft, Send, CheckCircle, AlertCircle } from "lucide-react";
 import { BackgroundBeams } from "./Components/ui/Background-beams";
 
 const ForgotPassword = () => {
@@ -41,77 +42,118 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-screen font-sans bg-gradient-to-br from-[#0f172a] to-[#1e293b] flex items-center justify-center px-4">
-      <motion.form
-        onSubmit={handleSubmit}
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="w-full max-w-md bg-white dark:bg-[#0f172a] rounded-2xl shadow-xl p-8 space-y-6 backdrop-blur-sm"
-      >
-        <h2 className="text-3xl font-semibold text-center text-gray-900 dark:text-white">
-          Forgot Password
-        </h2>
-        
-        <p className="text-center text-gray-600 dark:text-gray-400">
-          Enter your email address and we'll send you a link to reset your password.
-        </p>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-            Email
-          </label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="mt-1 w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder="Enter your email"
-          />
-        </div>
-
-        {message && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-green-600 text-sm text-center bg-green-50 dark:bg-green-900/20 p-3 rounded-lg"
-          >
-            {message}
-          </motion.div>
-        )}
-
-        {errorMessage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-red-600 text-sm text-center bg-red-50 dark:bg-red-900/20 p-3 rounded-lg"
-          >
-            {errorMessage}
-          </motion.div>
-        )}
-
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold py-2 px-4 rounded-xl transition duration-300"
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center px-4 py-8">
+      <div className="w-full max-w-md">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="bg-white rounded-2xl shadow-2xl border border-gray-100 p-8"
         >
-          {isLoading ? "Sending..." : "Send Reset Link"}
-        </button>
+          {/* Header */}
+          <div className="text-center mb-8">
+            <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Mail className="w-8 h-8 text-blue-600" />
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Forgot Password?</h2>
+            <p className="text-gray-600">
+              No worries! Enter your email address and we'll send you a link to reset your password.
+            </p>
+          </div>
 
-        <div className="text-center">
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            className="text-blue-500 hover:underline text-sm"
-          >
-            Back to Login
-          </button>
-        </div>
-      </motion.form>
-      
-      <div className="pointer-events-none">
-        <BackgroundBeams />
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Email Field */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  placeholder="Enter your email address"
+                />
+              </div>
+            </div>
+
+            {/* Success Message */}
+            {message && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-center space-x-3"
+              >
+                <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
+                <div>
+                  <p className="text-green-800 font-medium">Email Sent!</p>
+                  <p className="text-green-700 text-sm">{message}</p>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Error Message */}
+            {errorMessage && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-center space-x-3"
+              >
+                <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
+                <div>
+                  <p className="text-red-800 font-medium">Error</p>
+                  <p className="text-red-700 text-sm">{errorMessage}</p>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Buttons */}
+            <div className="space-y-3">
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2"
+              >
+                {isLoading ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    <span>Sending...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4" />
+                    <span>Send Reset Link</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to Login</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Footer */}
+          <div className="mt-8 text-center">
+            <p className="text-sm text-gray-500">
+              Remember your password?
+              <button
+                onClick={() => navigate("/")}
+                className="text-blue-600 hover:text-blue-800 font-medium ml-1 transition-colors"
+              >
+                Sign in here
+              </button>
+            </p>
+          </div>
+        </motion.div>
       </div>
     </div>
   );

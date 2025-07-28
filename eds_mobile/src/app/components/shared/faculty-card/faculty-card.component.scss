@@ -1,0 +1,330 @@
+// Modern Faculty Card with Glassmorphism
+.faculty-card {
+  margin-bottom: 20px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #28a745, #20c997);
+    opacity: 0.8;
+    z-index: 2;
+  }
+  
+  &.animated {
+    animation: slideInUp 0.6s ease-out;
+  }
+  
+  &:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 
+      0 12px 40px rgba(0, 0, 0, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+  
+  &.compact {
+    .faculty-details {
+      display: none;
+    }
+    
+    ion-card-content {
+      padding: 16px 20px;
+    }
+  }
+  
+  .faculty-header {
+    padding: 20px 20px 12px;
+    
+    .faculty-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px;
+      
+      .faculty-avatar {
+        width: 56px;
+        height: 56px;
+        border: 3px solid rgba(40, 167, 69, 0.2);
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.2);
+        
+        .avatar-initials {
+          width: 100%;
+          height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: linear-gradient(135deg, #28a745, #20c997);
+          color: white;
+          font-weight: 700;
+          font-size: 1.2rem;
+          text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+      }
+      
+      .basic-info {
+        flex: 1;
+        
+        ion-card-title {
+          font-size: 1.2rem;
+          font-weight: 700;
+          margin-bottom: 6px;
+          background: linear-gradient(135deg, #495057, #6c757d);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          line-height: 1.2;
+        }
+        
+        .faculty-email {
+          margin: 0;
+          font-size: 0.85rem;
+          color: #6c757d;
+          font-weight: 500;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          
+          ion-icon {
+            font-size: 0.9rem;
+            color: #28a745;
+            
+            &.verified-icon {
+              color: #28a745;
+              margin-left: 4px;
+            }
+          }
+        }
+      }
+    }
+    
+    .status-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 6px 12px;
+      border-radius: 16px;
+    }
+  }
+  
+  ion-card-content {
+    padding: 0 20px 20px;
+  }
+  
+  .faculty-details {
+    margin-bottom: 16px;
+    
+    .detail-row {
+      display: flex;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #495057;
+      margin-bottom: 10px;
+      
+      ion-icon {
+        margin-right: 12px;
+        color: #28a745;
+        font-size: 1rem;
+        min-width: 20px;
+        filter: drop-shadow(0 1px 2px rgba(40, 167, 69, 0.2));
+      }
+      
+      span {
+        flex: 1;
+        font-weight: 500;
+      }
+    }
+  }
+  
+  .info-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    
+    ion-chip {
+      font-size: 0.75rem;
+      font-weight: 600;
+      --border-radius: 16px;
+      
+      ion-label {
+        font-weight: 600;
+      }
+    }
+  }
+  
+  .action-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    
+    .action-btn {
+      --border-radius: 16px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0.3px;
+      flex: 1;
+      min-width: 70px;
+      
+      &.view-btn {
+        --color: #17a2b8;
+        --border-color: #17a2b8;
+        
+        &:hover {
+          --background: rgba(23, 162, 184, 0.1);
+        }
+      }
+      
+      &.edit-btn {
+        --color: #28a745;
+        --border-color: #28a745;
+        
+        &:hover {
+          --background: rgba(40, 167, 69, 0.1);
+        }
+      }
+      
+      &.delete-btn {
+        --color: #dc3545;
+        --border-color: #dc3545;
+        
+        &:hover {
+          --background: rgba(220, 53, 69, 0.1);
+        }
+      }
+    }
+  }
+  
+  // Loading State
+  &.loading {
+    .loading-skeleton {
+      padding: 20px;
+      
+      .skeleton-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+        
+        .skeleton-avatar {
+          width: 56px;
+          height: 56px;
+          border-radius: 50%;
+          background: linear-gradient(90deg, rgba(40, 167, 69, 0.1) 0%, rgba(40, 167, 69, 0.3) 50%, rgba(40, 167, 69, 0.1) 100%);
+          background-size: 200% 100%;
+          animation: shimmer 1.5s infinite;
+        }
+        
+        .skeleton-info {
+          flex: 1;
+          
+          .skeleton-name,
+          .skeleton-email {
+            background: linear-gradient(90deg, rgba(40, 167, 69, 0.1) 0%, rgba(40, 167, 69, 0.3) 50%, rgba(40, 167, 69, 0.1) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 4px;
+            margin-bottom: 8px;
+          }
+          
+          .skeleton-name {
+            width: 80%;
+            height: 20px;
+          }
+          
+          .skeleton-email {
+            width: 60%;
+            height: 16px;
+          }
+        }
+        
+        .skeleton-badge {
+          width: 60px;
+          height: 24px;
+          border-radius: 12px;
+          background: linear-gradient(90deg, rgba(40, 167, 69, 0.1) 0%, rgba(40, 167, 69, 0.3) 50%, rgba(40, 167, 69, 0.1) 100%);
+          background-size: 200% 100%;
+          animation: shimmer 1.5s infinite;
+        }
+      }
+      
+      .skeleton-content {
+        .skeleton-line {
+          background: linear-gradient(90deg, rgba(40, 167, 69, 0.1) 0%, rgba(40, 167, 69, 0.3) 50%, rgba(40, 167, 69, 0.1) 100%);
+          background-size: 200% 100%;
+          animation: shimmer 1.5s infinite;
+          border-radius: 4px;
+          height: 16px;
+          margin-bottom: 12px;
+          
+          &.short {
+            width: 70%;
+          }
+          
+          &:nth-child(2) {
+            animation-delay: 0.2s;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Animations
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+// Dark Mode
+@media (prefers-color-scheme: dark) {
+  .faculty-card {
+    background: rgba(40, 40, 40, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    
+    .faculty-header .faculty-info .basic-info {
+      ion-card-title {
+        color: #e9ecef;
+      }
+      
+      .faculty-email {
+        color: #adb5bd;
+      }
+    }
+    
+    .faculty-details .detail-row {
+      color: #e9ecef;
+    }
+  }
+}

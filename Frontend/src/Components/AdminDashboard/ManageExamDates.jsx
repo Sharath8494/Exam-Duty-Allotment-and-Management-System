@@ -1,36 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import axios from "axios";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { motion } from "framer-motion";
-
-// ✨ System theme setter
-const applyTheme = (theme) => {
-  if (theme === "dark") {
-    document.documentElement.classList.add("dark");
-  } else {
-    document.documentElement.classList.remove("dark");
-  }
-};
+import { Calendar, Clock, Users, Save, Trash2, Edit3, Plus } from "lucide-react";
 
 const ManageExamDates = () => {
-  const [theme, setTheme] = useState("light");
-
-  useEffect(() => {
-    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-    const initialTheme = systemTheme.matches ? "dark" : "light";
-    setTheme(initialTheme);
-    applyTheme(initialTheme);
-
-    const themeChangeHandler = (e) => {
-      const newTheme = e.matches ? "dark" : "light";
-      setTheme(newTheme);
-      applyTheme(newTheme);
-    };
-
-    systemTheme.addEventListener("change", themeChangeHandler);
-    return () => systemTheme.removeEventListener("change", themeChangeHandler);
-  }, []);
 
   const [examDetails, setExamDetails] = useState({
     examId: "",
@@ -189,171 +164,265 @@ const ManageExamDates = () => {
   };
 
   return (
-    <div
-      className={`w-full flex justify-center px-2 sm:px-4 md:px-6 py-8 ${
-        theme === "dark"
-          ? "bg-zinc-900 text-white"
-          : "bg-gray-100 text-gray-800"
-      }`}
-    >
-      <ToastContainer position="top-right" autoClose={5000} theme="colored" />
+    <div className="w-full min-h-screen bg-gray-50 px-4 py-8">
+      <ToastContainer position="top-right" autoClose={5000} theme="light" />
 
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="max-w-4xl mx-auto backdrop-blur-md bg-white/70 dark:bg-white/5 p-4 sm:p-6 md:p-8 rounded-2xl shadow-xl"
-      >
-        <h2 className="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6">
-          Manage Exam Details
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
-          <input
-            type="text"
-            name="examId"
-            placeholder="Exam ID"
-            value={examDetails.examId}
-            onChange={handleInputChange}
-            className="px-3 sm:px-4 py-2 rounded-xl bg-white dark:bg-white/10 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <input
-            type="text"
-            name="examName"
-            placeholder="Exam Name"
-            value={examDetails.examName}
-            onChange={handleInputChange}
-            className="px-3 sm:px-4 py-2 rounded-xl bg-white dark:bg-white/10 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <input
-            type="date"
-            name="dueDate"
-            min={formatDate(new Date())}
-            value={examDetails.dueDate}
-            onChange={handleInputChange}
-            className="px-3 sm:px-4 py-2 rounded-xl bg-white dark:bg-white/10 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Manage Exam Details</h1>
+          <p className="text-gray-600">Create and configure examination schedules with duty assignments</p>
         </div>
 
-        <h3 className="text-lg sm:text-xl mt-6 sm:mt-8 mb-3 sm:mb-4">
-          Add Exam Dates
-        </h3>
-        <form
-          onSubmit={handleAddRow}
-          className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4"
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden"
         >
-          <input
-            type="date"
-            name="examDate"
-            min={minExamDate}
-            value={newExamRow.examDate}
-            onChange={handleInputChange}
-            className="px-3 sm:px-4 py-2 rounded-xl bg-white dark:bg-white/10 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <input
-            type="number"
-            name="examDuty"
-            min="1"
-            placeholder="Exam Duties"
-            value={newExamRow.examDuty}
-            onChange={handleInputChange}
-            className="px-3 sm:px-4 py-2 rounded-xl bg-white dark:bg-white/10 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <input
-            type="number"
-            name="relieverDuty"
-            min="1"
-            placeholder="Reliever Duties"
-            value={newExamRow.relieverDuty}
-            onChange={handleInputChange}
-            className="px-3 sm:px-4 py-2 rounded-xl bg-white dark:bg-white/10 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <select
-            name="session"
-            value={newExamRow.session}
-            onChange={handleInputChange}
-            className="px-3 sm:px-4 py-2 rounded-xl bg-white dark:bg-white/10 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="" disabled className="text-gray-400">
-              Select Session
-            </option>
-            <option value="morning" className="text-black">
-              Morning
-            </option>
-            <option value="afternoon" className="text-black">
-              Afternoon
-            </option>
-          </select>
-          <button
-            type="submit"
-            className="col-span-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 sm:px-6 rounded-xl text-base sm:text-lg"
-          >
-            Add Exam Date
-          </button>
-        </form>
+          {/* Exam Basic Information */}
+          <div className="p-6 border-b border-gray-200">
+            <div className="flex items-center space-x-2 mb-4">
+              <Calendar className="w-5 h-5 text-blue-600" />
+              <h2 className="text-xl font-semibold text-gray-900">Basic Information</h2>
+            </div>
 
-        {examDetails.examDates.length > 0 && (
-          <div className="mt-6 sm:mt-8">
-            <h4 className="text-base sm:text-lg font-medium mb-2">
-              Added Exam Dates
-            </h4>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs sm:text-sm text-left border-collapse">
-                <thead className="bg-white/10 dark:bg-white/5">
-                  <tr>
-                    <th className="p-2 sm:p-3">Date</th>
-                    <th className="p-2 sm:p-3">Exam Duties</th>
-                    <th className="p-2 sm:p-3">Reliever Duties</th>
-                    <th className="p-2 sm:p-3">Session</th>
-                    <th className="p-2 sm:p-3">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {examDetails.examDates.map((row, index) => (
-                    <tr key={index} className="border-b border-white/10">
-                      <td className="p-2 sm:p-3">{row.examDate}</td>
-                      <td className="p-2 sm:p-3">{row.examDuty}</td>
-                      <td className="p-2 sm:p-3">{row.relieverDuty}</td>
-                      <td className="p-2 sm:p-3">{row.session}</td>
-                      <td className="p-2 sm:p-3 flex flex-wrap gap-2">
-                        <button
-                          onClick={() => handleEditDate(index)}
-                          className="bg-yellow-500 px-3 py-1 rounded-xl text-xs sm:text-sm"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => handleDeleteDate(index)}
-                          className="bg-red-500 px-3 py-1 rounded-xl text-xs sm:text-sm"
-                        >
-                          Delete
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Exam ID <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="examId"
+                  placeholder="Enter exam ID (e.g., MID-2024-01)"
+                  value={examDetails.examId}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Exam Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="examName"
+                  placeholder="Enter exam name"
+                  value={examDetails.examName}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Due Date <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  name="dueDate"
+                  min={formatDate(new Date())}
+                  value={examDetails.dueDate}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                />
+              </div>
             </div>
           </div>
-        )}
 
-        <div className="flex flex-col sm:flex-row justify-between mt-6 sm:mt-8 gap-3 sm:gap-0">
-          <button
-            onClick={handleClear}
-            className="bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 sm:px-6 rounded-xl text-base sm:text-lg"
-            disabled={isSubmitting}
-          >
-            Clear
-          </button>
-          <button
-            onClick={handleSave}
-            className="bg-green-500 hover:bg-green-600 text-white py-2 px-4 sm:px-6 rounded-xl text-base sm:text-lg"
-            disabled={isSubmitting || examDetails.examDates.length === 0}
-          >
-            {isSubmitting ? "Saving..." : "Save Exam"}
-          </button>
-        </div>
-      </motion.div>
+          {/* Add Exam Dates Section */}
+          <div className="p-6 border-b border-gray-200">
+            <div className="flex items-center space-x-2 mb-4">
+              <Plus className="w-5 h-5 text-green-600" />
+              <h2 className="text-xl font-semibold text-gray-900">Add Exam Dates</h2>
+            </div>
+
+            <form onSubmit={handleAddRow} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Exam Date <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    name="examDate"
+                    min={minExamDate}
+                    value={newExamRow.examDate}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Exam Duties <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    name="examDuty"
+                    min="1"
+                    placeholder="Number of exam duties"
+                    value={newExamRow.examDuty}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Reliever Duties <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    name="relieverDuty"
+                    min="1"
+                    placeholder="Number of reliever duties"
+                    value={newExamRow.relieverDuty}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Session <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    name="session"
+                    value={newExamRow.session}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white"
+                  >
+                    <option value="" disabled>Select Session</option>
+                    <option value="morning">Morning</option>
+                    <option value="afternoon">Afternoon</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  className="inline-flex items-center space-x-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Exam Date</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Added Exam Dates Table */}
+          {examDetails.examDates.length > 0 && (
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex items-center space-x-2 mb-4">
+                <Calendar className="w-5 h-5 text-purple-600" />
+                <h2 className="text-xl font-semibold text-gray-900">Added Exam Dates</h2>
+                <span className="bg-purple-100 text-purple-800 text-sm font-medium px-2.5 py-0.5 rounded-full">
+                  {examDetails.examDates.length} {examDetails.examDates.length === 1 ? 'date' : 'dates'}
+                </span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full border border-gray-200 rounded-lg overflow-hidden">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Date</th>
+                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Exam Duties</th>
+                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Reliever Duties</th>
+                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Session</th>
+                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {examDetails.examDates.map((row, index) => (
+                      <tr key={index} className="hover:bg-gray-50 transition-colors">
+                        <td className="px-4 py-3 text-sm text-gray-900">
+                          {new Date(row.examDate).toLocaleDateString('en-US', {
+                            weekday: 'short',
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric'
+                          })}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-900">
+                          <div className="flex items-center space-x-1">
+                            <Users className="w-4 h-4 text-blue-500" />
+                            <span>{row.examDuty}</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-900">
+                          <div className="flex items-center space-x-1">
+                            <Users className="w-4 h-4 text-green-500" />
+                            <span>{row.relieverDuty}</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-900">
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                            row.session === 'morning'
+                              ? 'bg-yellow-100 text-yellow-800'
+                              : 'bg-orange-100 text-orange-800'
+                          }`}>
+                            <Clock className="w-3 h-3 mr-1" />
+                            {row.session.charAt(0).toUpperCase() + row.session.slice(1)}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-sm">
+                          <div className="flex items-center space-x-2">
+                            <button
+                              onClick={() => handleEditDate(index)}
+                              className="inline-flex items-center space-x-1 bg-yellow-100 text-yellow-700 hover:bg-yellow-200 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
+                            >
+                              <Edit3 className="w-3 h-3" />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              onClick={() => handleDeleteDate(index)}
+                              className="inline-flex items-center space-x-1 bg-red-100 text-red-700 hover:bg-red-200 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Delete</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div className="p-6 bg-gray-50">
+            <div className="flex flex-col sm:flex-row justify-between gap-4">
+              <button
+                onClick={handleClear}
+                className="inline-flex items-center justify-center space-x-2 bg-gray-600 hover:bg-gray-700 text-white py-3 px-6 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={isSubmitting}
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Clear Form</span>
+              </button>
+
+              <button
+                onClick={handleSave}
+                className="inline-flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white py-3 px-8 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={isSubmitting || examDetails.examDates.length === 0}
+              >
+                <Save className="w-4 h-4" />
+                <span>{isSubmitting ? "Saving..." : "Save Exam"}</span>
+              </button>
+            </div>
+
+            {examDetails.examDates.length === 0 && (
+              <p className="text-sm text-gray-500 mt-2 text-center">
+                Add at least one exam date before saving
+              </p>
+            )}
+          </div>
+        </motion.div>
+      </div>
     </div>
   );
 };

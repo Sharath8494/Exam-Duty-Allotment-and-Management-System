@@ -1,35 +1,50 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Users,
+  Edit3,
+  Trash2,
+  X,
+  Save,
+  Mail,
+  Phone,
+  Building,
+  Shield,
+  AlertCircle,
+  Search,
+  Filter
+} from "lucide-react";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import Avatar from "../shared/Avatar";
 
 const ManageFaculty = () => {
   const [facultyList, setFacultyList] = useState([]);
+  const [filteredFaculty, setFilteredFaculty] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedFaculty, setSelectedFaculty] = useState(null);
-  const [newRole, setNewRole] = useState("");
+  const [editData, setEditData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    department: "",
+    role: ""
+  });
   const [loading, setLoading] = useState(true);
-  const [isDarkMode, setIsDarkMode] = useState(false); // 💡 Dark Mode toggle
-
-  // Detect user's system preference for dark mode
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    setIsDarkMode(mediaQuery.matches);
-
-    const handleThemeChange = (e) => {
-      setIsDarkMode(e.matches);
-    };
-
-    mediaQuery.addEventListener("change", handleThemeChange);
-    return () => mediaQuery.removeEventListener("change", handleThemeChange);
-  }, []);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all");
 
   const fetchFaculty = async () => {
     try {
       setLoading(true);
       const res = await axios.get("http://localhost:3000/api/v1/users");
       setFacultyList(res.data.data);
+      setFilteredFaculty(res.data.data);
       setLoading(false);
     } catch (error) {
       console.error("Error fetching faculty data:", error);
+      toast.error("Failed to load faculty data");
       setLoading(false);
     }
   };
@@ -38,156 +53,336 @@ const ManageFaculty = () => {
     fetchFaculty();
   }, []);
 
-  const handleDelete = async (id) => {
-    const confirmDelete = window.confirm("Are you sure you want to delete this faculty?");
-    if (confirmDelete) {
+  // Filter faculty based on search term and role
+  useEffect(() => {
+    let filtered = facultyList;
+
+    if (searchTerm) {
+      filtered = filtered.filter(faculty =>
+        faculty.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        faculty.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        faculty.department?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    if (roleFilter !== "all") {
+      filtered = filtered.filter(faculty => faculty.role === roleFilter);
+    }
+
+    setFilteredFaculty(filtered);
+  }, [facultyList, searchTerm, roleFilter]);
+
+  const handleDelete = async (id, name) => {
+    if (window.confirm(`Are you sure you want to delete ${name}? This action cannot be undone.`)) {
       try {
         await axios.delete(`http://localhost:3000/api/v1/users/${id}`);
+        toast.success(`${name} has been deleted successfully`);
         await fetchFaculty();
       } catch (error) {
         console.error("Error deleting faculty:", error);
+        toast.error("Failed to delete faculty member");
       }
     }
   };
 
-  const handleToggleRole = (index) => {
-    setSelectedFaculty(index);
-    setNewRole(facultyList[index].role);
+  const handleEdit = (faculty) => {
+    setSelectedFaculty(faculty);
+    setEditData({
+      name: faculty.name,
+      email: faculty.email,
+      phone: faculty.phone,
+      department: faculty.department || "",
+      role: faculty.role
+    });
     setIsModalOpen(true);
   };
 
-  const handleRoleChange = (e) => {
-    setNewRole(e.target.value);
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setEditData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmitRoleChange = async (e) => {
+  const handleSubmitEdit = async (e) => {
     e.preventDefault();
-    const faculty = facultyList[selectedFaculty];
     try {
-      await axios.put(`http://localhost:3000/api/v1/users/${faculty.id}/role`, {
-        role: newRole,
-      });
+      await axios.put(`http://localhost:3000/api/v1/users/${selectedFaculty.id}`, editData);
+      toast.success("Faculty updated successfully");
       setIsModalOpen(false);
       await fetchFaculty();
     } catch (error) {
-      console.error("Error updating role:", error);
+      console.error("Error updating faculty:", error);
+      toast.error("Failed to update faculty");
     }
   };
 
-  return (
-    <div
-      className={`w-full flex justify-center px-2 sm:px-4 md:px-6 py-8 ${
-        isDarkMode ? "bg-zinc-900 text-white" : "bg-gray-100 text-gray-800"
-      }`}
-    >
-      <div className="max-w-6xl mx-auto bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-4 sm:p-6 md:p-10">
-        <h2 className="text-2xl sm:text-4xl font-bold text-center text-indigo-600 dark:text-indigo-400 mb-6 sm:mb-8">
-          Faculty Management
-        </h2>
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setSelectedFaculty(null);
+    setEditData({
+      name: "",
+      email: "",
+      phone: "",
+      department: "",
+      role: ""
+    });
+  };
 
-        <div className="overflow-x-auto">
-          <table className="w-full table-auto border-separate border-spacing-y-2 sm:border-spacing-y-3 text-xs sm:text-sm">
-            <thead>
-              <tr className="bg-indigo-100 dark:bg-gray-900 text-gray-500 dark:text-gray-100 text-left uppercase">
-                <th className="px-3 sm:px-6 py-2 sm:py-3 rounded-l-xl">Name</th>
-                <th className="px-3 sm:px-6 py-2 sm:py-3">Email</th>
-                <th className="px-3 sm:px-6 py-2 sm:py-3">Phone</th>
-                <th className="px-3 sm:px-6 py-2 sm:py-3">Department</th>
-                <th className="px-3 sm:px-6 py-2 sm:py-3">Role</th>
-                <th className="px-3 sm:px-6 py-2 sm:py-3 rounded-r-xl">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan="6" className="text-center py-6 text-gray-500 dark:text-gray-300 italic">
-                    Loading faculty data...
-                  </td>
-                </tr>
-              ) : facultyList.length === 0 ? (
-                <tr>
-                  <td colSpan="6" className="text-center py-6 text-gray-500 dark:text-gray-300 italic">
-                    No faculty members found.
-                  </td>
-                </tr>
-              ) : (
-                facultyList.map((faculty, index) => (
-                  <tr
-                    key={faculty.id}
-                    className="bg-white dark:bg-gray-800 text-xs sm:text-sm text-gray-800 dark:text-gray-200 shadow-md rounded-xl transition hover:scale-[1.01] hover:ring-2 hover:ring-indigo-300 dark:hover:ring-indigo-600 duration-200"
-                  >
-                    <td className="px-3 sm:px-6 py-2 sm:py-4 font-medium">{faculty.name}</td>
-                    <td className="px-3 sm:px-6 py-2 sm:py-4">{faculty.email}</td>
-                    <td className="px-3 sm:px-6 py-2 sm:py-4">{faculty.phone}</td>
-                    <td className="px-3 sm:px-6 py-2 sm:py-4">{faculty.department}</td>
-                    <td className="px-3 sm:px-6 py-2 sm:py-4 capitalize font-semibold">{faculty.role}</td>
-                    <td className="px-3 sm:px-6 py-2 sm:py-4 flex flex-wrap gap-2">
-                      <button
-                        onClick={() => handleDelete(faculty.id)}
-                        className="bg-red-500 hover:bg-red-600 text-white px-3 sm:px-4 py-1 rounded-lg text-xs transition"
-                      >
-                        Delete
-                      </button>
-                      <button
-                        onClick={() => handleToggleRole(index)}
-                        className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 sm:px-4 py-1 rounded-lg text-xs transition"
-                      >
-                        Manage Access
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+  return (
+    <div className="space-y-6">
+      <ToastContainer theme="light" />
+
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Faculty Management</h1>
+          <p className="text-gray-600 mt-1">Manage faculty members and their information</p>
+        </div>
+        <div className="flex items-center space-x-2 text-sm text-gray-500">
+          <Users className="w-4 h-4" />
+          <span>{filteredFaculty.length} member{filteredFaculty.length !== 1 ? 's' : ''}</span>
         </div>
       </div>
 
-      {/* Role Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center px-2">
-          <div className="bg-white dark:bg-gray-900 p-4 sm:p-6 rounded-xl shadow-xl w-full max-w-md">
-            <h3 className="text-lg sm:text-xl font-semibold text-center mb-3 sm:mb-4 text-indigo-600 dark:text-indigo-400">
-              Update Role
-            </h3>
-            <form onSubmit={handleSubmitRoleChange} className="space-y-4 sm:space-y-6">
-              <div>
-                <label
-                  htmlFor="role"
-                  className="block mb-2 text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
-                  Select Role
-                </label>
-                <select
-                  id="role"
-                  value={newRole}
-                  onChange={handleRoleChange}
-                  className="w-full px-3 sm:px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 dark:bg-gray-800 dark:text-white dark:border-gray-600 text-xs sm:text-sm"
-                >
-                  <option value="faculty">Faculty</option>
-                  <option value="admin">Admin</option>
-                  <option value="exam_duty_officer">Exam Duty Officer</option>
-                </select>
-              </div>
-              <div className="flex justify-end gap-2 sm:gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-3 sm:px-4 py-2 text-xs sm:text-sm bg-gray-500 hover:bg-gray-600 text-white rounded-md"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-3 sm:px-4 py-2 text-xs sm:text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-md"
-                >
-                  Save Changes
-                </button>
-              </div>
-            </form>
+      {/* Search and Filter Controls */}
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div className="flex flex-col sm:flex-row gap-4">
+          {/* Search */}
+          <div className="flex-1">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <input
+                type="text"
+                placeholder="Search by name, email, or department..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+          </div>
+
+          {/* Role Filter */}
+          <div className="sm:w-48">
+            <div className="relative">
+              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <select
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+              >
+                <option value="all">All Roles</option>
+                <option value="faculty">Faculty</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
           </div>
         </div>
+      </div>
+
+      {/* Faculty List */}
+      {loading ? (
+        <div className="flex flex-col items-center justify-center py-16">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4" />
+          <p className="text-gray-600">Loading faculty data...</p>
+        </div>
+      ) : filteredFaculty.length === 0 ? (
+        <div className="bg-gray-50 border border-gray-200 rounded-lg p-12 text-center">
+          <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+          <h3 className="text-xl font-semibold text-gray-900 mb-2">
+            {searchTerm || roleFilter !== "all" ? "No matching faculty found" : "No Faculty Members"}
+          </h3>
+          <p className="text-gray-600">
+            {searchTerm || roleFilter !== "all"
+              ? "Try adjusting your search or filter criteria"
+              : "No faculty members have been added yet."}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredFaculty.map((faculty, index) => (
+            <motion.div
+              key={faculty.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+              className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden hover:shadow-xl transition-shadow duration-300"
+            >
+              {/* Card Header */}
+              <div className="p-6 pb-4">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center space-x-3">
+                    <Avatar name={faculty.name} size="md" />
+                    <div>
+                      <h3 className="font-semibold text-gray-900">{faculty.name}</h3>
+                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                        faculty.role === 'admin'
+                          ? 'bg-red-100 text-red-800'
+                          : 'bg-blue-100 text-blue-800'
+                      }`}>
+                        <Shield className="w-3 h-3 mr-1" />
+                        {faculty.role.charAt(0).toUpperCase() + faculty.role.slice(1)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card Content */}
+              <div className="px-6 pb-4 space-y-3">
+                <div className="flex items-center text-sm text-gray-600">
+                  <Mail className="w-4 h-4 mr-2 text-gray-400" />
+                  <span className="truncate">{faculty.email}</span>
+                </div>
+                <div className="flex items-center text-sm text-gray-600">
+                  <Phone className="w-4 h-4 mr-2 text-gray-400" />
+                  <span>{faculty.phone || 'Not provided'}</span>
+                </div>
+                <div className="flex items-center text-sm text-gray-600">
+                  <Building className="w-4 h-4 mr-2 text-gray-400" />
+                  <span>{faculty.department || 'Not specified'}</span>
+                </div>
+              </div>
+
+              {/* Card Actions */}
+              <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex space-x-2">
+                <button
+                  onClick={() => handleEdit(faculty)}
+                  className="flex-1 inline-flex items-center justify-center px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
+                >
+                  <Edit3 className="w-4 h-4 mr-1" />
+                  Edit
+                </button>
+                <button
+                  onClick={() => handleDelete(faculty.id, faculty.name)}
+                  className="flex-1 inline-flex items-center justify-center px-3 py-2 border border-red-300 rounded-lg text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 transition-colors"
+                >
+                  <Trash2 className="w-4 h-4 mr-1" />
+                  Delete
+                </button>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       )}
+
+      {/* Edit Modal */}
+      <AnimatePresence>
+        {isModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-white rounded-2xl shadow-2xl w-full max-w-md"
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between p-6 border-b border-gray-200">
+                <h3 className="text-lg font-semibold text-gray-900">Edit Faculty Member</h3>
+                <button
+                  onClick={closeModal}
+                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Modal Content */}
+              <form onSubmit={handleSubmitEdit} className="p-6 space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={editData.name}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={editData.email}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Phone Number
+                  </label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={editData.phone}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Department
+                  </label>
+                  <input
+                    type="text"
+                    name="department"
+                    value={editData.department}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Role
+                  </label>
+                  <select
+                    name="role"
+                    value={editData.role}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+                  >
+                    <option value="faculty">Faculty</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+
+                {/* Modal Actions */}
+                <div className="flex justify-end space-x-3 pt-4">
+                  <button
+                    type="button"
+                    onClick={closeModal}
+                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+                  >
+                    <Save className="w-4 h-4 mr-1" />
+                    Save Changes
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

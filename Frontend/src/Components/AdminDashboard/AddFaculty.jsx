@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { motion } from "framer-motion";
+import { User, Mail, Phone, Building, Lock, UserPlus, AlertCircle, Eye, EyeOff } from "lucide-react";
 
 const AddFaculty = ({ onAddFaculty }) => {
   const [formData, setFormData] = useState({
@@ -13,53 +15,61 @@ const AddFaculty = ({ onAddFaculty }) => {
     role: "faculty",
   });
 
-  const [isDarkMode, setIsDarkMode] = useState(false);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    setIsDarkMode(mediaQuery.matches);
-    const handleThemeChange = (e) => setIsDarkMode(e.matches);
-    mediaQuery.addEventListener("change", handleThemeChange);
-    return () => mediaQuery.removeEventListener("change", handleThemeChange);
-  }, []);
+  const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prevData) => ({ ...prevData, [name]: value }));
+
+    // Clear error when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: "" }));
+    }
   };
 
   const validateForm = () => {
     const { name, email, password, phone, department } = formData;
+    const newErrors = {};
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const phonePattern = /^[0-9]{10}$/;
 
-    if (!name || !email || !password || !phone || !department) {
-      toast.error("Please fill out all fields.");
-      return false;
+    if (!name.trim()) {
+      newErrors.name = "Name is required";
     }
 
-    if (!emailPattern.test(email)) {
-      toast.error("Please enter a valid email.");
-      return false;
+    if (!email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!emailPattern.test(email)) {
+      newErrors.email = "Please enter a valid email address";
     }
 
-    if (!phonePattern.test(phone)) {
-      toast.error("Please enter a valid 10-digit phone number.");
-      return false;
+    if (!password) {
+      newErrors.password = "Password is required";
+    } else if (password.length < 6) {
+      newErrors.password = "Password must be at least 6 characters long";
     }
 
-    if (password.length < 6) {
-      toast.error("Password must be at least 6 characters.");
-      return false;
+    if (!phone.trim()) {
+      newErrors.phone = "Phone number is required";
+    } else if (!phonePattern.test(phone)) {
+      newErrors.phone = "Please enter a valid 10-digit phone number";
     }
 
-    return true;
+    if (!department.trim()) {
+      newErrors.department = "Department is required";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;
 
+    setIsSubmitting(true);
     try {
       const response = await axios.post(
         "http://localhost:3000/api/v1/auth/register",
@@ -81,164 +91,223 @@ const AddFaculty = ({ onAddFaculty }) => {
           department: "",
           role: "faculty",
         });
+        setErrors({});
       }
     } catch (error) {
       const errorMsg =
         error.response?.data?.message ||
         "Failed to add faculty. Please try again.";
       toast.error(errorMsg);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div
-      className={`w-full flex justify-center px-2 sm:px-4 md:px-6 py-8 ${
-        isDarkMode ? "bg-zinc-900 text-white" : "bg-gray-100 text-gray-800"
-      }`}
-    >
-      <ToastContainer theme={isDarkMode ? "dark" : "light"} />
+    <div className="space-y-6">
+      <ToastContainer theme="light" />
 
-      <div
-        className={`w-full max-w-4xl border rounded-xl shadow-md p-4 sm:p-6 md:p-8 ${
-          isDarkMode
-            ? "bg-zinc-800 border-zinc-700 text-white"
-            : "bg-white border-gray-200 text-gray-800"
-        }`}
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Add New Faculty</h1>
+          <p className="text-gray-600 mt-1">Register a new faculty member in the system</p>
+        </div>
+        <div className="flex items-center space-x-2 text-sm text-gray-500">
+          <UserPlus className="w-4 h-4" />
+          <span>Faculty Registration</span>
+        </div>
+      </div>
+
+      {/* Form Card */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden"
       >
-        <h2 className="text-2xl sm:text-3xl font-bold text-center mb-6">
-          Add New Faculty
-        </h2>
+        {/* Form Header */}
+        <div className="bg-gradient-to-r from-green-600 to-emerald-600 text-white p-6">
+          <div className="flex items-center space-x-3">
+            <div className="bg-white/20 p-2 rounded-lg">
+              <UserPlus className="w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold">Faculty Registration Form</h2>
+              <p className="text-green-100 mt-1">Enter faculty member details</p>
+            </div>
+          </div>
+        </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            {/* Column 1 */}
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="name" className="block mb-1 font-medium">
-                  Faculty Name
-                </label>
+        {/* Form Content */}
+        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Name Field */}
+            <div>
+              <label className="flex items-center text-sm font-semibold text-gray-700 mb-2">
+                <User className="w-4 h-4 mr-2" />
+                Full Name <span className="text-red-500 ml-1">*</span>
+              </label>
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                placeholder="Enter full name"
+                className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all ${
+                  errors.name ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                }`}
+              />
+              {errors.name && (
+                <p className="mt-1 text-sm text-red-600 flex items-center">
+                  <AlertCircle className="w-4 h-4 mr-1" />
+                  {errors.name}
+                </p>
+              )}
+            </div>
+            {/* Email Field */}
+            <div>
+              <label className="flex items-center text-sm font-semibold text-gray-700 mb-2">
+                <Mail className="w-4 h-4 mr-2" />
+                Email Address <span className="text-red-500 ml-1">*</span>
+              </label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="Enter email address"
+                className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all ${
+                  errors.email ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                }`}
+              />
+              {errors.email && (
+                <p className="mt-1 text-sm text-red-600 flex items-center">
+                  <AlertCircle className="w-4 h-4 mr-1" />
+                  {errors.email}
+                </p>
+              )}
+            </div>
+            {/* Password Field */}
+            <div>
+              <label className="flex items-center text-sm font-semibold text-gray-700 mb-2">
+                <Lock className="w-4 h-4 mr-2" />
+                Password <span className="text-red-500 ml-1">*</span>
+              </label>
+              <div className="relative">
                 <input
-                  id="name"
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Full Name"
-                  className={`w-full border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                    isDarkMode
-                      ? "bg-zinc-700 text-white border-zinc-600"
-                      : "bg-gray-100 text-gray-800 border-gray-300"
-                  }`}
-                />
-              </div>
-              <div>
-                <label htmlFor="email" className="block mb-1 font-medium">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Email Address"
-                  className={`w-full border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                    isDarkMode
-                      ? "bg-zinc-700 text-white border-zinc-600"
-                      : "bg-gray-100 text-gray-800 border-gray-300"
-                  }`}
-                />
-              </div>
-              <div>
-                <label htmlFor="password" className="block mb-1 font-medium">
-                  Password
-                </label>
-                <input
-                  id="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  placeholder="Password"
-                  className={`w-full border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                    isDarkMode
-                      ? "bg-zinc-700 text-white border-zinc-600"
-                      : "bg-gray-100 text-gray-800 border-gray-300"
+                  placeholder="Enter password (min 6 characters)"
+                  className={`w-full px-4 py-3 pr-12 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all ${
+                    errors.password ? 'border-red-500 bg-red-50' : 'border-gray-300'
                   }`}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
               </div>
+              {errors.password && (
+                <p className="mt-1 text-sm text-red-600 flex items-center">
+                  <AlertCircle className="w-4 h-4 mr-1" />
+                  {errors.password}
+                </p>
+              )}
             </div>
 
-            {/* Column 2 */}
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="phone" className="block mb-1 font-medium">
-                  Mobile Number
-                </label>
-                <input
-                  id="phone"
-                  type="tel"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  placeholder="Phone Number"
-                  className={`w-full border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                    isDarkMode
-                      ? "bg-zinc-700 text-white border-zinc-600"
-                      : "bg-gray-100 text-gray-800 border-gray-300"
-                  }`}
-                />
-              </div>
-              <div>
-                <label htmlFor="department" className="block mb-1 font-medium">
-                  Department
-                </label>
-                <input
-                  id="department"
-                  type="text"
-                  name="department"
-                  value={formData.department}
-                  onChange={handleChange}
-                  placeholder="Department"
-                  className={`w-full border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                    isDarkMode
-                      ? "bg-zinc-700 text-white border-zinc-600"
-                      : "bg-gray-100 text-gray-800 border-gray-300"
-                  }`}
-                />
-              </div>
-              <div>
-                <label htmlFor="role" className="block mb-1 font-medium">
-                  Role
-                </label>
-                <select
-                  id="role"
-                  name="role"
-                  value={formData.role}
-                  onChange={handleChange}
-                  className={`w-full border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                    isDarkMode
-                      ? "bg-zinc-700 text-white border-zinc-600"
-                      : "bg-gray-100 text-gray-800 border-gray-300"
-                  }`}
-                >
-                  <option value="faculty">Faculty</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </div>
+            {/* Phone Field */}
+            <div>
+              <label className="flex items-center text-sm font-semibold text-gray-700 mb-2">
+                <Phone className="w-4 h-4 mr-2" />
+                Phone Number <span className="text-red-500 ml-1">*</span>
+              </label>
+              <input
+                type="tel"
+                name="phone"
+                value={formData.phone}
+                onChange={handleChange}
+                placeholder="Enter 10-digit phone number"
+                className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all ${
+                  errors.phone ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                }`}
+              />
+              {errors.phone && (
+                <p className="mt-1 text-sm text-red-600 flex items-center">
+                  <AlertCircle className="w-4 h-4 mr-1" />
+                  {errors.phone}
+                </p>
+              )}
+            </div>
+            {/* Department Field */}
+            <div>
+              <label className="flex items-center text-sm font-semibold text-gray-700 mb-2">
+                <Building className="w-4 h-4 mr-2" />
+                Department <span className="text-red-500 ml-1">*</span>
+              </label>
+              <input
+                type="text"
+                name="department"
+                value={formData.department}
+                onChange={handleChange}
+                placeholder="Enter department name"
+                className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all ${
+                  errors.department ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                }`}
+              />
+              {errors.department && (
+                <p className="mt-1 text-sm text-red-600 flex items-center">
+                  <AlertCircle className="w-4 h-4 mr-1" />
+                  {errors.department}
+                </p>
+              )}
             </div>
           </div>
 
-          <div className="mt-6 text-center">
+          {/* Role Field - Full Width */}
+          <div>
+            <label className="flex items-center text-sm font-semibold text-gray-700 mb-2">
+              <User className="w-4 h-4 mr-2" />
+              Role
+            </label>
+            <select
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all bg-white"
+            >
+              <option value="faculty">Faculty</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+
+          {/* Submit Button */}
+          <div className="flex justify-center pt-6">
             <button
               type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg font-semibold shadow-md text-lg"
+              disabled={isSubmitting}
+              className="inline-flex items-center space-x-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white font-semibold py-3 px-8 rounded-lg transition-colors duration-200"
             >
-              Add Faculty
+              {isSubmitting ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                  <span>Adding Faculty...</span>
+                </>
+              ) : (
+                <>
+                  <UserPlus className="w-4 h-4" />
+                  <span>Add Faculty</span>
+                </>
+              )}
             </button>
           </div>
         </form>
-      </div>
+      </motion.div>
     </div>
   );
 };
