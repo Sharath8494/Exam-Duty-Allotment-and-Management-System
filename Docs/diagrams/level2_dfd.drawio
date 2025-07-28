@@ -10,17 +10,14 @@
         <mxCell id="admin-entity" value="Admin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" parent="1" vertex="1">
           <mxGeometry x="50" y="200" width="100" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="email-system" value="Email System" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="910" y="330" width="100" height="50" as="geometry" />
-        </mxCell>
         <mxCell id="process31" value="3.1&#xa;Create Exam" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="250" y="245" width="100" height="70" as="geometry" />
+          <mxGeometry x="280" y="240" width="100" height="70" as="geometry" />
         </mxCell>
         <mxCell id="process32" value="3.2&#xa;Manage Exam&#xa;Dates" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="400" y="150" width="100" height="70" as="geometry" />
+          <mxGeometry x="360" y="120" width="100" height="70" as="geometry" />
         </mxCell>
         <mxCell id="process33" value="3.3&#xa;Update Exam&#xa;Status" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="550" y="150" width="100" height="70" as="geometry" />
+          <mxGeometry x="560" y="185" width="100" height="70" as="geometry" />
         </mxCell>
         <mxCell id="process34" value="3.4&#xa;Delete/Cancel&#xa;Exam" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;fontStyle=1;" parent="1" vertex="1">
           <mxGeometry x="30" y="380" width="100" height="70" as="geometry" />
@@ -28,20 +25,11 @@
         <mxCell id="process35" value="3.5&#xa;Generate Exam&#xa;Reports" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;fontStyle=1;" parent="1" vertex="1">
           <mxGeometry x="250" y="430" width="100" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="process36" value="3.6&#xa;Send Exam&#xa;Notifications" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="700" y="310" width="100" height="70" as="geometry" />
-        </mxCell>
         <mxCell id="exams-store" value="D2 | Exams" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" parent="1" vertex="1">
           <mxGeometry x="240" y="340" width="120" height="30" as="geometry" />
         </mxCell>
         <mxCell id="exam-dates-store" value="D3 | Exam Dates" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" parent="1" vertex="1">
           <mxGeometry x="420" y="350" width="120" height="30" as="geometry" />
-        </mxCell>
-        <mxCell id="users-store" value="D1 | Users" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" parent="1" vertex="1">
-          <mxGeometry x="460" y="460" width="120" height="30" as="geometry" />
-        </mxCell>
-        <mxCell id="selections-store" value="D4 | User Selections" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" parent="1" vertex="1">
-          <mxGeometry x="690" y="480" width="120" height="30" as="geometry" />
         </mxCell>
         <mxCell id="admin-create" style="endArrow=classic;html=1;rounded=0;" parent="1" source="admin-entity" target="process31" edge="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
@@ -50,7 +38,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="admin-create-label" value="exam details" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;" parent="1" vertex="1">
-          <mxGeometry x="190" y="100" width="60" height="20" as="geometry" />
+          <mxGeometry x="260" y="150" width="60" height="20" as="geometry" />
         </mxCell>
         <mxCell id="admin-manage-dates" style="endArrow=classic;html=1;rounded=0;" parent="1" source="admin-entity" target="process32" edge="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
@@ -59,16 +47,13 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="admin-manage-dates-label" value="date schedules" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;" parent="1" vertex="1">
-          <mxGeometry x="140" y="160" width="80" height="20" as="geometry" />
+          <mxGeometry x="180" y="165" width="80" height="20" as="geometry" />
         </mxCell>
         <mxCell id="admin-update-status" style="endArrow=classic;html=1;rounded=0;" parent="1" source="admin-entity" target="process33" edge="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
             <mxPoint x="150" y="225" as="sourcePoint" />
             <mxPoint x="550" y="185" as="targetPoint" />
           </mxGeometry>
-        </mxCell>
-        <mxCell id="admin-update-status-label" value="status updates" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;" parent="1" vertex="1">
-          <mxGeometry x="310" y="80" width="80" height="20" as="geometry" />
         </mxCell>
         <mxCell id="admin-delete" style="endArrow=classic;html=1;rounded=0;" parent="1" source="admin-entity" target="process34" edge="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
@@ -77,7 +62,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="admin-delete-label" value="delete commands" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;" parent="1" vertex="1">
-          <mxGeometry x="450" y="160" width="80" height="20" as="geometry" />
+          <mxGeometry x="280" y="140" width="80" height="20" as="geometry" />
         </mxCell>
         <mxCell id="admin-reports" style="endArrow=classic;html=1;rounded=0;" parent="1" source="admin-entity" target="process35" edge="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
@@ -95,7 +80,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="create-exam-store-label" value="new exam" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;" parent="1" vertex="1">
-          <mxGeometry x="200" y="240" width="60" height="20" as="geometry" />
+          <mxGeometry x="210" y="230" width="60" height="20" as="geometry" />
         </mxCell>
         <mxCell id="manage-dates-store" style="endArrow=classic;html=1;rounded=0;" parent="1" source="process32" target="exam-dates-store" edge="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
@@ -104,7 +89,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="manage-dates-store-label" value="exam dates" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;" parent="1" vertex="1">
-          <mxGeometry x="520" y="250" width="60" height="20" as="geometry" />
+          <mxGeometry x="460" y="300" width="60" height="20" as="geometry" />
         </mxCell>
         <mxCell id="update-status-store" style="endArrow=classic;html=1;rounded=0;" parent="1" source="process33" target="exam-dates-store" edge="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
@@ -113,16 +98,13 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="update-status-store-label" value="status updates" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;" parent="1" vertex="1">
-          <mxGeometry x="590" y="270" width="80" height="20" as="geometry" />
+          <mxGeometry x="510" y="320" width="80" height="20" as="geometry" />
         </mxCell>
         <mxCell id="delete-exam-store" style="endArrow=classic;html=1;rounded=0;" parent="1" source="process34" target="exams-store" edge="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
             <mxPoint x="750" y="220" as="sourcePoint" />
             <mxPoint x="370" y="315" as="targetPoint" />
           </mxGeometry>
-        </mxCell>
-        <mxCell id="delete-exam-store-label" value="delete operations" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;" parent="1" vertex="1">
-          <mxGeometry x="500" y="270" width="100" height="20" as="geometry" />
         </mxCell>
         <mxCell id="read-exams-reports" style="endArrow=classic;html=1;rounded=0;dashed=1;" parent="1" source="exams-store" target="process35" edge="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
@@ -142,33 +124,6 @@
         <mxCell id="read-dates-reports-label" value="date data" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;" parent="1" vertex="1">
           <mxGeometry x="400" y="404" width="60" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="read-users-notifications" style="endArrow=classic;html=1;rounded=0;dashed=1;" parent="1" source="users-store" target="process36" edge="1">
-          <mxGeometry width="50" height="50" relative="1" as="geometry">
-            <mxPoint x="370" y="515" as="sourcePoint" />
-            <mxPoint x="700" y="420" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="read-users-notifications-label" value="faculty emails" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;" parent="1" vertex="1">
-          <mxGeometry x="620" y="430" width="80" height="20" as="geometry" />
-        </mxCell>
-        <mxCell id="read-selections-notifications" style="endArrow=classic;html=1;rounded=0;dashed=1;" parent="1" source="selections-store" target="process36" edge="1">
-          <mxGeometry width="50" height="50" relative="1" as="geometry">
-            <mxPoint x="610" y="500" as="sourcePoint" />
-            <mxPoint x="750" y="420" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="read-selections-notifications-label" value="selection status" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;" parent="1" vertex="1">
-          <mxGeometry x="750" y="450" width="80" height="20" as="geometry" />
-        </mxCell>
-        <mxCell id="notifications-email" style="endArrow=classic;html=1;rounded=0;" parent="1" source="process36" target="email-system" edge="1">
-          <mxGeometry width="50" height="50" relative="1" as="geometry">
-            <mxPoint x="800" y="385" as="sourcePoint" />
-            <mxPoint x="950" y="375" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="notifications-email-label" value="email notifications" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;" parent="1" vertex="1">
-          <mxGeometry x="810" y="330" width="100" height="20" as="geometry" />
-        </mxCell>
         <mxCell id="reports-admin" style="endArrow=classic;html=1;rounded=0;dashed=1;" parent="1" source="process35" target="admin-entity" edge="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
             <mxPoint x="400" y="385" as="sourcePoint" />
@@ -185,16 +140,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="confirmations-admin-label" value="confirmations" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;" parent="1" vertex="1">
-          <mxGeometry x="100" y="110" width="80" height="20" as="geometry" />
-        </mxCell>
-        <mxCell id="exam-created-notification" style="endArrow=classic;html=1;rounded=0;" parent="1" source="process31" target="process36" edge="1">
-          <mxGeometry width="50" height="50" relative="1" as="geometry">
-            <mxPoint x="350" y="185" as="sourcePoint" />
-            <mxPoint x="700" y="385" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="exam-created-notification-label" value="exam created&#xa;trigger" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;" parent="1" vertex="1">
-          <mxGeometry x="500" y="260" width="80" height="30" as="geometry" />
+          <mxGeometry x="280" y="200" width="80" height="20" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
