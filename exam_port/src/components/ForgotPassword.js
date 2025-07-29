@@ -6,9 +6,15 @@ import {
   TouchableOpacity,
   Alert,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ArrowLeft, Mail, Send } from 'lucide-react-native';
 import axios from 'axios';
+import { API_IP, API_PORT } from '@env';
+import { triggerHapticFeedback } from '../utils/mobileUtils';
+
+const BASE_URL = `http://${API_IP}:${API_PORT}`;
 
 const ForgotPassword = ({ navigation }) => {
   const [email, setEmail] = useState('');
@@ -16,20 +22,24 @@ const ForgotPassword = ({ navigation }) => {
 
   const handleSubmit = async () => {
     if (!email) {
+      triggerHapticFeedback('error');
       Alert.alert('Error', 'Please enter your email address.');
       return;
     }
 
+    triggerHapticFeedback('light');
     setLoading(true);
 
     try {
-      const response = await axios.post('http://localhost:3000/api/v1/auth/forgot-password', {
+      const response = await axios.post(`${BASE_URL}/api/v1/auth/forgot-password`, {
         email,
       });
 
-      Alert.alert('Success', response.data.message);
+      triggerHapticFeedback('success');
+      Alert.alert('Success', response.data.message || 'Password reset link sent to your email!');
       setEmail('');
     } catch (error) {
+      triggerHapticFeedback('error');
       Alert.alert(
         'Error',
         error.response?.data?.message || 'Something went wrong. Please try again.'
@@ -42,64 +52,84 @@ const ForgotPassword = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        {/* Header */}
+        {/* Modern Header */}
         <View style={styles.header}>
           <TouchableOpacity
-            onPress={() => navigation.goBack()}
+            onPress={() => {
+              triggerHapticFeedback('light');
+              navigation.goBack();
+            }}
             style={styles.backButton}
           >
-            <Text style={styles.backButtonText}>←</Text>
+            <ArrowLeft size={20} color="#3B82F6" />
           </TouchableOpacity>
           <Text style={styles.title}>Forgot Password</Text>
         </View>
 
-        {/* Form */}
+        {/* Professional Form */}
         <View style={styles.form}>
           <View style={styles.iconContainer}>
-            <Text style={styles.icon}>📧</Text>
+            <Mail size={48} color="#3B82F6" />
           </View>
 
           <Text style={styles.formTitle}>Reset Your Password</Text>
           <Text style={styles.formSubtitle}>
-            Enter your email address and we'll send you a link to reset your password.
+            Enter your email address and we'll send you a secure link to reset your password.
           </Text>
 
-          {/* Email Field */}
+          {/* Email Field with Icon */}
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Email Address</Text>
-            <TextInput
-              style={styles.input}
-              value={email}
-              onChangeText={setEmail}
-              placeholder="Enter your email"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              placeholderTextColor="#9CA3AF"
-            />
+            <View style={styles.inputWrapper}>
+              <Mail size={20} color="#9CA3AF" style={styles.inputIcon} />
+              <TextInput
+                style={styles.input}
+                value={email}
+                onChangeText={setEmail}
+                placeholder="Enter your email address"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                placeholderTextColor="#9CA3AF"
+              />
+            </View>
           </View>
 
-          {/* Submit Button */}
+          {/* Modern Submit Button */}
           <TouchableOpacity
             style={[styles.button, loading && styles.buttonDisabled]}
             onPress={handleSubmit}
             disabled={loading}
           >
-            <Text style={styles.buttonText}>
-              {loading ? 'Sending...' : 'Send Reset Link'}
-            </Text>
+            <View style={styles.buttonContent}>
+              {loading ? (
+                <ActivityIndicator size="small" color="white" />
+              ) : (
+                <Send size={18} color="white" />
+              )}
+              <Text style={styles.buttonText}>
+                {loading ? 'Sending Reset Link...' : 'Send Reset Link'}
+              </Text>
+            </View>
           </TouchableOpacity>
 
           {/* Back to Login */}
           <TouchableOpacity
             style={styles.backToLoginButton}
-            onPress={() => navigation.navigate('UserLogin')}
+            onPress={() => {
+              triggerHapticFeedback('light');
+              navigation.navigate('UserLogin');
+            }}
           >
             <Text style={styles.backToLoginText}>Back to Login</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Footer */}
-        <Text style={styles.footer}>St Joseph Engineering College</Text>
+        {/* Professional Footer */}
+        <View style={styles.footerContainer}>
+          <Text style={styles.footer}>St Joseph Engineering College</Text>
+          <Text style={styles.footerSub}>Secure Password Recovery</Text>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -108,63 +138,72 @@ const ForgotPassword = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#F1F5F9',
   },
   content: {
     flex: 1,
-    padding: 20,
+    padding: 24,
     justifyContent: 'center',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 32,
+    marginBottom: 40,
   },
   backButton: {
     marginRight: 16,
-    padding: 8,
+    padding: 12,
     backgroundColor: 'white',
-    borderRadius: 20,
-  },
-  backButtonText: {
-    fontSize: 18,
-    color: '#3b82f6',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#1f2937',
-  },
-  form: {
-    backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 24,
+    borderRadius: 24,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#1F2937',
+    letterSpacing: 0.5,
+  },
+  form: {
+    backgroundColor: 'white',
+    borderRadius: 24,
+    padding: 32,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
   },
   iconContainer: {
     alignItems: 'center',
-    marginBottom: 16,
-  },
-  icon: {
-    fontSize: 32,
+    justifyContent: 'center',
+    width: 80,
+    height: 80,
+    backgroundColor: '#EFF6FF',
+    borderRadius: 40,
+    alignSelf: 'center',
+    marginBottom: 24,
   },
   formTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1f2937',
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#1F2937',
     textAlign: 'center',
     marginBottom: 8,
+    letterSpacing: 0.5,
   },
   formSubtitle: {
-    fontSize: 14,
-    color: '#6b7280',
+    fontSize: 16,
+    color: '#6B7280',
     textAlign: 'center',
-    marginBottom: 24,
-    lineHeight: 20,
+    marginBottom: 32,
+    lineHeight: 24,
+    fontWeight: '500',
   },
   inputContainer: {
     marginBottom: 24,
@@ -175,47 +214,85 @@ const styles = StyleSheet.create({
     color: '#374151',
     marginBottom: 8,
   },
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#E2E8F0',
+    borderRadius: 12,
+    backgroundColor: '#F8FAFC',
+    paddingHorizontal: 16,
+  },
+  inputIcon: {
+    marginRight: 12,
+  },
   input: {
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 8,
-    padding: 12,
+    flex: 1,
+    paddingVertical: 16,
     fontSize: 16,
-    backgroundColor: 'white',
-    color: '#1f2937',
+    color: '#1F2937',
+    fontWeight: '500',
   },
   button: {
-    backgroundColor: '#3b82f6',
-    borderRadius: 8,
-    padding: 16,
+    backgroundColor: '#3B82F6',
+    borderRadius: 12,
+    paddingVertical: 18,
+    paddingHorizontal: 24,
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 20,
+    shadowColor: '#3B82F6',
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
+    minHeight: 56,
   },
   buttonDisabled: {
-    backgroundColor: '#9ca3af',
+    backgroundColor: '#9CA3AF',
+    shadowOpacity: 0,
+  },
+  buttonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
   },
   buttonText: {
     color: 'white',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   backToLoginButton: {
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 8,
-    padding: 16,
+    borderWidth: 2,
+    borderColor: '#E2E8F0',
+    borderRadius: 12,
+    paddingVertical: 16,
+    paddingHorizontal: 24,
     alignItems: 'center',
+    backgroundColor: '#F8FAFC',
+    minHeight: 56,
   },
   backToLoginText: {
-    color: '#374151',
+    color: '#475569',
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '600',
+  },
+  footerContainer: {
+    alignItems: 'center',
+    marginTop: 32,
   },
   footer: {
     textAlign: 'center',
-    color: '#6b7280',
+    color: '#6B7280',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  footerSub: {
+    textAlign: 'center',
+    color: '#9CA3AF',
     fontSize: 12,
-    marginTop: 24,
+    marginTop: 4,
+    fontWeight: '500',
   },
 });
 

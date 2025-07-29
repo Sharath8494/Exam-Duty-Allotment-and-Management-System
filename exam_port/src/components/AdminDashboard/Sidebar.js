@@ -21,10 +21,13 @@ import {
   LogOut,
   Shield,
 } from "lucide-react-native";
+import ConfirmationDialog from "../ui/ConfirmationDialog";
+import { triggerHapticFeedback } from "../../utils/mobileUtils";
 
 
-const Sidebar = ({ activeSection, setActiveSection, onNavigate }) => {
+const Sidebar = ({ activeSection, setActiveSection, onNavigate, navigation }) => {
   const [user, setUser] = useState(null);
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   useEffect(() => {
     const loadUser = async () => {
@@ -40,11 +43,42 @@ const Sidebar = ({ activeSection, setActiveSection, onNavigate }) => {
     loadUser();
   }, []);
 
-  const handleLogout = async () => {
-    await AsyncStorage.clear();
-    Alert.alert("Logged out", "You have been signed out.");
-    // For navigation after logout
-    onNavigate && onNavigate("Login");
+  const handleLogout = () => {
+    triggerHapticFeedback('light');
+    setShowLogoutDialog(true);
+  };
+
+  const confirmLogout = async () => {
+    try {
+      // Clear all stored data
+      await AsyncStorage.multiRemove([
+        'user',
+        'userName',
+        'userToken',
+        'userRole',
+        'isLoggedIn'
+      ]);
+
+      setShowLogoutDialog(false);
+      triggerHapticFeedback('success');
+
+      // Navigate back to login screen and reset navigation stack
+      if (navigation) {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'UserLogin' }],
+        });
+      } else {
+        // Fallback for older navigation pattern
+        onNavigate && onNavigate("Login");
+      }
+
+    } catch (error) {
+      console.error('Logout error:', error);
+      setShowLogoutDialog(false);
+      triggerHapticFeedback('error');
+      Alert.alert("Error", "Failed to logout. Please try again.");
+    }
   };
 
   const getRoleInfo = () => {
@@ -144,6 +178,18 @@ const Sidebar = ({ activeSection, setActiveSection, onNavigate }) => {
         <Text style={styles.footerText}>Examination Duty System</Text>
         <Text style={styles.footerSub}>v1.0.0 • Admin Panel</Text>
       </View>
+
+      {/* Logout Confirmation Dialog */}
+      <ConfirmationDialog
+        visible={showLogoutDialog}
+        title="Confirm Logout"
+        message="Are you sure you want to sign out? You'll need to log in again to access the admin dashboard."
+        type="warning"
+        confirmText="Sign Out"
+        cancelText="Cancel"
+        onConfirm={confirmLogout}
+        onCancel={() => setShowLogoutDialog(false)}
+      />
     </View>
   );
 };

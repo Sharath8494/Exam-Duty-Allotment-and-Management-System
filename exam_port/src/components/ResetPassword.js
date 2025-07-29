@@ -6,48 +6,62 @@ import {
   TouchableOpacity,
   Alert,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ArrowLeft, Lock, Eye, EyeOff, Shield, CheckCircle } from 'lucide-react-native';
 import axios from 'axios';
+import { API_IP, API_PORT } from '@env';
+import { triggerHapticFeedback } from '../utils/mobileUtils';
+
+const BASE_URL = `http://${API_IP}:${API_PORT}`;
 
 const ResetPassword = ({ navigation, route }) => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const token = route?.params?.token || '';
 
   const handleSubmit = async () => {
     if (!password || !confirmPassword) {
+      triggerHapticFeedback('error');
       Alert.alert('Error', 'Please fill in all fields.');
       return;
     }
 
     if (password !== confirmPassword) {
+      triggerHapticFeedback('error');
       Alert.alert('Error', 'Passwords do not match.');
       return;
     }
 
     if (password.length < 6) {
+      triggerHapticFeedback('error');
       Alert.alert('Error', 'Password must be at least 6 characters long.');
       return;
     }
 
+    triggerHapticFeedback('light');
     setLoading(true);
 
     try {
-      const response = await axios.post('http://localhost:3000/api/v1/auth/reset-password', {
+      const response = await axios.post(`${BASE_URL}/api/v1/auth/reset-password`, {
         token,
         newPassword: password,
       });
 
-      Alert.alert('Success', response.data.message, [
+      triggerHapticFeedback('success');
+      Alert.alert('Success', response.data.message || 'Password updated successfully!', [
         {
-          text: 'OK',
+          text: 'Continue to Login',
           onPress: () => navigation.navigate('UserLogin'),
         },
       ]);
     } catch (error) {
+      triggerHapticFeedback('error');
       Alert.alert(
         'Error',
         error.response?.data?.message || 'Something went wrong. Please try again.'
@@ -57,86 +71,168 @@ const ResetPassword = ({ navigation, route }) => {
     }
   };
 
+  const getPasswordStrength = () => {
+    const hasMinLength = password.length >= 6;
+    const hasMatch = password === confirmPassword && password.length > 0;
+    return { hasMinLength, hasMatch };
+  };
+
+  const { hasMinLength, hasMatch } = getPasswordStrength();
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        {/* Header */}
+        {/* Modern Header */}
         <View style={styles.header}>
           <TouchableOpacity
-            onPress={() => navigation.goBack()}
+            onPress={() => {
+              triggerHapticFeedback('light');
+              navigation.goBack();
+            }}
             style={styles.backButton}
           >
-            <Text style={styles.backButtonText}>←</Text>
+            <ArrowLeft size={20} color="#3B82F6" />
           </TouchableOpacity>
           <Text style={styles.title}>Reset Password</Text>
         </View>
 
-        {/* Form */}
+        {/* Professional Form */}
         <View style={styles.form}>
           <View style={styles.iconContainer}>
-            <Text style={styles.icon}>🔒</Text>
+            <Shield size={48} color="#10B981" />
           </View>
 
           <Text style={styles.formTitle}>Create New Password</Text>
-          <Text style={styles.formSubtitle}>Enter your new password below.</Text>
+          <Text style={styles.formSubtitle}>
+            Choose a strong password to secure your account.
+          </Text>
 
-          {/* New Password Field */}
+          {/* New Password Field with Toggle */}
           <View style={styles.inputContainer}>
             <Text style={styles.label}>New Password</Text>
-            <TextInput
-              style={styles.input}
-              value={password}
-              onChangeText={setPassword}
-              placeholder="Enter new password"
-              secureTextEntry={true}
-              placeholderTextColor="#9CA3AF"
-            />
+            <View style={styles.inputWrapper}>
+              <Lock size={20} color="#9CA3AF" style={styles.inputIcon} />
+              <TextInput
+                style={styles.input}
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Enter new password"
+                secureTextEntry={!showPassword}
+                autoComplete="new-password"
+                placeholderTextColor="#9CA3AF"
+              />
+              <TouchableOpacity
+                onPress={() => {
+                  triggerHapticFeedback('light');
+                  setShowPassword(!showPassword);
+                }}
+                style={styles.eyeButton}
+              >
+                {showPassword ? (
+                  <EyeOff size={20} color="#9CA3AF" />
+                ) : (
+                  <Eye size={20} color="#9CA3AF" />
+                )}
+              </TouchableOpacity>
+            </View>
           </View>
 
-          {/* Confirm Password Field */}
+          {/* Confirm Password Field with Toggle */}
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Confirm Password</Text>
-            <TextInput
-              style={styles.input}
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              placeholder="Confirm new password"
-              secureTextEntry={true}
-              placeholderTextColor="#9CA3AF"
-            />
+            <View style={styles.inputWrapper}>
+              <Lock size={20} color="#9CA3AF" style={styles.inputIcon} />
+              <TextInput
+                style={styles.input}
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                placeholder="Confirm new password"
+                secureTextEntry={!showConfirmPassword}
+                autoComplete="new-password"
+                placeholderTextColor="#9CA3AF"
+              />
+              <TouchableOpacity
+                onPress={() => {
+                  triggerHapticFeedback('light');
+                  setShowConfirmPassword(!showConfirmPassword);
+                }}
+                style={styles.eyeButton}
+              >
+                {showConfirmPassword ? (
+                  <EyeOff size={20} color="#9CA3AF" />
+                ) : (
+                  <Eye size={20} color="#9CA3AF" />
+                )}
+              </TouchableOpacity>
+            </View>
           </View>
 
-          {/* Password Requirements */}
+          {/* Modern Password Requirements */}
           <View style={styles.requirementsContainer}>
             <Text style={styles.requirementsTitle}>Password Requirements:</Text>
-            <Text style={styles.requirementsText}>
-              • At least 6 characters long{'\n'}
-              • Must match confirmation password
-            </Text>
+            <View style={styles.requirementsList}>
+              <View style={styles.requirementItem}>
+                <CheckCircle
+                  size={16}
+                  color={hasMinLength ? "#10B981" : "#9CA3AF"}
+                />
+                <Text style={[
+                  styles.requirementText,
+                  hasMinLength && styles.requirementMet
+                ]}>
+                  At least 6 characters long
+                </Text>
+              </View>
+              <View style={styles.requirementItem}>
+                <CheckCircle
+                  size={16}
+                  color={hasMatch ? "#10B981" : "#9CA3AF"}
+                />
+                <Text style={[
+                  styles.requirementText,
+                  hasMatch && styles.requirementMet
+                ]}>
+                  Passwords match
+                </Text>
+              </View>
+            </View>
           </View>
 
-          {/* Submit Button */}
+          {/* Modern Submit Button */}
           <TouchableOpacity
             style={[styles.button, loading && styles.buttonDisabled]}
             onPress={handleSubmit}
             disabled={loading}
           >
-            <Text style={styles.buttonText}>
-              {loading ? 'Updating...' : 'Update Password'}
-            </Text>
+            <View style={styles.buttonContent}>
+              {loading ? (
+                <ActivityIndicator size="small" color="white" />
+              ) : (
+                <Shield size={18} color="white" />
+              )}
+              <Text style={styles.buttonText}>
+                {loading ? 'Updating Password...' : 'Update Password'}
+              </Text>
+            </View>
           </TouchableOpacity>
 
           {/* Back to Login */}
           <TouchableOpacity
             style={styles.backToLoginButton}
-            onPress={() => navigation.navigate('UserLogin')}
+            onPress={() => {
+              triggerHapticFeedback('light');
+              navigation.navigate('UserLogin');
+            }}
           >
             <Text style={styles.backToLoginText}>Back to Login</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Footer */}
-        <Text style={styles.footer}>St Joseph Engineering College</Text>
+        {/* Professional Footer */}
+        <View style={styles.footerContainer}>
+          <Text style={styles.footer}>St Joseph Engineering College</Text>
+          <Text style={styles.footerSub}>Secure Password Reset</Text>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -145,62 +241,72 @@ const ResetPassword = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#F1F5F9',
   },
   content: {
     flex: 1,
-    padding: 20,
+    padding: 24,
     justifyContent: 'center',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 32,
+    marginBottom: 40,
   },
   backButton: {
     marginRight: 16,
-    padding: 8,
+    padding: 12,
     backgroundColor: 'white',
-    borderRadius: 20,
-  },
-  backButtonText: {
-    fontSize: 18,
-    color: '#3b82f6',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#1f2937',
-  },
-  form: {
-    backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 24,
+    borderRadius: 24,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#1F2937',
+    letterSpacing: 0.5,
+  },
+  form: {
+    backgroundColor: 'white',
+    borderRadius: 24,
+    padding: 32,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
   },
   iconContainer: {
     alignItems: 'center',
-    marginBottom: 16,
-  },
-  icon: {
-    fontSize: 32,
+    justifyContent: 'center',
+    width: 80,
+    height: 80,
+    backgroundColor: '#ECFDF5',
+    borderRadius: 40,
+    alignSelf: 'center',
+    marginBottom: 24,
   },
   formTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1f2937',
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#1F2937',
     textAlign: 'center',
     marginBottom: 8,
+    letterSpacing: 0.5,
   },
   formSubtitle: {
-    fontSize: 14,
-    color: '#6b7280',
+    fontSize: 16,
+    color: '#6B7280',
     textAlign: 'center',
-    marginBottom: 24,
+    marginBottom: 32,
+    lineHeight: 24,
+    fontWeight: '500',
   },
   inputContainer: {
     marginBottom: 16,
@@ -264,11 +370,66 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
   },
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#E2E8F0',
+    borderRadius: 12,
+    backgroundColor: '#F8FAFC',
+    paddingHorizontal: 16,
+  },
+  inputIcon: {
+    marginRight: 12,
+  },
+  input: {
+    flex: 1,
+    paddingVertical: 16,
+    fontSize: 16,
+    color: '#1F2937',
+    fontWeight: '500',
+  },
+  eyeButton: {
+    padding: 4,
+  },
+  buttonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  requirementsList: {
+    gap: 8,
+  },
+  requirementItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  requirementText: {
+    fontSize: 14,
+    color: '#9CA3AF',
+    fontWeight: '500',
+  },
+  requirementMet: {
+    color: '#10B981',
+  },
+  footerContainer: {
+    alignItems: 'center',
+    marginTop: 32,
+  },
   footer: {
     textAlign: 'center',
-    color: '#6b7280',
+    color: '#6B7280',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  footerSub: {
+    textAlign: 'center',
+    color: '#9CA3AF',
     fontSize: 12,
-    marginTop: 24,
+    marginTop: 4,
+    fontWeight: '500',
   },
 });
 

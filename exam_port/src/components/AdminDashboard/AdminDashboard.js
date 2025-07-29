@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
   View,
-  Text,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -21,8 +20,11 @@ import ManualDutyAssignment from "./ManualDutyAssign";
 import DutyReportGeneratorMobile from "./DutyReportGeneratorMobile";
 import Profile from "../shared/Profile";
 import CompletedExamDates from "../shared/CompletedExams";
+import ConfirmationDialog from "../ui/ConfirmationDialog";
+import Breadcrumb, { getBreadcrumbsForSection } from "../ui/Breadcrumb";
+import { triggerHapticFeedback } from "../../utils/mobileUtils";
 
-const AdminDashboard = () => {
+const AdminDashboard = ({ navigation }) => {
   const [activeSection, setActiveSection] = useState("faculty-duty");
   const [examDates, setExamDates] = useState([]);
   const [sidebarOpen, setSidebarOpen] = useState(false); // Start closed on mobile
@@ -121,14 +123,35 @@ const AdminDashboard = () => {
           activeSection={activeSection}
           setActiveSection={setActiveSection}
           onNavigate={() => setSidebarOpen(false)}
+          navigation={navigation}
         />
       </Animated.View>
     );
   };
 
+  const handleBreadcrumbNavigation = (item) => {
+    if (item.id === 'home') {
+      setActiveSection('faculty-duty');
+    } else {
+      setActiveSection(item.id);
+    }
+    triggerHapticFeedback('light');
+  };
+
   return (
     <View style={styles.container}>
-      <Navbar onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
+      <Navbar onToggleSidebar={() => {
+        triggerHapticFeedback('light');
+        setSidebarOpen(!sidebarOpen);
+      }} />
+
+      {/* Breadcrumb Navigation */}
+      <Breadcrumb
+        items={getBreadcrumbsForSection(activeSection)}
+        onItemPress={handleBreadcrumbNavigation}
+        homeTitle="Admin Dashboard"
+      />
+
       <View style={styles.dashboard}>
         <ScrollView style={styles.content}>
           {renderSection()}

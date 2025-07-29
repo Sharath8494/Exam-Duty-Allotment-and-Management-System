@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Alert,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import axios from 'axios';
@@ -18,6 +19,37 @@ const UserLogin = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+
+  // Check if user is already logged in
+  useEffect(() => {
+    const checkAuthStatus = async () => {
+      try {
+        const user = await AsyncStorage.getItem('user');
+        if (user) {
+          const userData = JSON.parse(user);
+          // Auto-navigate based on user role
+          switch (userData.role) {
+            case 'admin':
+              navigation.replace('AdminDashboard');
+              break;
+            case 'faculty':
+              navigation.replace('UserDashboard');
+              break;
+            default:
+              navigation.replace('UserDashboard');
+          }
+          return;
+        }
+      } catch (error) {
+        console.log('Auth check error:', error);
+      } finally {
+        setCheckingAuth(false);
+      }
+    };
+
+    checkAuthStatus();
+  }, [navigation]);
 
   const handleSubmit = async () => {
     if (!email || !password) {
@@ -59,6 +91,18 @@ const UserLogin = ({ navigation }) => {
       setLoading(false);
     }
   };
+
+  // Show loading screen while checking auth status
+  if (checkingAuth) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={[styles.content, styles.centered]}>
+          <ActivityIndicator size="large" color="#3B82F6" />
+          <Text style={styles.loadingText}>Checking authentication...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -271,6 +315,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: '#6b7280',
     fontSize: 12,
+    fontWeight: '500',
+  },
+  centered: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 16,
+    color: '#6b7280',
     fontWeight: '500',
   },
 });

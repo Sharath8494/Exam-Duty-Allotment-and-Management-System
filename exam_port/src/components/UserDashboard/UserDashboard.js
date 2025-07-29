@@ -23,13 +23,18 @@ import Navbar from "../shared/Navbar";
 import SelectExamDates from "./SelectExamDates";
 import Profile from "../shared/Profile";
 import CompletedExamDates from "../shared/CompletedExams";
+import ConfirmationDialog from "../ui/ConfirmationDialog";
+import Breadcrumb, { getBreadcrumbsForSection } from "../ui/Breadcrumb";
+import { triggerHapticFeedback } from "../../utils/mobileUtils";
+import ShowSelection from "./ShowSelection";
 
-const UserDashboard = () => {
+const UserDashboard = ({ navigation }) => {
   const [activeSection, setActiveSection] = useState("select-dates");
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false); // Start closed on mobile
   const [screenWidth, setScreenWidth] = useState(Dimensions.get('window').width);
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const sidebarAnimation = useState(new Animated.Value(-280))[0]; // Start off-screen
   const backdropAnimation = useState(new Animated.Value(0))[0]; // Start transparent
 
@@ -77,9 +82,37 @@ const UserDashboard = () => {
     loadUser();
   }, []);
 
-  const handleLogout = async () => {
-    await AsyncStorage.clear();
-    Alert.alert("Logged out", "You have been signed out.");
+  const handleLogout = () => {
+    triggerHapticFeedback('light');
+    setShowLogoutDialog(true);
+  };
+
+  const confirmLogout = async () => {
+    try {
+      // Clear all stored data
+      await AsyncStorage.multiRemove([
+        'user',
+        'userName',
+        'userToken',
+        'userRole',
+        'isLoggedIn'
+      ]);
+
+      setShowLogoutDialog(false);
+      triggerHapticFeedback('success');
+
+      // Navigate back to login screen and reset navigation stack
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'UserLogin' }],
+      });
+
+    } catch (error) {
+      console.error('Logout error:', error);
+      triggerHapticFeedback('error');
+      setShowLogoutDialog(false);
+      Alert.alert("Error", "Failed to logout. Please try again.");
+    }
   };
 
   const getRoleInfo = () => {
@@ -135,7 +168,7 @@ const UserDashboard = () => {
       case "select-dates":
         return <SelectExamDates />;
       case "view-dates":
-        return <SelectExamDates />;
+        return <ShowSelection />;
       case "exam_history":
         return <CompletedExamDates />;
       case "profile":
@@ -189,6 +222,7 @@ const UserDashboard = () => {
           <TouchableOpacity
             key={item.id}
             onPress={() => {
+              triggerHapticFeedback('light');
               setActiveSection(item.id);
               setSidebarOpen(false);
             }}
@@ -240,9 +274,29 @@ const UserDashboard = () => {
     );
   }
 
+  const handleBreadcrumbNavigation = (item) => {
+    if (item.id === 'home') {
+      setActiveSection('select-dates');
+    } else {
+      setActiveSection(item.id);
+    }
+    triggerHapticFeedback('light');
+  };
+
   return (
     <View style={styles.container}>
-      <Navbar onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
+      <Navbar onToggleSidebar={() => {
+        triggerHapticFeedback('light');
+        setSidebarOpen(!sidebarOpen);
+      }} />
+
+      {/* Breadcrumb Navigation */}
+      <Breadcrumb
+        items={getBreadcrumbsForSection(activeSection)}
+        onItemPress={handleBreadcrumbNavigation}
+        homeTitle="Faculty Dashboard"
+      />
+
       <View style={styles.dashboard}>
         <ScrollView style={styles.content}>
           {renderContent()}
@@ -268,6 +322,18 @@ const UserDashboard = () => {
         {/* Sidebar - always rendered for animation */}
         {renderSidebar()}
       </View>
+
+      {/* Logout Confirmation Dialog */}
+      <ConfirmationDialog
+        visible={showLogoutDialog}
+        title="Confirm Logout"
+        message="Are you sure you want to sign out? You'll need to log in again to access your dashboard."
+        type="warning"
+        confirmText="Sign Out"
+        cancelText="Cancel"
+        onConfirm={confirmLogout}
+        onCancel={() => setShowLogoutDialog(false)}
+      />
     </View>
   );
 };

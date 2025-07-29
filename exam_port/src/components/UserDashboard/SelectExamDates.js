@@ -14,6 +14,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import Toast from "react-native-toast-message";
 import { API_IP, API_PORT } from '@env';
+import ConfirmationDialog from "../ui/ConfirmationDialog";
+import { triggerHapticFeedback } from "../../utils/mobileUtils";
 
 const BASE_URL = `http://${API_IP}:${API_PORT}`;
 
@@ -23,6 +25,8 @@ const SelectExamDates = () => {
   const [selectedSlots, setSelectedSlots] = useState({});
   const [savedSelections, setSavedSelections] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [pendingSaveData, setPendingSaveData] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -82,6 +86,7 @@ const SelectExamDates = () => {
   }, [originalExamList, savedSelections]);
 
   const toggleDateSelection = (key, type, session) => {
+    triggerHapticFeedback('light');
     setSelectedSlots((prev) => {
       if (type === "Not Available") {
         return {
@@ -99,12 +104,21 @@ const SelectExamDates = () => {
     });
   };
 
-  const handleSaveExam = async (examId) => {
+  const handleSaveExam = (examId) => {
+    triggerHapticFeedback('light');
+    setPendingSaveData(examId);
+    setShowSaveDialog(true);
+  };
+
+  const confirmSaveExam = async () => {
+    if (!pendingSaveData) return;
+
     try {
       const userJson = await AsyncStorage.getItem("user");
       const user = JSON.parse(userJson);
       const userId = user?.id;
 
+      const examId = pendingSaveData;
       const newSelections = [];
 
       Object.entries(selectedSlots).forEach(([key, value]) => {
@@ -152,8 +166,16 @@ const SelectExamDates = () => {
       });
       setSelectedSlots(updatedSlots);
 
+      setShowSaveDialog(false);
+      setPendingSaveData(null);
+      triggerHapticFeedback('success');
+
       Toast.show({ type: "success", text1: "Selections saved!" });
     } catch (err) {
+      setShowSaveDialog(false);
+      setPendingSaveData(null);
+      triggerHapticFeedback('error');
+
       Toast.show({ type: "error", text1: "Save failed" });
       console.error(err);
     }
@@ -272,6 +294,21 @@ const SelectExamDates = () => {
           </TouchableOpacity>
         </View>
       ))}
+
+      {/* Save Confirmation Dialog */}
+      <ConfirmationDialog
+        visible={showSaveDialog}
+        title="Confirm Save"
+        message="Are you sure you want to save your exam date selections? This action cannot be undone."
+        type="info"
+        confirmText="Save Selections"
+        cancelText="Cancel"
+        onConfirm={confirmSaveExam}
+        onCancel={() => {
+          setShowSaveDialog(false);
+          setPendingSaveData(null);
+        }}
+      />
     </ScrollView>
   );
 };
