@@ -1,8 +1,9 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_IP, API_PORT } from '@env';
 
-// Base API URL - Update this to match your backend
-const BASE_URL = 'http://localhost:3000/api/v1';
+// Base API URL - Uses environment variables for consistency
+const BASE_URL = `http://${API_IP}:${API_PORT}/api/v1`;
 
 // Create axios instance
 const api = axios.create({

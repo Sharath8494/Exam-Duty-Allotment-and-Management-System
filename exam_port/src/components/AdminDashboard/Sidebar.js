@@ -20,7 +20,6 @@ import {
   User,
   LogOut,
   Shield,
-  BarChart3,
 } from "lucide-react-native";
 
 
@@ -49,7 +48,6 @@ const Sidebar = ({ activeSection, setActiveSection, onNavigate }) => {
   };
 
   const getRoleInfo = () => {
-    const role = user?.role?.toLowerCase();
     return {
       title: "Admin Portal",
       subtitle: "System Administration",
@@ -156,6 +154,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#fff",
+    height: "100%",
   },
   scroll: {
     padding: 16,

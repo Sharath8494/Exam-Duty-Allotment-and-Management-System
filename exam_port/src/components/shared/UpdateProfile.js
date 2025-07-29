@@ -8,19 +8,8 @@ import {
   ActivityIndicator,
   Alert,
   StyleSheet,
-  ScrollView,
 } from "react-native";
-import {
-  User,
-  Phone,
-  Building,
-  Lock,
-  Eye,
-  EyeOff,
-  Save,
-  AlertCircle,
-  X,
-} from "lucide-react-native";
+import { Ionicons } from "@expo/vector-icons";
 import axios from "axios";
 import { API_IP, API_PORT } from "@env";
 
@@ -110,14 +99,15 @@ const UpdateProfile = ({ isOpen, onClose, user, onUpdateSuccess }) => {
     <Modal visible={isOpen} animationType="slide" transparent>
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
-          <ScrollView contentContainerStyle={styles.contentContainer}>
-            <View style={styles.header}>
-              <Text style={styles.title}>Update Profile</Text>
-              <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-                <X size={24} color="white" />
-              </TouchableOpacity>
-              <Text style={styles.subtitle}>Modify your account information</Text>
-            </View>
+          <View style={styles.header}>
+            <Text style={styles.title}>Update Profile</Text>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+              <Ionicons name="close" size={24} color="white" />
+            </TouchableOpacity>
+            <Text style={styles.subtitle}>Modify your account information</Text>
+          </View>
+
+          <View style={styles.contentContainer}>
 
             <View style={styles.inputGroup}>
               <TextInput
@@ -162,7 +152,7 @@ const UpdateProfile = ({ isOpen, onClose, user, onUpdateSuccess }) => {
                   onChangeText={(text) => handleInputChange("newPassword", text)}
                 />
                 <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-                  {showPassword ? <EyeOff /> : <Eye />}
+                  <Ionicons name={showPassword ? "eye-off" : "eye"} size={20} color="#6b7280" />
                 </TouchableOpacity>
               </View>
               {errors.newPassword && <Text style={styles.errorText}>{errors.newPassword}</Text>}
@@ -178,7 +168,7 @@ const UpdateProfile = ({ isOpen, onClose, user, onUpdateSuccess }) => {
                   onChangeText={(text) => handleInputChange("confirmPassword", text)}
                 />
                 <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
-                  {showConfirmPassword ? <EyeOff /> : <Eye />}
+                  <Ionicons name={showConfirmPassword ? "eye-off" : "eye"} size={20} color="#6b7280" />
                 </TouchableOpacity>
               </View>
               {errors.confirmPassword && <Text style={styles.errorText}>{errors.confirmPassword}</Text>}
@@ -200,7 +190,7 @@ const UpdateProfile = ({ isOpen, onClose, user, onUpdateSuccess }) => {
                 )}
               </TouchableOpacity>
             </View>
-          </ScrollView>
+          </View>
         </View>
       </View>
     </Modal>
@@ -210,106 +200,136 @@ const UpdateProfile = ({ isOpen, onClose, user, onUpdateSuccess }) => {
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
+    backgroundColor: "rgba(0,0,0,0.6)",
     justifyContent: "center",
     alignItems: "center",
+    padding: 20,
   },
   modalContainer: {
-    width: "90%",
+    width: "100%",
     backgroundColor: "white",
-    borderRadius: 20,
+    borderRadius: 24,
     maxHeight: "90%",
-  },
-  contentContainer: {
-    padding: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.25,
+    shadowRadius: 20,
+    elevation: 10,
   },
   header: {
-    backgroundColor: "#3b82f6",
-    padding: 20,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    backgroundColor: "#3B82F6",
+    paddingVertical: 24,
+    paddingHorizontal: 20,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    position: "relative",
   },
   title: {
     color: "white",
-    fontSize: 20,
-    fontWeight: "bold",
+    fontSize: 24,
+    fontWeight: "700",
+    textAlign: "center",
+    letterSpacing: 0.5,
   },
   subtitle: {
-    color: "#dbeafe",
-    fontSize: 14,
-    marginTop: 4,
+    color: "#DBEAFE",
+    fontSize: 16,
+    marginTop: 6,
+    textAlign: "center",
+    fontWeight: "400",
   },
   closeBtn: {
     position: "absolute",
-    top: 10,
-    right: 10,
-    padding: 4,
+    top: 20,
+    right: 20,
+    padding: 8,
+    borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.2)",
+  },
+  contentContainer: {
+    padding: 24,
+    maxHeight: "80%",
   },
   inputGroup: {
-    marginTop: 12,
+    marginBottom: 20,
   },
   input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 10,
-    padding: 12,
-    backgroundColor: "#f9fafb",
+    borderWidth: 2,
+    borderColor: "#E2E8F0",
+    borderRadius: 16,
+    padding: 16,
+    backgroundColor: "#F8FAFC",
+    fontSize: 16,
+    fontWeight: "500",
+    color: "#1F2937",
   },
   errorInput: {
-    borderColor: "red",
-    backgroundColor: "#fee2e2",
+    borderColor: "#EF4444",
+    backgroundColor: "#FEF2F2",
   },
   errorText: {
-    color: "red",
-    fontSize: 12,
-    marginTop: 4,
+    color: "#EF4444",
+    fontSize: 14,
+    marginTop: 6,
+    fontWeight: "500",
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: "bold",
-    marginTop: 20,
+    fontSize: 18,
+    fontWeight: "700",
+    marginTop: 24,
+    marginBottom: 8,
+    color: "#1F2937",
   },
   sectionSubtitle: {
-    fontSize: 12,
-    color: "#6b7280",
-    marginBottom: 12,
+    fontSize: 14,
+    color: "#64748B",
+    marginBottom: 16,
+    fontWeight: "500",
   },
   passwordContainer: {
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    backgroundColor: "#f9fafb",
+    borderWidth: 2,
+    borderColor: "#E2E8F0",
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    backgroundColor: "#F8FAFC",
   },
   buttonContainer: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 20,
+    gap: 12,
+    marginTop: 32,
   },
   cancelButton: {
-    backgroundColor: "#e5e7eb",
-    padding: 12,
-    borderRadius: 10,
+    backgroundColor: "#F1F5F9",
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 16,
     flex: 1,
-    marginRight: 10,
+    borderWidth: 2,
+    borderColor: "#E2E8F0",
   },
   cancelButtonText: {
     textAlign: "center",
-    color: "#111827",
-    fontWeight: "bold",
+    color: "#475569",
+    fontSize: 16,
+    fontWeight: "600",
   },
   saveButton: {
-    backgroundColor: "#2563eb",
-    padding: 12,
-    borderRadius: 10,
+    backgroundColor: "#3B82F6",
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 16,
     flex: 1,
+    shadowColor: "#3B82F6",
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
   saveButtonText: {
     textAlign: "center",
     color: "white",
-    fontWeight: "bold",
+    fontSize: 16,
+    fontWeight: "700",
   },
 });
 

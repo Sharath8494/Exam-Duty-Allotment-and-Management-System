@@ -10,6 +10,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_IP, API_PORT } from '@env';
+
+const BASE_URL = `http://${API_IP}:${API_PORT}`;
 
 const UserLogin = ({ navigation }) => {
   const [email, setEmail] = useState('');
@@ -25,7 +28,7 @@ const UserLogin = ({ navigation }) => {
     setLoading(true);
 
     try {
-      const response = await axios.post('http://10.130.192.154:3000/api/v1/auth/login', {
+      const response = await axios.post(`${BASE_URL}/api/v1/auth/login`, {
         email,
         password,
       });
@@ -60,15 +63,22 @@ const UserLogin = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        {/* Header */}
+        {/* Professional Header */}
         <View style={styles.header}>
+          <View style={styles.logoContainer}>
+            <View style={styles.logoCircle}>
+              <Text style={styles.logoText}>EP</Text>
+            </View>
+          </View>
           <Text style={styles.title}>Exam Portal</Text>
           <Text style={styles.subtitle}>Examination Duty Management System</Text>
+          <Text style={styles.instituteName}>St Joseph Engineering College</Text>
         </View>
 
-        {/* Login Form */}
+        {/* Modern Login Form */}
         <View style={styles.form}>
           <Text style={styles.welcomeText}>Welcome Back</Text>
+          <Text style={styles.welcomeSubtext}>Sign in to access your dashboard</Text>
 
           {/* Email Field */}
           <View style={styles.inputContainer}>
@@ -127,50 +137,89 @@ const UserLogin = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#f1f5f9',
   },
   content: {
     flex: 1,
-    padding: 20,
+    padding: 24,
     justifyContent: 'center',
   },
   header: {
     alignItems: 'center',
-    marginBottom: 40,
+    marginBottom: 48,
+  },
+  logoContainer: {
+    marginBottom: 24,
+  },
+  logoCircle: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#3b82f6',
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#3b82f6',
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 8,
+  },
+  logoText: {
+    fontSize: 32,
+    fontWeight: '700',
+    color: 'white',
+    letterSpacing: 2,
   },
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
+    fontSize: 32,
+    fontWeight: '700',
     color: '#1f2937',
     marginBottom: 8,
+    letterSpacing: 0.5,
   },
   subtitle: {
     fontSize: 16,
     color: '#6b7280',
     textAlign: 'center',
+    fontWeight: '500',
+    marginBottom: 4,
+  },
+  instituteName: {
+    fontSize: 14,
+    color: '#3b82f6',
+    textAlign: 'center',
+    fontWeight: '600',
   },
   form: {
     backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 24,
+    borderRadius: 24,
+    padding: 32,
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
-      height: 2,
+      height: 4,
     },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
+    borderWidth: 1,
+    borderColor: '#f1f5f9',
   },
   welcomeText: {
-    fontSize: 24,
-    fontWeight: 'bold',
+    fontSize: 28,
+    fontWeight: '700',
     color: '#1f2937',
     textAlign: 'center',
-    marginBottom: 24,
+    marginBottom: 8,
+  },
+  welcomeSubtext: {
+    fontSize: 16,
+    color: '#6b7280',
+    textAlign: 'center',
+    marginBottom: 32,
+    fontWeight: '500',
   },
   inputContainer: {
-    marginBottom: 16,
+    marginBottom: 20,
   },
   label: {
     fontSize: 14,
@@ -179,42 +228,50 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   input: {
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 8,
-    padding: 12,
+    borderWidth: 2,
+    borderColor: '#e2e8f0',
+    borderRadius: 12,
+    padding: 16,
     fontSize: 16,
-    backgroundColor: 'white',
+    backgroundColor: '#f8fafc',
     color: '#1f2937',
+    fontWeight: '500',
   },
   forgotPassword: {
     alignSelf: 'flex-end',
-    marginBottom: 24,
+    marginBottom: 32,
   },
   forgotPasswordText: {
     color: '#3b82f6',
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   button: {
     backgroundColor: '#3b82f6',
-    borderRadius: 8,
-    padding: 16,
+    borderRadius: 12,
+    padding: 18,
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 20,
+    shadowColor: '#3b82f6',
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
   buttonDisabled: {
     backgroundColor: '#9ca3af',
+    shadowOpacity: 0,
   },
   buttonText: {
     color: 'white',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   footer: {
     textAlign: 'center',
     color: '#6b7280',
     fontSize: 12,
+    fontWeight: '500',
   },
 });
 

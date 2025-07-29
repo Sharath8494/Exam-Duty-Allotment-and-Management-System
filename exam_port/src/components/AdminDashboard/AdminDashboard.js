@@ -1,5 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, ScrollView, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  Animated,
+  Dimensions
+} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Navbar from "../shared/Navbar";
 import Sidebar from "./Sidebar";
@@ -17,9 +25,37 @@ import CompletedExamDates from "../shared/CompletedExams";
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState("faculty-duty");
   const [examDates, setExamDates] = useState([]);
-  const [facultyData, setFacultyData] = useState([]);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false); // Start closed on mobile
   const [user, setUser] = useState(null);
+  const [screenWidth, setScreenWidth] = useState(Dimensions.get('window').width);
+  const sidebarAnimation = useState(new Animated.Value(-280))[0];
+  const backdropAnimation = useState(new Animated.Value(0))[0];
+
+  useEffect(() => {
+    const subscription = Dimensions.addEventListener('change', ({ window }) => {
+      setScreenWidth(window.width);
+      if (window.width < 768 && sidebarOpen) {
+        setSidebarOpen(false);
+      }
+    });
+
+    return () => subscription?.remove();
+  }, [sidebarOpen]);
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(sidebarAnimation, {
+        toValue: sidebarOpen ? 0 : -280,
+        duration: 300,
+        useNativeDriver: false,
+      }),
+      Animated.timing(backdropAnimation, {
+        toValue: sidebarOpen ? 1 : 0,
+        duration: 300,
+        useNativeDriver: false,
+      }),
+    ]).start();
+  }, [sidebarOpen, sidebarAnimation, backdropAnimation]);
 
   useEffect(() => {
     const loadUser = async () => {
@@ -70,18 +106,53 @@ const AdminDashboard = () => {
     }
   };
 
+  const renderSidebar = () => {
+    const sidebarWidth = screenWidth < 768 ? Math.min(280, screenWidth * 0.85) : 280;
+
+    return (
+      <Animated.View style={[
+        styles.sidebar,
+        {
+          left: sidebarAnimation,
+          width: sidebarWidth
+        }
+      ]}>
+        <Sidebar
+          activeSection={activeSection}
+          setActiveSection={setActiveSection}
+          onNavigate={() => setSidebarOpen(false)}
+        />
+      </Animated.View>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <Navbar onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
       <View style={styles.dashboard}>
-        {sidebarOpen && (
-          <Sidebar
-            activeSection={activeSection}
-            setActiveSection={setActiveSection}
-            onNavigate={() => setSidebarOpen(false)}
+        <ScrollView style={styles.content}>
+          {renderSection()}
+        </ScrollView>
+
+        {/* Animated Backdrop */}
+        <Animated.View
+          style={[
+            styles.backdrop,
+            {
+              opacity: backdropAnimation,
+              pointerEvents: sidebarOpen ? 'auto' : 'none'
+            }
+          ]}
+        >
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={() => setSidebarOpen(false)}
           />
-        )}
-        <ScrollView style={styles.content}>{renderSection()}</ScrollView>
+        </Animated.View>
+
+        {/* Sidebar - always rendered for animation */}
+        {renderSidebar()}
       </View>
     </View>
   );
@@ -94,12 +165,37 @@ const styles = StyleSheet.create({
   },
   dashboard: {
     flex: 1,
-    flexDirection: "row",
+    position: "relative",
+  },
+  backdrop: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    zIndex: 998,
+  },
+  sidebar: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    width: 280,
+    backgroundColor: "#fff",
+    zIndex: 999,
+    shadowColor: "#000",
+    shadowOffset: { width: 2, height: 0 },
+    shadowOpacity: 0.25,
+    shadowRadius: 10,
+    elevation: 10,
+    borderTopRightRadius: 16,
+    borderBottomRightRadius: 16,
   },
   content: {
     flex: 1,
     padding: 16,
     backgroundColor: "#f9fafb",
+    width: "100%",
   },
   profileContainer: {
     padding: 16,

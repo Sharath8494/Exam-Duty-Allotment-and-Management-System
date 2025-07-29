@@ -22,9 +22,7 @@ const SelectExamDates = () => {
   const [filteredExamList, setFilteredExamList] = useState([]);
   const [selectedSlots, setSelectedSlots] = useState({});
   const [savedSelections, setSavedSelections] = useState([]);
-  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
-  const rowsPerPage = 2;
 
   useEffect(() => {
     const fetchData = async () => {
@@ -161,10 +159,7 @@ const SelectExamDates = () => {
     }
   };
 
-  const paginatedExams = filteredExamList.slice(
-    (page - 1) * rowsPerPage,
-    page * rowsPerPage
-  );
+  const paginatedExams = filteredExamList;
 
   if (loading) {
     return (
@@ -189,11 +184,21 @@ const SelectExamDates = () => {
   return (
     <ScrollView style={styles.container}>
       <Toast />
-      <Text style={styles.pageTitle}>Select Exam Dates</Text>
 
-      {paginatedExams.map((exam, examIndex) => (
+      {/* Professional Header */}
+      <View style={styles.headerCard}>
+        <Text style={styles.pageTitle}>Select Exam Dates</Text>
+        <Text style={styles.pageSubtitle}>Choose your examination duty preferences</Text>
+      </View>
+
+      {paginatedExams.map((exam) => (
         <View key={exam.examId} style={styles.examCard}>
-          <Text style={styles.examName}>{exam.examName}</Text>
+          <View style={styles.examHeader}>
+            <Text style={styles.examName}>{exam.examName}</Text>
+            <View style={styles.examBadge}>
+              <Text style={styles.examBadgeText}>{exam.dates.length} dates</Text>
+            </View>
+          </View>
 
           {exam.dates.map((d, idx) => {
             const dateStr = new Date(d.examDate).toLocaleDateString();
@@ -274,68 +279,176 @@ const SelectExamDates = () => {
 export default SelectExamDates;
 
 const styles = StyleSheet.create({
-  container: { padding: 16, backgroundColor: "#f9fafb" },
+  container: {
+    padding: 16,
+    backgroundColor: "#f9fafb"
+  },
   centered: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     padding: 32,
+    backgroundColor: "#f9fafb",
   },
-  loadingText: { marginTop: 8, fontSize: 16, color: "#4b5563" },
-  header: { fontSize: 20, fontWeight: "bold", color: "#111827" },
-  subText: { fontSize: 14, color: "#6b7280", textAlign: "center" },
-  pageTitle: { fontSize: 22, fontWeight: "bold", marginBottom: 16 },
-  examCard: {
+  loadingText: {
+    marginTop: 12,
+    fontSize: 16,
+    color: "#6b7280",
+    fontWeight: "500",
+  },
+  header: {
+    fontSize: 24,
+    fontWeight: "700",
+    color: "#111827",
+    textAlign: "center",
+  },
+  subText: {
+    fontSize: 16,
+    color: "#6b7280",
+    textAlign: "center",
+    marginTop: 8,
+  },
+  headerCard: {
     backgroundColor: "white",
-    padding: 16,
-    marginBottom: 24,
-    borderRadius: 10,
+    padding: 24,
+    marginBottom: 20,
+    borderRadius: 16,
     shadowColor: "#000",
     shadowOpacity: 0.1,
-    shadowRadius: 5,
-    elevation: 3,
+    shadowRadius: 10,
+    elevation: 5,
+    alignItems: "center",
   },
-  examName: { fontSize: 18, fontWeight: "bold", marginBottom: 8 },
+  pageTitle: {
+    fontSize: 28,
+    fontWeight: "700",
+    color: "#111827",
+    textAlign: "center",
+  },
+  pageSubtitle: {
+    fontSize: 16,
+    color: "#6b7280",
+    textAlign: "center",
+    marginTop: 8,
+    fontWeight: "500",
+  },
+  examCard: {
+    backgroundColor: "white",
+    padding: 20,
+    marginBottom: 20,
+    borderRadius: 16,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 4,
+    borderWidth: 1,
+    borderColor: "#f1f5f9",
+  },
+  examHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  examName: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#111827",
+    flex: 1,
+  },
+  examBadge: {
+    backgroundColor: "#eff6ff",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#dbeafe",
+  },
+  examBadgeText: {
+    fontSize: 12,
+    color: "#3b82f6",
+    fontWeight: "600",
+  },
   dateCard: {
+    marginBottom: 16,
+    backgroundColor: "#f8fafc",
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+  },
+  dateText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#374151",
     marginBottom: 12,
-    backgroundColor: "#f3f4f6",
-    padding: 12,
+  },
+  savedText: {
+    color: "#10b981",
+    marginTop: 8,
+    fontSize: 14,
+    fontWeight: "600",
+    textAlign: "center",
+    backgroundColor: "#ecfdf5",
+    padding: 8,
     borderRadius: 8,
   },
-  dateText: { fontSize: 16, fontWeight: "500" },
-  savedText: { color: "green", marginTop: 4 },
   buttonGroup: {
     flexDirection: "row",
-    justifyContent: "space-around",
+    justifyContent: "space-between",
     marginTop: 12,
+    gap: 8,
   },
   button: {
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    backgroundColor: "#e5e7eb",
-    borderRadius: 6,
+    flex: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    backgroundColor: "#f1f5f9",
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: "#e2e8f0",
+    alignItems: "center",
   },
-  activeButton: { backgroundColor: "#2563EB" },
-  buttonText: { color: "#111827" },
-  activeButtonText: { color: "white" },
+  activeButton: {
+    backgroundColor: "#3b82f6",
+    borderColor: "#3b82f6",
+  },
+  buttonText: {
+    color: "#475569",
+    fontSize: 12,
+    fontWeight: "600",
+    textAlign: "center",
+  },
+  activeButtonText: {
+    color: "white",
+    fontWeight: "700",
+  },
   textArea: {
-    marginTop: 10,
-    borderWidth: 1,
-    borderColor: "#d1d5db",
-    borderRadius: 6,
-    padding: 10,
+    marginTop: 12,
+    borderWidth: 2,
+    borderColor: "#e2e8f0",
+    borderRadius: 12,
+    padding: 12,
     backgroundColor: "white",
+    fontSize: 14,
+    color: "#374151",
+    minHeight: 80,
   },
   saveButton: {
-    marginTop: 12,
-    backgroundColor: "#2563EB",
-    paddingVertical: 12,
-    borderRadius: 8,
+    marginTop: 20,
+    backgroundColor: "#3b82f6",
+    paddingVertical: 16,
+    borderRadius: 12,
     alignItems: "center",
+    shadowColor: "#3b82f6",
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
   saveButtonText: {
     color: "white",
-    fontWeight: "600",
+    fontWeight: "700",
     fontSize: 16,
+    letterSpacing: 0.5,
   },
 });
