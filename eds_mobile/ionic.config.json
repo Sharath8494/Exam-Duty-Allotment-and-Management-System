@@ -1,7 +1,0 @@
-{
-  "name": "eds_mobile",
-  "integrations": {
-    "capacitor": {}
-  },
-  "type": "angular-standalone"
-}
