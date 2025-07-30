@@ -96,6 +96,32 @@ const SelectExamDates = () => {
         };
       }
 
+      // If selecting Reliever Duty, check if user already has one for this exam
+      if (type === "Reliever Duty") {
+        const [currentExamId] = key.split("_");
+        
+        // Check if user already has a reliever duty for this exam
+        const hasRelieverDuty = Object.entries(prev).some(([existingKey, value]) => {
+          const [examId] = existingKey.split("_");
+          return examId === currentExamId && value?.dutyType === "Reliever Duty";
+        });
+
+        // If already has reliever duty and trying to select a different one, remove the existing one
+        if (hasRelieverDuty && prev[key]?.dutyType !== "Reliever Duty") {
+          const updatedSlots = { ...prev };
+          // Remove existing reliever duty for this exam
+          Object.keys(updatedSlots).forEach(existingKey => {
+            const [examId] = existingKey.split("_");
+            if (examId === currentExamId && updatedSlots[existingKey]?.dutyType === "Reliever Duty") {
+              delete updatedSlots[existingKey];
+            }
+          });
+          // Add new reliever duty selection
+          updatedSlots[key] = { dutyType: type, session };
+          return updatedSlots;
+        }
+      }
+
       return {
         ...prev,
         [key]:
