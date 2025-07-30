@@ -19,7 +19,8 @@
   }
   
   /* Apply the font globally */
-  body {
-    font-family: 'Recoleta', sans-serif;
-  }
+ body {
+  font-family: 'Inter', 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+}
+
   

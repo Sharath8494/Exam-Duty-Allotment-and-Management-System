@@ -98,6 +98,12 @@ const ViewExamDates = () => {
                   <div>
                     <h2 className="text-xl font-bold">{exam.examName}</h2>
                     <p className="text-blue-100 mt-1">Exam ID: {exam.examId}</p>
+                    <p className="text-blue-100 mt-1">Due Date: {new Date(exam.dueDate).toLocaleDateString("en-US", {
+                            weekday: 'short',
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric'
+                          })}</p>
                   </div>
                   <div className="text-right">
                     <div className="bg-white/20 rounded-lg px-3 py-1">

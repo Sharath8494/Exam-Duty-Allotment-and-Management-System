@@ -71,7 +71,7 @@ const UserLogin = () => {
               </div>
             </div>
             <h1 className="text-4xl font-bold text-gray-900 mb-4">
-              Faculty Portal
+              Examination Portal
             </h1>
             <p className="text-xl text-gray-600 mb-6">
               Examination Duty Management System

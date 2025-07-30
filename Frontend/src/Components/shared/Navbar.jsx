@@ -27,7 +27,7 @@ const Navbar = ({ onToggleSidebar }) => {
                 />
               </div>
               <div className="hidden sm:block">
-                <h1 className="text-lg md:text-xl font-bold text-gray-900">Faculty Portal</h1>
+                <h1 className="text-lg md:text-xl font-bold text-gray-900">Examination Portal</h1>
                 <p className="text-xs md:text-sm text-gray-600">Examination Duty Management</p>
               </div>
             </div>

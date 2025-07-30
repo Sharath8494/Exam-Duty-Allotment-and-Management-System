@@ -36,16 +36,11 @@ const ProfileView = ({ user, onUpdate }) => {
     <>
       <div className="bg-white rounded-xl shadow-lg overflow-hidden">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6">
-          <div className="text-center">
-            <h2 className="text-2xl font-bold">Profile</h2>
-            <p className="text-blue-100 mt-1">Faculty Information</p>
-          </div>
-        </div>
+        
 
         <div className="p-6">
           {/* Profile Image Section */}
-          <div className="flex justify-center -mt-16 mb-6">
+          <div className="flex justify-center mt-6 mb-6">
             <div className="relative">
               <Avatar
                 user={user}
@@ -106,25 +101,7 @@ const ProfileView = ({ user, onUpdate }) => {
               </div>
             </div>
 
-            {/* Member Since */}
-            <div className="bg-gray-50 rounded-lg p-4">
-              <div className="flex items-center">
-                <Calendar className="w-5 h-5 text-gray-400 mr-3" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-500">Member Since</p>
-                  <p className="text-gray-900">
-                    {user?.created_at 
-                      ? new Date(user.created_at).toLocaleDateString('en-US', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric'
-                        })
-                      : "Unknown"
-                    }
-                  </p>
-                </div>
-              </div>
-            </div>
+            
 
             {/* Last Updated */}
             <div className="bg-gray-50 rounded-lg p-4">
