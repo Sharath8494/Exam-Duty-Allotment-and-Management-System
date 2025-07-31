@@ -19,7 +19,9 @@ import {
   RefreshCw,
   ArrowLeft,
   BookOpen,
-  Shield
+  Shield,
+  Eye,
+  Users
 } from "lucide-react-native";
 import axios from "axios";
 import { useNavigation } from "@react-navigation/native";
@@ -31,6 +33,7 @@ const BASE_URL = `http://${API_IP}:${API_PORT}`;
 
 const ShowSelection = () => {
   const [selections, setSelections] = useState([]);
+  const [examData, setExamData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -61,6 +64,25 @@ const ShowSelection = () => {
 
   const userId = user?.id;
 
+  // Group selections by exam ID
+  const groupSelectionsByExam = (selections) => {
+    const grouped = {};
+
+    selections.forEach(selection => {
+      const examId = selection.exam_id;
+      if (!grouped[examId]) {
+        grouped[examId] = {
+          examId: examId,
+          examName: selection.exam_name || `Exam ${examId}`,
+          dates: []
+        };
+      }
+      grouped[examId].dates.push(selection);
+    });
+
+    return Object.values(grouped);
+  };
+
   const fetchSelections = async (isRefresh = false) => {
     if (!userId) return;
 
@@ -75,13 +97,17 @@ const ShowSelection = () => {
 
       if (response.data.success && Array.isArray(response.data.data)) {
         setSelections(response.data.data);
+        setExamData(groupSelectionsByExam(response.data.data));
         setError(null);
       } else {
         setSelections([]);
+        setExamData([]);
       }
     } catch (err) {
       console.error("Error fetching selections:", err);
       setError(err.response?.data?.message || "Failed to fetch your exam selections.");
+      setSelections([]);
+      setExamData([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -109,16 +135,16 @@ const ShowSelection = () => {
     );
   }
 
-  const getDutyTypeIcon = (dutyType) => {
+  const getDutyTypeIcon = (dutyType, size = 16) => {
     switch (dutyType.toLowerCase()) {
       case 'exam_duty':
-        return <Shield size={20} color="#3B82F6" />;
+        return <Shield size={size} color="#3B82F6" />;
       case 'reliever_duty':
-        return <User size={20} color="#10B981" />;
+        return <Users size={size} color="#10B981" />;
       case 'not_available':
-        return <XCircle size={20} color="#EF4444" />;
+        return <XCircle size={size} color="#EF4444" />;
       default:
-        return <BookOpen size={20} color="#6B7280" />;
+        return <CheckCircle size={size} color="#6B7280" />;
     }
   };
 
@@ -148,68 +174,126 @@ const ShowSelection = () => {
     }
   };
 
-  const renderSelection = (item) => (
-    <View key={item.selection_id} style={styles.selectionCard}>
-      {/* Card Header */}
-      <View style={styles.cardHeader}>
-        <View style={[
-          styles.dutyTypeBadge,
-          { backgroundColor: getDutyTypeBg(item.duty_type) }
-        ]}>
-          {getDutyTypeIcon(item.duty_type)}
-          <Text style={[
-            styles.dutyTypeText,
-            { color: getDutyTypeColor(item.duty_type) }
-          ]}>
-            {item.duty_type.replace('_', ' ').toUpperCase()}
-          </Text>
-        </View>
-        <View style={styles.examIdContainer}>
-          <BookOpen size={16} color="#6B7280" />
-          <Text style={styles.examId}>Exam {item.exam_id}</Text>
-        </View>
-      </View>
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString('en-IN', {
+      weekday: 'short',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
 
-      {/* Card Content */}
-      <View style={styles.cardContent}>
-        <View style={styles.infoRow}>
-          <Calendar size={18} color="#6B7280" />
-          <Text style={styles.infoLabel}>Date:</Text>
-          <Text style={styles.infoValue}>
-            {new Date(item.exam_date).toLocaleDateString('en-IN', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric'
-            })}
-          </Text>
-        </View>
+  const formatTime = (session) => {
+    const timeMap = {
+      morning: '9:00 AM - 12:00 PM',
+      afternoon: '1:00 PM - 4:00 PM',
+      evening: '5:00 PM - 8:00 PM'
+    };
+    return timeMap[session] || session;
+  };
 
-        <View style={styles.infoRow}>
-          <Clock size={18} color="#6B7280" />
-          <Text style={styles.infoLabel}>Session:</Text>
-          <Text style={styles.infoValue}>{item.session}</Text>
-        </View>
-
-        {item.reason && (
-          <View style={styles.reasonContainer}>
-            <View style={styles.reasonHeader}>
-              <AlertTriangle size={16} color="#F59E0B" />
-              <Text style={styles.reasonLabel}>Reason:</Text>
-            </View>
-            <Text style={styles.reasonText}>{item.reason}</Text>
+  const renderExamTable = (exam, examIndex) => (
+    <View key={exam.examId} style={styles.examTableContainer}>
+      {/* Exam Header */}
+      <View style={styles.examHeader}>
+        <View style={styles.examHeaderContent}>
+          <View style={styles.examTitleRow}>
+            <BookOpen size={20} color="white" />
+            <Text style={styles.examTitle}>{exam.examName}</Text>
           </View>
-        )}
+          <Text style={styles.examId}>Exam ID: {exam.examId}</Text>
+        </View>
+        <View style={styles.examSelectionCount}>
+          <Text style={styles.selectionCountText}>
+            {exam.dates.length} Selection{exam.dates.length !== 1 ? 's' : ''}
+          </Text>
+        </View>
       </View>
 
-      {/* Card Footer */}
-      <View style={styles.cardFooter}>
-        <Text style={styles.createdDate}>
-          Selected on {new Date(item.created_at).toLocaleDateString('en-IN')} at{' '}
-          {new Date(item.created_at).toLocaleTimeString('en-IN', {
-            hour: '2-digit',
-            minute: '2-digit'
-          })}
+      {/* Table Content */}
+      <View style={styles.tableContainer}>
+        {/* Table Header */}
+        <View style={styles.tableHeader}>
+          <Text style={[styles.tableHeaderText, { flex: 2 }]}>Date</Text>
+          <Text style={[styles.tableHeaderText, { flex: 2 }]}>Session</Text>
+          <Text style={[styles.tableHeaderText, { flex: 2 }]}>Duty Type</Text>
+          <Text style={[styles.tableHeaderText, { flex: 3 }]}>Reason</Text>
+        </View>
+
+        {/* Table Rows */}
+        {exam.dates.map((selection, dateIndex) => (
+          <View key={selection.selection_id} style={styles.tableRow}>
+            {/* Date Column */}
+            <View style={[styles.tableCell, { flex: 2 }]}>
+              <Calendar size={14} color="#6B7280" />
+              <Text style={styles.tableCellText}>
+                {formatDate(selection.exam_date)}
+              </Text>
+            </View>
+
+            {/* Session Column */}
+            <View style={[styles.tableCell, { flex: 2 }]}>
+              <Clock size={14} color="#6B7280" />
+              <View>
+                <Text style={styles.tableCellText}>{selection.session}</Text>
+                <Text style={styles.tableCellSubtext}>
+                  {formatTime(selection.session)}
+                </Text>
+              </View>
+            </View>
+
+            {/* Duty Type Column */}
+            <View style={[styles.tableCell, { flex: 2 }]}>
+              <View style={[
+                styles.dutyTypeBadge,
+                { backgroundColor: getDutyTypeBg(selection.duty_type) }
+              ]}>
+                {getDutyTypeIcon(selection.duty_type, 12)}
+                <Text style={[
+                  styles.dutyTypeText,
+                  { color: getDutyTypeColor(selection.duty_type) }
+                ]}>
+                  {selection.duty_type.replace('_', ' ')}
+                </Text>
+              </View>
+            </View>
+
+            {/* Reason Column */}
+            <View style={[styles.tableCell, { flex: 3 }]}>
+              {selection.reason ? (
+                <Text style={styles.reasonText} numberOfLines={2}>
+                  {selection.reason}
+                </Text>
+              ) : (
+                <Text style={styles.noReasonText}>No reason</Text>
+              )}
+            </View>
+          </View>
+        ))}
+      </View>
+
+      {/* Table Footer with Summary */}
+      <View style={styles.tableFooter}>
+        <Text style={styles.footerText}>
+          Total: <Text style={styles.footerBold}>{exam.dates.length}</Text>
         </Text>
+        <View style={styles.footerStats}>
+          <Text style={styles.footerStat}>
+            Exam: <Text style={[styles.footerBold, { color: '#3B82F6' }]}>
+              {exam.dates.filter(d => d.duty_type === 'exam_duty').length}
+            </Text>
+          </Text>
+          <Text style={styles.footerStat}>
+            Reliever: <Text style={[styles.footerBold, { color: '#10B981' }]}>
+              {exam.dates.filter(d => d.duty_type === 'reliever_duty').length}
+            </Text>
+          </Text>
+          <Text style={styles.footerStat}>
+            N/A: <Text style={[styles.footerBold, { color: '#EF4444' }]}>
+              {exam.dates.filter(d => d.duty_type === 'not_available').length}
+            </Text>
+          </Text>
+        </View>
       </View>
     </View>
   );
@@ -264,37 +348,16 @@ const ShowSelection = () => {
       {/* Modern Header */}
       <View style={styles.headerContainer}>
         <View style={styles.titleRow}>
-          <CheckCircle size={28} color="#10B981" />
+          <Eye size={28} color="#3B82F6" />
           <Text style={styles.title}>Your Exam Selections</Text>
         </View>
         <Text style={styles.subtitle}>
-          {selections.length} selection{selections.length !== 1 ? 's' : ''} made
+          View all your exam duty selections organized by exam
         </Text>
       </View>
 
-      {/* Quick Stats */}
-      {selections.length > 0 && (
-        <View style={styles.statsContainer}>
-          <View style={styles.statCard}>
-            <Shield size={20} color="#3B82F6" />
-            <Text style={styles.statNumber}>{examDuties}</Text>
-            <Text style={styles.statLabel}>Exam Duties</Text>
-          </View>
-          <View style={styles.statCard}>
-            <User size={20} color="#10B981" />
-            <Text style={styles.statNumber}>{relieverDuties}</Text>
-            <Text style={styles.statLabel}>Reliever Duties</Text>
-          </View>
-          <View style={styles.statCard}>
-            <XCircle size={20} color="#EF4444" />
-            <Text style={styles.statNumber}>{notAvailable}</Text>
-            <Text style={styles.statLabel}>Not Available</Text>
-          </View>
-        </View>
-      )}
-
-      {/* Selections List */}
-      {selections.length === 0 ? (
+      {/* Empty State */}
+      {examData.length === 0 ? (
         <View style={styles.emptyContainer}>
           <BookOpen size={64} color="#9CA3AF" />
           <Text style={styles.emptyTitle}>No Selections Yet</Text>
@@ -313,9 +376,35 @@ const ShowSelection = () => {
           </TouchableOpacity>
         </View>
       ) : (
-        <View style={styles.selectionsContainer}>
-          {selections.map(renderSelection)}
-        </View>
+        <>
+          {/* Exam Tables */}
+          <View style={styles.tablesContainer}>
+            {examData.map(renderExamTable)}
+          </View>
+
+          {/* Overall Summary */}
+          <View style={styles.overallSummary}>
+            <Text style={styles.summaryTitle}>Overall Summary</Text>
+            <View style={styles.summaryGrid}>
+              <View style={styles.summaryCard}>
+                <Text style={styles.summaryLabel}>Total Exams</Text>
+                <Text style={[styles.summaryNumber, { color: '#6366F1' }]}>{examData.length}</Text>
+              </View>
+              <View style={styles.summaryCard}>
+                <Text style={styles.summaryLabel}>Total Selections</Text>
+                <Text style={[styles.summaryNumber, { color: '#3B82F6' }]}>{selections.length}</Text>
+              </View>
+              <View style={styles.summaryCard}>
+                <Text style={styles.summaryLabel}>Exam Duties</Text>
+                <Text style={[styles.summaryNumber, { color: '#10B981' }]}>{examDuties}</Text>
+              </View>
+              <View style={styles.summaryCard}>
+                <Text style={styles.summaryLabel}>Reliever Duties</Text>
+                <Text style={[styles.summaryNumber, { color: '#EF4444' }]}>{relieverDuties}</Text>
+              </View>
+            </View>
+          </View>
+        </>
       )}
 
       {/* Bottom Spacing */}
@@ -399,133 +488,187 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     fontWeight: '500',
   },
-  statsContainer: {
-    flexDirection: 'row',
-    gap: 12,
+  tablesContainer: {
+    gap: 20,
     marginBottom: 24,
   },
-  statCard: {
-    flex: 1,
-    backgroundColor: 'white',
-    padding: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-    gap: 8,
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  statNumber: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#1F2937',
-  },
-  statLabel: {
-    fontSize: 12,
-    color: '#6B7280',
-    fontWeight: '500',
-    textAlign: 'center',
-  },
-  selectionsContainer: {
-    gap: 16,
-  },
-  selectionCard: {
+  examTableContainer: {
     backgroundColor: 'white',
     borderRadius: 16,
-    padding: 20,
+    overflow: 'hidden',
     shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 4,
-    borderWidth: 1,
-    borderColor: '#F1F5F9',
   },
-  cardHeader: {
+  examHeader: {
+    backgroundColor: '#3B82F6',
+    padding: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+  },
+  examHeaderContent: {
+    flex: 1,
+  },
+  examTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 4,
+  },
+  examTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: 'white',
+    flex: 1,
+  },
+  examId: {
+    fontSize: 14,
+    color: '#BFDBFE',
+    fontWeight: '500',
+  },
+  examSelectionCount: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  selectionCountText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: 'white',
+  },
+  tableContainer: {
+    backgroundColor: 'white',
+  },
+  tableHeader: {
+    flexDirection: 'row',
+    backgroundColor: '#F9FAFB',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E7EB',
+  },
+  tableHeaderText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#6B7280',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  tableRow: {
+    flexDirection: 'row',
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+    alignItems: 'flex-start',
+  },
+  tableCell: {
+    paddingRight: 8,
+  },
+  tableCellText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#1F2937',
+    marginTop: 2,
+  },
+  tableCellSubtext: {
+    fontSize: 11,
+    color: '#6B7280',
+    marginTop: 2,
   },
   dutyTypeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: 'rgba(0,0,0,0.1)',
   },
   dutyTypeText: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  examIdContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  examId: {
-    fontSize: 14,
+    fontSize: 10,
     fontWeight: '600',
-    color: '#6B7280',
-  },
-  cardContent: {
-    gap: 12,
-    marginBottom: 16,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  infoLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#6B7280',
-    minWidth: 60,
-  },
-  infoValue: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#1F2937',
-    flex: 1,
-  },
-  reasonContainer: {
-    backgroundColor: '#FFFBEB',
-    padding: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#FED7AA',
-    marginTop: 4,
-  },
-  reasonHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 6,
-  },
-  reasonLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#F59E0B',
+    textTransform: 'capitalize',
   },
   reasonText: {
-    fontSize: 14,
-    color: '#92400E',
-    lineHeight: 20,
+    fontSize: 12,
+    color: '#6B7280',
+    lineHeight: 16,
   },
-  cardFooter: {
-    borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
-    paddingTop: 12,
-  },
-  createdDate: {
+  noReasonText: {
     fontSize: 12,
     color: '#9CA3AF',
-    fontWeight: '500',
+    fontStyle: 'italic',
+  },
+  tableFooter: {
+    backgroundColor: '#F9FAFB',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  footerText: {
+    fontSize: 12,
+    color: '#6B7280',
+  },
+  footerBold: {
+    fontWeight: '700',
+  },
+  footerStats: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  footerStat: {
+    fontSize: 11,
+    color: '#6B7280',
+  },
+  overallSummary: {
+    backgroundColor: '#F8FAFC',
+    borderRadius: 16,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    marginBottom: 20,
+  },
+  summaryTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#1E293B',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  summaryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  summaryCard: {
+    flex: 1,
+    minWidth: '45%',
+    backgroundColor: 'white',
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  summaryLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#64748B',
+    marginBottom: 4,
+    textAlign: 'center',
+  },
+  summaryNumber: {
+    fontSize: 20,
+    fontWeight: '700',
   },
   emptyContainer: {
     flex: 1,
