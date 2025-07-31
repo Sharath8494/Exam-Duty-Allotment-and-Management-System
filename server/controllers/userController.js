@@ -1,5 +1,11 @@
 
 const db= require('../config/db');
+const bcrypt = require('bcryptjs');
+const {
+  validateName,
+  validatePhone,
+  validatePassword
+} = require('../utils/validation');
 // Get all users
 exports.getAllUsers = async (req, res) => {
   try {
@@ -114,10 +120,66 @@ exports.createUser = (req, res) => {
   // Update user
   exports.updateUser = (req, res) => {
     const { id } = req.params;
-    const updates = req.body;
+    const { name, phone, newPassword } = req.body;
+
+    // Validate inputs
+    const validationErrors = {};
+
+    // Validate name if provided
+    if (name !== undefined) {
+      const nameValidation = validateName(name);
+      if (!nameValidation.isValid) {
+        validationErrors.name = nameValidation.message;
+      }
+    }
+
+    // Validate phone if provided
+    if (phone !== undefined && phone !== null && phone !== '') {
+      const phoneValidation = validatePhone(phone, { required: false });
+      if (!phoneValidation.isValid) {
+        validationErrors.phone = phoneValidation.message;
+      }
+    }
+
+    // Validate new password if provided
+    if (newPassword !== undefined && newPassword !== null && newPassword !== '') {
+      const passwordValidation = validatePassword(newPassword);
+      if (!passwordValidation.isValid) {
+        validationErrors.newPassword = passwordValidation.message;
+      }
+    }
+
+    // If there are validation errors, return them
+    if (Object.keys(validationErrors).length > 0) {
+      return res.status(400).json({
+        message: 'Validation failed',
+        errors: validationErrors
+      });
+    }
+
+    // Prepare updates object with sanitized data
+    const updates = {};
+    if (name !== undefined) {
+      updates.name = name.trim();
+    }
+    if (phone !== undefined) {
+      updates.phone = phone ? phone.trim() : null;
+    }
+    if (newPassword !== undefined && newPassword !== null && newPassword !== '') {
+      updates.password = bcrypt.hashSync(newPassword, 10);
+    }
+
+    // Only proceed if there are actual updates
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ error: 'No valid fields to update' });
+    }
+
     db.query('UPDATE users SET ? WHERE id = ?', [updates, id], (err) => {
-      if (err) return res.status(500).json({ error: 'Update failed' });
-      res.json({ message: 'User updated' });
+      if (err) {
+        console.error('Error updating user:', err);
+        return res.status(500).json({ error: 'Update failed' });
+      }
+      res.json({ message: 'User updated successfully' });
     });
   };
   

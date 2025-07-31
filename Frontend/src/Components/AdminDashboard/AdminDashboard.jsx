@@ -42,10 +42,10 @@ const AdminDashboard = () => {
       <Navbar onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
 
       {/* Layout */}
-      <div className="flex flex-1 relative">
+      <div className="flex flex-1 relative pt-20 md:pt-0">
         {/* Sidebar */}
         <aside
-          className={`fixed md:static top-24 md:top-0 left-0 z-40 w-64 h-[calc(100vh-6rem)] md:h-screen bg-white shadow-xl border-r border-gray-200 transform transition-transform duration-300 ease-in-out
+          className={`sidebar-full-height fixed md:static top-20 md:top-0 left-0 z-40 w-64 bg-white shadow-xl border-r border-gray-200 transform transition-transform duration-300 ease-in-out
             ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
         >
           <Sidebar

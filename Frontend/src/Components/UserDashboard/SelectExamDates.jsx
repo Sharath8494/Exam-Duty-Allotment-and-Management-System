@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   Filter
 } from "lucide-react";
+import { validateText } from "../../utils/validation";
 
 const SelectExamDates = () => {
   const [originalExamList, setOriginalExamList] = useState([]);
@@ -23,6 +24,7 @@ const SelectExamDates = () => {
   const [savedSelections, setSavedSelections] = useState([]);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [reasonErrors, setReasonErrors] = useState({});
   const rowsPerPage = 2;
 
   useEffect(() => {
@@ -145,6 +147,9 @@ const SelectExamDates = () => {
 
     const newSelections = [];
 
+    // Validate selections before processing
+    const validationErrors = {};
+
     Object.entries(selectedSlots).forEach(([key, value]) => {
       if (!value || !value.dutyType) return;
 
@@ -154,6 +159,18 @@ const SelectExamDates = () => {
       if (keyExamId !== examId) return;
 
       const { dutyType, session, reason } = value;
+
+      // Validate reason for "Not Available" selections
+      if (dutyType === "Not Available") {
+        const reasonValidation = validateText(reason, {
+          required: true,
+          minLength: 10,
+          maxLength: 500
+        });
+        if (!reasonValidation.isValid) {
+          validationErrors[key] = reasonValidation.message;
+        }
+      }
 
       const isAlreadySaved = savedSelections.some(
         (s) =>
@@ -171,6 +188,13 @@ const SelectExamDates = () => {
         });
       }
     });
+
+    // If there are validation errors, show them and return
+    if (Object.keys(validationErrors).length > 0) {
+      setReasonErrors(validationErrors);
+      toast.error("Please provide valid reasons for all unavailability selections");
+      return;
+    }
 
     if (newSelections.length === 0) {
       toast.warning("No new selections to save for this exam");
@@ -212,7 +236,7 @@ const SelectExamDates = () => {
     }
   };
 
-  const handlePageChange = (e, value) => {
+  const handlePageChange = (_, value) => {
     setPage(value);
     toast.dismiss();
   };
@@ -432,19 +456,50 @@ const SelectExamDates = () => {
                               </label>
                               <textarea
                                 value={selected.reason || ""}
-                                onChange={(e) =>
+                                onChange={(e) => {
+                                  const value = e.target.value;
                                   setSelectedSlots((prev) => ({
                                     ...prev,
                                     [key]: {
                                       ...prev[key],
-                                      reason: e.target.value,
+                                      reason: value,
                                     },
-                                  }))
-                                }
+                                  }));
+
+                                  // Clear error when user starts typing
+                                  setReasonErrors(prev => ({ ...prev, [key]: "" }));
+
+                                  // Validate reason
+                                  if (value.trim() && value.trim().length < 10) {
+                                    setReasonErrors(prev => ({
+                                      ...prev,
+                                      [key]: "Please provide a detailed reason (at least 10 characters)"
+                                    }));
+                                  } else if (value.trim().length > 500) {
+                                    setReasonErrors(prev => ({
+                                      ...prev,
+                                      [key]: "Reason is too long (maximum 500 characters)"
+                                    }));
+                                  }
+                                }}
                                 placeholder="Please provide a reason for your unavailability..."
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none"
+                                className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent resize-none ${
+                                  reasonErrors[key]
+                                    ? 'border-red-300 focus:ring-red-500'
+                                    : 'border-gray-300 focus:ring-red-500'
+                                }`}
                                 rows="3"
                               />
+                              {reasonErrors[key] && (
+                                <motion.p
+                                  initial={{ opacity: 0, y: -10 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  className="mt-1 text-sm text-red-600 flex items-center"
+                                >
+                                  <AlertCircle className="w-4 h-4 mr-1" />
+                                  {reasonErrors[key]}
+                                </motion.p>
+                              )}
                             </div>
                           )}
                         </div>

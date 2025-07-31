@@ -23,4 +23,17 @@
   font-family: 'Inter', 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
 }
 
+/* Custom styles for full height sidebar */
+.sidebar-full-height {
+  min-height: 100vh !important;
+  height: 100vh !important;
+}
+
+@media (max-width: 768px) {
+  .sidebar-full-height {
+    min-height: calc(100vh - 5rem) !important;
+    height: calc(100vh - 5rem) !important;
+  }
+}
+
   

@@ -1,15 +1,99 @@
 const db = require("../config/db");
 const { getGeminiEmailContent, sendEmail } = require('./aiEmailAgent');
 const nodemailer = require('nodemailer');
+const {
+  validateExamId,
+  validateDate,
+  validateNumber,
+  validateForm
+} = require('../utils/validation');
 require('dotenv').config();
 
 exports.createExam = async (req, res) => {
     try {
-      const { examId, examName, examDates,dueDate } = req.body;
-  
+      const { examId, examName, examDates, dueDate } = req.body;
+
+      // Comprehensive server-side validation
+      const validationErrors = {};
+
+      // Validate exam ID
+      const examIdValidation = validateExamId(examId);
+      if (!examIdValidation.isValid) {
+        validationErrors.examId = examIdValidation.message;
+      }
+
+      // Validate exam name
+      if (!examName || typeof examName !== 'string' || examName.trim().length < 3) {
+        validationErrors.examName = 'Exam name must be at least 3 characters long';
+      } else if (examName.trim().length > 100) {
+        validationErrors.examName = 'Exam name must be less than 100 characters';
+      }
+
+      // Validate due date
+      const dueDateValidation = validateDate(dueDate, {
+        required: true,
+        futureOnly: false
+      });
+      if (!dueDateValidation.isValid) {
+        validationErrors.dueDate = dueDateValidation.message;
+      }
+
+      // Validate exam dates array
+      if (!examDates || !Array.isArray(examDates) || examDates.length === 0) {
+        validationErrors.examDates = 'At least one exam date is required';
+      } else {
+        // Validate each exam date
+        examDates.forEach((date, index) => {
+          const dateValidation = validateDate(date.examDate, {
+            required: true,
+            futureOnly: true
+          });
+          if (!dateValidation.isValid) {
+            validationErrors[`examDate_${index}`] = `Exam date ${index + 1}: ${dateValidation.message}`;
+          }
+
+          const examDutyValidation = validateNumber(date.examDuty, {
+            required: true,
+            min: 1,
+            max: 100,
+            integer: true
+          });
+          if (!examDutyValidation.isValid) {
+            validationErrors[`examDuty_${index}`] = `Exam duty ${index + 1}: ${examDutyValidation.message}`;
+          }
+
+          const relieverDutyValidation = validateNumber(date.relieverDuty, {
+            required: true,
+            min: 1,
+            max: 100,
+            integer: true
+          });
+          if (!relieverDutyValidation.isValid) {
+            validationErrors[`relieverDuty_${index}`] = `Reliever duty ${index + 1}: ${relieverDutyValidation.message}`;
+          }
+
+          const validSessions = ['morning', 'afternoon', 'evening'];
+          if (!date.session || !validSessions.includes(date.session)) {
+            validationErrors[`session_${index}`] = `Session ${index + 1}: Must be one of morning, afternoon, or evening`;
+          }
+        });
+      }
+
+      // If there are validation errors, return them
+      if (Object.keys(validationErrors).length > 0) {
+        return res.status(400).json({
+          message: 'Validation failed',
+          errors: validationErrors
+        });
+      }
+
+      // Sanitize inputs
+      const sanitizedExamId = examId.trim();
+      const sanitizedExamName = examName.trim();
+
       const [examResult] = await db.promise().query(
-        "INSERT INTO exams (exam_id, exam_name,dueDate) VALUES (?, ?,?)",
-        [examId, examName,dueDate]
+        "INSERT INTO exams (exam_id, exam_name, dueDate) VALUES (?, ?, ?)",
+        [sanitizedExamId, sanitizedExamName, dueDate]
       );
   
       const examDbId = examResult.insertId;

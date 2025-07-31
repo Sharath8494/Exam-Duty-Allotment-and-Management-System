@@ -130,7 +130,7 @@ const Sidebar = ({ activeSection, setActiveSection, onNavigate }) => {
   ];
 
   return (
-    <div className="w-64 h-full min-h-screen bg-white shadow-lg flex flex-col overflow-hidden">
+    <div className="w-64  bg-white shadow-lg flex flex-col ">
       <div className="p-6 flex-1 overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-center mb-8">
@@ -145,27 +145,7 @@ const Sidebar = ({ activeSection, setActiveSection, onNavigate }) => {
           </div>
         </div>
 
-        {/* User Info */}
-        {user && (
-          <div className="mb-6 p-4 bg-gray-50 rounded-lg border">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-                <User className="w-5 h-5 text-red-600" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-gray-900 truncate">
-                  {user.name || 'Admin User'}
-                </p>
-                <p className="text-xs text-gray-500 truncate">
-                  {user.email || 'admin@system.com'}
-                </p>
-                <p className="text-xs text-red-600 font-medium">
-                  {user.role || 'Administrator'}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
+        
 
         {/* Navigation */}
         <nav className="space-y-2 flex-1">

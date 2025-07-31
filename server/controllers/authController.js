@@ -3,12 +3,82 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const db=require('../config/db');
+const {
+  validateEmail,
+  validatePassword,
+  validateName,
+  validatePhone,
+  validateDepartment,
+  validateRole
+} = require('../utils/validation');
 require('dotenv').config();
 
 exports.register = (req, res) => {
   const { name, email, password, phone, role, department, profile_picture } = req.body;
 
-  const hashedPassword = bcrypt.hashSync(password, 10);
+  // Comprehensive server-side validation
+  const validationErrors = {};
+
+  // Validate name
+  const nameValidation = validateName(name);
+  if (!nameValidation.isValid) {
+    validationErrors.name = nameValidation.message;
+  }
+
+  // Validate email
+  const emailValidation = validateEmail(email);
+  if (!emailValidation.isValid) {
+    validationErrors.email = emailValidation.message;
+  }
+
+  // Validate password
+  const passwordValidation = validatePassword(password);
+  if (!passwordValidation.isValid) {
+    validationErrors.password = passwordValidation.message;
+  }
+
+  // Validate phone (optional)
+  if (phone) {
+    const phoneValidation = validatePhone(phone, { required: false });
+    if (!phoneValidation.isValid) {
+      validationErrors.phone = phoneValidation.message;
+    }
+  }
+
+  // Validate role
+  const roleValidation = validateRole(role || 'faculty');
+  if (!roleValidation.isValid) {
+    validationErrors.role = roleValidation.message;
+  }
+
+  // Validate department (optional)
+  if (department) {
+    const departmentValidation = validateDepartment(department);
+    if (!departmentValidation.isValid) {
+      validationErrors.department = departmentValidation.message;
+    }
+  }
+
+  // If there are validation errors, return them
+  if (Object.keys(validationErrors).length > 0) {
+    return res.status(400).json({
+      message: 'Validation failed',
+      errors: validationErrors
+    });
+  }
+
+  // Sanitize inputs
+  const sanitizedData = {
+    name: name.trim(),
+    email: email.trim().toLowerCase(),
+    password: password,
+    phone: phone ? phone.trim() : null,
+    role: role || 'faculty',
+    department: department ? department.trim() : null,
+    profile_picture: profile_picture || null
+  };
+
+  const hashedPassword = bcrypt.hashSync(sanitizedData.password, 10);
 
   const sql = `
     INSERT INTO users (name, email, password, phone, role, department, profile_picture, is_email_verified)
@@ -18,13 +88,13 @@ exports.register = (req, res) => {
   db.query(
     sql,
     [
-      name,
-      email,
+      sanitizedData.name,
+      sanitizedData.email,
       hashedPassword,
-      phone,
-      role || 'faculty', // default role
-      department || null, // nullable
-      profile_picture || null, // nullable
+      sanitizedData.phone,
+      sanitizedData.role,
+      sanitizedData.department,
+      sanitizedData.profile_picture,
       0 // is_email_verified default 0
     ],
     (err, result) => {
@@ -40,39 +110,74 @@ exports.register = (req, res) => {
   );
 };
 
-  exports.login = (req, res) => {
-    const { email, password } = req.body;
-  
-    const sql = "SELECT * FROM users WHERE email = ?";
-    db.query(sql, [email], (err, results) => {
-      if (err) return res.status(500).send('Login failed');
-      if (results.length === 0) return res.status(401).send('User not found');
-  
-      const user = results[0];
-  
-      const isMatch = bcrypt.compareSync(password, user.password);
-      if (!isMatch) return res.status(401).send('Invalid credentials');
-  
-      const token = jwt.sign({
-        id: user.id,
-        email: user.email,
-        role: user.role
-      }, process.env.JWT_SECRET, { expiresIn: '1h' });
-  
-      res.json({
-        message: 'Login successful',
-        token,
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          phone: user.phone,
-          is_email_verified: user.is_email_verified
-        }
-      });
+exports.login = (req, res) => {
+  const { email, password } = req.body;
+
+  // Validate input
+  const validationErrors = {};
+
+  // Validate email
+  const emailValidation = validateEmail(email);
+  if (!emailValidation.isValid) {
+    validationErrors.email = emailValidation.message;
+  }
+
+  // Validate password
+  const passwordValidation = validatePassword(password);
+  if (!passwordValidation.isValid) {
+    validationErrors.password = passwordValidation.message;
+  }
+
+  // If there are validation errors, return them
+  if (Object.keys(validationErrors).length > 0) {
+    return res.status(400).json({
+      message: 'Validation failed',
+      errors: validationErrors
     });
-  };
+  }
+
+  // Sanitize email
+  const sanitizedEmail = email.trim().toLowerCase();
+
+  const sql = "SELECT * FROM users WHERE email = ?";
+  db.query(sql, [sanitizedEmail], (err, results) => {
+    if (err) {
+      console.error('Database error during login:', err);
+      return res.status(500).json({ message: 'Login failed due to server error' });
+    }
+
+    if (results.length === 0) {
+      return res.status(401).json({ message: 'Invalid email or password' });
+    }
+
+    const user = results[0];
+
+    const isMatch = bcrypt.compareSync(password, user.password);
+    if (!isMatch) {
+      return res.status(401).json({ message: 'Invalid email or password' });
+    }
+
+    const token = jwt.sign({
+      id: user.id,
+      email: user.email,
+      role: user.role
+    }, process.env.JWT_SECRET, { expiresIn: '1h' });
+
+    res.json({
+      message: 'Login successful',
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        phone: user.phone,
+        department: user.department,
+        is_email_verified: user.is_email_verified
+      }
+    });
+  });
+};
   
 
 exports.protectedRoute = (req, res) => {
@@ -83,15 +188,23 @@ exports.protectedRoute = (req, res) => {
 exports.forgotPassword = async (req, res) => {
   const { email } = req.body;
 
-  if (!email) {
-    return res.status(400).json({ message: 'Email is required' });
+  // Validate email
+  const emailValidation = validateEmail(email);
+  if (!emailValidation.isValid) {
+    return res.status(400).json({
+      message: 'Validation failed',
+      errors: { email: emailValidation.message }
+    });
   }
+
+  // Sanitize email
+  const sanitizedEmail = email.trim().toLowerCase();
 
   try {
     // Check if user exists
     const [users] = await db.promise().query(
       'SELECT id, name, email FROM users WHERE email = ?',
-      [email]
+      [sanitizedEmail]
     );
 
     if (users.length === 0) {
@@ -153,8 +266,25 @@ exports.forgotPassword = async (req, res) => {
 exports.resetPassword = async (req, res) => {
   const { token, newPassword } = req.body;
 
-  if (!token || !newPassword) {
-    return res.status(400).json({ message: 'Token and new password are required' });
+  // Validate inputs
+  const validationErrors = {};
+
+  if (!token) {
+    validationErrors.token = 'Reset token is required';
+  }
+
+  // Validate new password
+  const passwordValidation = validatePassword(newPassword);
+  if (!passwordValidation.isValid) {
+    validationErrors.newPassword = passwordValidation.message;
+  }
+
+  // If there are validation errors, return them
+  if (Object.keys(validationErrors).length > 0) {
+    return res.status(400).json({
+      message: 'Validation failed',
+      errors: validationErrors
+    });
   }
 
   try {

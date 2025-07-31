@@ -3,7 +3,13 @@ import axios from "axios";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { motion } from "framer-motion";
-import { Calendar, Clock, Users, Save, Trash2, Edit3, Plus } from "lucide-react";
+import { Calendar, Clock, Users, Save, Trash2, Edit3, Plus, AlertCircle } from "lucide-react";
+import {
+  validateExamId,
+  validateText,
+  validateDate,
+  validateNumber
+} from "../../utils/validation";
 
 const ManageExamDates = () => {
 
@@ -22,6 +28,8 @@ const ManageExamDates = () => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [rowErrors, setRowErrors] = useState({});
 
   const today = new Date();
   const formatDate = (date) => date.toISOString().split("T")[0];
@@ -29,6 +37,14 @@ const ManageExamDates = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+
+    // Clear errors when user starts typing
+    if (["examId", "examName", "dueDate"].includes(name)) {
+      setErrors(prev => ({ ...prev, [name]: "" }));
+    } else {
+      setRowErrors(prev => ({ ...prev, [name]: "" }));
+    }
+
     if (name === "session") {
       setNewExamRow((prevState) => ({ ...prevState, session: value }));
       return;
@@ -36,28 +52,126 @@ const ManageExamDates = () => {
 
     if (["examId", "examName", "dueDate"].includes(name)) {
       setExamDetails((prevState) => ({ ...prevState, [name]: value }));
+      // Real-time validation for exam details
+      validateExamField(name, value);
     } else {
       setNewExamRow((prevState) => ({ ...prevState, [name]: value }));
+      // Real-time validation for row fields
+      validateRowField(name, value);
+    }
+  };
+
+  const validateExamField = (fieldName, value) => {
+    let validation;
+
+    switch (fieldName) {
+      case 'examId':
+        validation = validateExamId(value);
+        break;
+      case 'examName':
+        validation = validateText(value, { minLength: 3, maxLength: 100 });
+        break;
+      case 'dueDate':
+        const today = new Date();
+        const maxDate = new Date();
+        maxDate.setDate(maxDate.getDate() + 365); // Max 1 year from now
+        validation = validateDate(value, {
+          required: true,
+          minDate: today.toISOString().split('T')[0],
+          maxDate: maxDate.toISOString().split('T')[0]
+        });
+        break;
+      default:
+        return;
+    }
+
+    if (!validation.isValid && value.trim()) {
+      setErrors(prev => ({ ...prev, [fieldName]: validation.message }));
+    }
+  };
+
+  const validateRowField = (fieldName, value) => {
+    let validation;
+
+    switch (fieldName) {
+      case 'examDate':
+        const minDate = new Date();
+        minDate.setDate(minDate.getDate() + 5);
+        const maxDate = new Date();
+        maxDate.setDate(maxDate.getDate() + 365);
+        validation = validateDate(value, {
+          required: true,
+          minDate: minDate.toISOString().split('T')[0],
+          maxDate: maxDate.toISOString().split('T')[0]
+        });
+        break;
+      case 'examDuty':
+      case 'relieverDuty':
+        validation = validateNumber(value, {
+          required: true,
+          min: 1,
+          max: 100,
+          integer: true,
+          positive: true
+        });
+        break;
+      default:
+        return;
+    }
+
+    if (!validation.isValid && value.trim()) {
+      setRowErrors(prev => ({ ...prev, [fieldName]: validation.message }));
     }
   };
 
   const validateRow = () => {
     const { examDate, examDuty, relieverDuty, session } = newExamRow;
-    if (!examDate || !examDuty || !relieverDuty || !session) {
-      toast.error("Please fill in all fields before adding a row.");
-      return false;
+    const newRowErrors = {};
+
+    // Validate exam date
+    const minDate = new Date();
+    minDate.setDate(minDate.getDate() + 5);
+    const dateValidation = validateDate(examDate, {
+      required: true,
+      minDate: minDate.toISOString().split('T')[0]
+    });
+    if (!dateValidation.isValid) {
+      newRowErrors.examDate = dateValidation.message;
     }
 
-    const selectedDate = new Date(examDate);
-    const currentPlusFive = new Date();
-    currentPlusFive.setDate(currentPlusFive.getDate() + 5);
-    if (selectedDate < currentPlusFive) {
-      toast.error("Exam Date must be at least 5 days from today.");
-      return false;
+    // Validate exam duty count
+    const examDutyValidation = validateNumber(examDuty, {
+      required: true,
+      min: 1,
+      max: 100,
+      integer: true,
+      positive: true
+    });
+    if (!examDutyValidation.isValid) {
+      newRowErrors.examDuty = examDutyValidation.message;
     }
 
-    if (parseInt(examDuty) <= 0 || parseInt(relieverDuty) <= 0) {
-      toast.error("Duty counts must be positive numbers.");
+    // Validate reliever duty count
+    const relieverDutyValidation = validateNumber(relieverDuty, {
+      required: true,
+      min: 1,
+      max: 100,
+      integer: true,
+      positive: true
+    });
+    if (!relieverDutyValidation.isValid) {
+      newRowErrors.relieverDuty = relieverDutyValidation.message;
+    }
+
+    // Validate session
+    if (!session) {
+      newRowErrors.session = "Session is required";
+    }
+
+    setRowErrors(newRowErrors);
+
+    if (Object.keys(newRowErrors).length > 0) {
+      toast.error("Please fix the errors before adding the row.");
       return false;
     }
 
@@ -83,29 +197,56 @@ const ManageExamDates = () => {
   };
 
   const validateExamDetails = () => {
-    if (!examDetails.examId || !examDetails.examName || !examDetails.dueDate) {
-      toast.error("Please fill in all exam details.");
-      return false;
+    const { examId, examName, dueDate, examDates } = examDetails;
+    const newErrors = {};
+
+    // Validate exam ID
+    const examIdValidation = validateExamId(examId);
+    if (!examIdValidation.isValid) {
+      newErrors.examId = examIdValidation.message;
     }
 
-    if (examDetails.examDates.length === 0) {
+    // Validate exam name
+    const examNameValidation = validateText(examName, { minLength: 3, maxLength: 100 });
+    if (!examNameValidation.isValid) {
+      newErrors.examName = examNameValidation.message;
+    }
+
+    // Validate due date
+    const today = new Date();
+    const dueDateValidation = validateDate(dueDate, {
+      required: true,
+      minDate: today.toISOString().split('T')[0]
+    });
+    if (!dueDateValidation.isValid) {
+      newErrors.dueDate = dueDateValidation.message;
+    }
+
+    // Check if exam dates exist
+    if (examDates.length === 0) {
       toast.error("Please add at least one exam date before saving.");
+      setErrors(newErrors);
       return false;
     }
 
-    const dueDate = new Date(examDetails.dueDate);
-    const earliestExamDate = new Date(
-      Math.min(...examDetails.examDates.map((d) => new Date(d.examDate)))
-    );
-    const latestAllowedDue = new Date(earliestExamDate);
-    latestAllowedDue.setDate(latestAllowedDue.getDate() - 2);
-
-    if (dueDate > latestAllowedDue) {
-      toast.error(
-        `Due Date should be at least 2 days before the first exam date (${formatDate(
-          latestAllowedDue
-        )})`
+    // Validate due date is before earliest exam date
+    if (dueDate && examDates.length > 0) {
+      const dueDateObj = new Date(dueDate);
+      const earliestExamDate = new Date(
+        Math.min(...examDates.map((d) => new Date(d.examDate)))
       );
+      const latestAllowedDue = new Date(earliestExamDate);
+      latestAllowedDue.setDate(latestAllowedDue.getDate() - 2);
+
+      if (dueDateObj > latestAllowedDue) {
+        newErrors.dueDate = `Due Date should be at least 2 days before the first exam date (${formatDate(latestAllowedDue)})`;
+      }
+    }
+
+    setErrors(newErrors);
+
+    if (Object.keys(newErrors).length > 0) {
+      toast.error("Please fix the errors before saving.");
       return false;
     }
 
@@ -198,8 +339,22 @@ const ManageExamDates = () => {
                   placeholder="Enter exam ID (e.g., MID-2024-01)"
                   value={examDetails.examId}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent transition-all ${
+                    errors.examId
+                      ? 'border-red-300 focus:ring-red-500 bg-red-50'
+                      : 'border-gray-300 focus:ring-blue-500'
+                  }`}
                 />
+                {errors.examId && (
+                  <motion.p
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-1 text-sm text-red-600 flex items-center"
+                  >
+                    <AlertCircle className="w-4 h-4 mr-1" />
+                    {errors.examId}
+                  </motion.p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -211,8 +366,22 @@ const ManageExamDates = () => {
                   placeholder="Enter exam name"
                   value={examDetails.examName}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent transition-all ${
+                    errors.examName
+                      ? 'border-red-300 focus:ring-red-500 bg-red-50'
+                      : 'border-gray-300 focus:ring-blue-500'
+                  }`}
                 />
+                {errors.examName && (
+                  <motion.p
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-1 text-sm text-red-600 flex items-center"
+                  >
+                    <AlertCircle className="w-4 h-4 mr-1" />
+                    {errors.examName}
+                  </motion.p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -224,8 +393,22 @@ const ManageExamDates = () => {
                   min={formatDate(new Date())}
                   value={examDetails.dueDate}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent transition-all ${
+                    errors.dueDate
+                      ? 'border-red-300 focus:ring-red-500 bg-red-50'
+                      : 'border-gray-300 focus:ring-blue-500'
+                  }`}
                 />
+                {errors.dueDate && (
+                  <motion.p
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-1 text-sm text-red-600 flex items-center"
+                  >
+                    <AlertCircle className="w-4 h-4 mr-1" />
+                    {errors.dueDate}
+                  </motion.p>
+                )}
               </div>
             </div>
           </div>

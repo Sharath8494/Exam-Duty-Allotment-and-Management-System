@@ -2,6 +2,12 @@ import React, { useState, useEffect } from "react";
 import { X, User, Phone, Building, Lock, Eye, EyeOff, Save, AlertCircle } from "lucide-react";
 import axios from "axios";
 import { toast } from "react-toastify";
+import {
+  validateName,
+  validatePhone,
+  validatePassword,
+  validateConfirmPassword
+} from "../../utils/validation";
 
 const UpdateProfile = ({ isOpen, onClose, user, onUpdateSuccess }) => {
   const [formData, setFormData] = useState({
@@ -35,25 +41,73 @@ const UpdateProfile = ({ isOpen, onClose, user, onUpdateSuccess }) => {
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: "" }));
     }
+
+    // Real-time validation
+    validateField(field, value);
+  };
+
+  const validateField = (fieldName, value) => {
+    let validation;
+
+    switch (fieldName) {
+      case 'name':
+        validation = validateName(value);
+        break;
+      case 'phone':
+        validation = validatePhone(value, { required: false });
+        break;
+      case 'newPassword':
+        if (value) {
+          validation = validatePassword(value);
+        } else {
+          validation = { isValid: true, message: "" };
+        }
+        break;
+      case 'confirmPassword':
+        if (formData.newPassword) {
+          validation = validateConfirmPassword(formData.newPassword, value);
+        } else {
+          validation = { isValid: true, message: "" };
+        }
+        break;
+      default:
+        return;
+    }
+
+    if (!validation.isValid && value.trim()) {
+      setErrors(prev => ({ ...prev, [fieldName]: validation.message }));
+    } else {
+      setErrors(prev => ({ ...prev, [fieldName]: "" }));
+    }
   };
 
   const validateForm = () => {
     const newErrors = {};
 
-    if (!formData.name.trim()) {
-      newErrors.name = "Name is required";
+    // Validate name
+    const nameValidation = validateName(formData.name);
+    if (!nameValidation.isValid) {
+      newErrors.name = nameValidation.message;
     }
 
-    if (formData.phone && !/^\d{10}$/.test(formData.phone.replace(/\D/g, ''))) {
-      newErrors.phone = "Please enter a valid 10-digit phone number";
-    }
-
-    if (formData.newPassword) {
-      if (formData.newPassword.length < 6) {
-        newErrors.newPassword = "Password must be at least 6 characters";
+    // Validate phone (optional)
+    if (formData.phone) {
+      const phoneValidation = validatePhone(formData.phone, { required: false });
+      if (!phoneValidation.isValid) {
+        newErrors.phone = phoneValidation.message;
       }
-      if (formData.newPassword !== formData.confirmPassword) {
-        newErrors.confirmPassword = "Passwords do not match";
+    }
+
+    // Validate password if provided
+    if (formData.newPassword) {
+      const passwordValidation = validatePassword(formData.newPassword);
+      if (!passwordValidation.isValid) {
+        newErrors.newPassword = passwordValidation.message;
+      }
+
+      const confirmPasswordValidation = validateConfirmPassword(formData.newPassword, formData.confirmPassword);
+      if (!confirmPasswordValidation.isValid) {
+        newErrors.confirmPassword = confirmPasswordValidation.message;
       }
     }
 

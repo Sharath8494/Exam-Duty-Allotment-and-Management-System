@@ -5,6 +5,13 @@ import Toast from "react-native-toast-message";
 import { Picker } from "@react-native-picker/picker";
 import { Feather } from "@expo/vector-icons";
 import { API_IP, API_PORT } from '@env';
+import {
+  validateEmail,
+  validatePassword,
+  validateName,
+  validatePhone,
+  validateDepartment
+} from "../../utils/validation";
 
 const BASE_URL = `http://${API_IP}:${API_PORT}`;
 
@@ -25,22 +32,74 @@ const AddFaculty = ({ onAddFaculty }) => {
   const handleChange = (key, value) => {
     setFormData(prev => ({ ...prev, [key]: value }));
     if (errors[key]) setErrors(prev => ({ ...prev, [key]: "" }));
+
+    // Real-time validation
+    validateField(key, value);
+  };
+
+  const validateField = (fieldName, value) => {
+    let validation;
+
+    switch (fieldName) {
+      case 'name':
+        validation = validateName(value);
+        break;
+      case 'email':
+        validation = validateEmail(value);
+        break;
+      case 'password':
+        validation = validatePassword(value);
+        break;
+      case 'phone':
+        validation = validatePhone(value);
+        break;
+      case 'department':
+        validation = validateDepartment(value);
+        break;
+      default:
+        return;
+    }
+
+    if (!validation.isValid && value.trim()) {
+      setErrors(prev => ({ ...prev, [fieldName]: validation.message }));
+    } else {
+      setErrors(prev => ({ ...prev, [fieldName]: "" }));
+    }
   };
 
   const validateForm = () => {
     const { name, email, password, phone, department } = formData;
     const newErrors = {};
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const phonePattern = /^[0-9]{10}$/;
 
-    if (!name.trim()) newErrors.name = "Name is required";
-    if (!email.trim()) newErrors.email = "Email is required";
-    else if (!emailPattern.test(email)) newErrors.email = "Invalid email format";
-    if (!password) newErrors.password = "Password is required";
-    else if (password.length < 6) newErrors.password = "Password too short";
-    if (!phone.trim()) newErrors.phone = "Phone number is required";
-    else if (!phonePattern.test(phone)) newErrors.phone = "Invalid phone number";
-    if (!department.trim()) newErrors.department = "Department is required";
+    // Validate name
+    const nameValidation = validateName(name);
+    if (!nameValidation.isValid) {
+      newErrors.name = nameValidation.message;
+    }
+
+    // Validate email
+    const emailValidation = validateEmail(email);
+    if (!emailValidation.isValid) {
+      newErrors.email = emailValidation.message;
+    }
+
+    // Validate password
+    const passwordValidation = validatePassword(password);
+    if (!passwordValidation.isValid) {
+      newErrors.password = passwordValidation.message;
+    }
+
+    // Validate phone
+    const phoneValidation = validatePhone(phone);
+    if (!phoneValidation.isValid) {
+      newErrors.phone = phoneValidation.message;
+    }
+
+    // Validate department
+    const departmentValidation = validateDepartment(department);
+    if (!departmentValidation.isValid) {
+      newErrors.department = departmentValidation.message;
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;

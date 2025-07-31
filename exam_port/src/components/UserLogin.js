@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_IP, API_PORT } from '@env';
+import { validateEmail, validatePassword } from '../utils/validation';
 
 const BASE_URL = `http://${API_IP}:${API_PORT}`;
 
@@ -20,6 +21,7 @@ const UserLogin = ({ navigation }) => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [errors, setErrors] = useState({});
 
   // Check if user is already logged in
   useEffect(() => {
@@ -51,9 +53,59 @@ const UserLogin = ({ navigation }) => {
     checkAuthStatus();
   }, [navigation]);
 
+  // Validation functions
+  const validateField = (fieldName, value) => {
+    let validation;
+
+    switch (fieldName) {
+      case 'email':
+        validation = validateEmail(value);
+        break;
+      case 'password':
+        validation = validatePassword(value);
+        break;
+      default:
+        return;
+    }
+
+    if (!validation.isValid && value.trim()) {
+      setErrors(prev => ({ ...prev, [fieldName]: validation.message }));
+    } else {
+      setErrors(prev => ({ ...prev, [fieldName]: "" }));
+    }
+  };
+
+  const handleEmailChange = (value) => {
+    setEmail(value);
+    validateField('email', value);
+  };
+
+  const handlePasswordChange = (value) => {
+    setPassword(value);
+    validateField('password', value);
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+
+    const emailValidation = validateEmail(email);
+    if (!emailValidation.isValid) {
+      newErrors.email = emailValidation.message;
+    }
+
+    const passwordValidation = validatePassword(password);
+    if (!passwordValidation.isValid) {
+      newErrors.password = passwordValidation.message;
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = async () => {
-    if (!email || !password) {
-      Alert.alert('Error', 'Please fill in all the fields.');
+    // Validate form before submission
+    if (!validateForm()) {
+      Alert.alert('Validation Error', 'Please fix the errors before submitting.');
       return;
     }
 
@@ -61,7 +113,7 @@ const UserLogin = ({ navigation }) => {
 
     try {
       const response = await axios.post(`${BASE_URL}/api/v1/auth/login`, {
-        email,
+        email: email.trim(),
         password,
       });
 
@@ -128,27 +180,33 @@ const UserLogin = ({ navigation }) => {
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Email Address</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, errors.email && styles.inputError]}
               value={email}
-              onChangeText={setEmail}
+              onChangeText={handleEmailChange}
               placeholder="Enter your email"
               keyboardType="email-address"
               autoCapitalize="none"
               placeholderTextColor="#9CA3AF"
             />
+            {errors.email && (
+              <Text style={styles.errorText}>{errors.email}</Text>
+            )}
           </View>
 
           {/* Password Field */}
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Password</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, errors.password && styles.inputError]}
               value={password}
-              onChangeText={setPassword}
+              onChangeText={handlePasswordChange}
               placeholder="Enter your password"
               secureTextEntry={true}
               placeholderTextColor="#9CA3AF"
             />
+            {errors.password && (
+              <Text style={styles.errorText}>{errors.password}</Text>
+            )}
           </View>
 
           {/* Forgot Password */}
@@ -161,9 +219,12 @@ const UserLogin = ({ navigation }) => {
 
           {/* Submit Button */}
           <TouchableOpacity
-            style={[styles.button, loading && styles.buttonDisabled]}
+            style={[
+              styles.button,
+              (loading || Object.values(errors).some(error => error !== '')) && styles.buttonDisabled
+            ]}
             onPress={handleSubmit}
-            disabled={loading}
+            disabled={loading || Object.values(errors).some(error => error !== '')}
           >
             <Text style={styles.buttonText}>
               {loading ? 'Signing In...' : 'Sign In'}
@@ -326,6 +387,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#6b7280',
     fontWeight: '500',
+  },
+  inputError: {
+    borderColor: '#ef4444',
+    borderWidth: 1,
+    backgroundColor: '#fef2f2',
+  },
+  errorText: {
+    color: '#ef4444',
+    fontSize: 12,
+    marginTop: 4,
+    marginLeft: 4,
   },
 });
 

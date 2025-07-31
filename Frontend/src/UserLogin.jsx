@@ -4,26 +4,83 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Mail, Lock, LogIn, AlertCircle } from "lucide-react";
+import { validateEmail, validatePassword } from "./utils/validation";
 
 const UserLogin = () => {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+
+  // Real-time validation handlers
+  const handleEmailChange = (e) => {
+    const value = e.target.value;
+    setEmail(value);
+
+    // Clear previous errors
+    setFieldErrors(prev => ({ ...prev, email: "" }));
+    setErrorMessage("");
+
+    // Validate email on blur or if user has typed something
+    if (value.trim()) {
+      const emailValidation = validateEmail(value);
+      if (!emailValidation.isValid) {
+        setFieldErrors(prev => ({ ...prev, email: emailValidation.message }));
+      }
+    }
+  };
+
+  const handlePasswordChange = (e) => {
+    const value = e.target.value;
+    setPassword(value);
+
+    // Clear previous errors
+    setFieldErrors(prev => ({ ...prev, password: "" }));
+    setErrorMessage("");
+
+    // Validate password on blur or if user has typed something
+    if (value.trim()) {
+      const passwordValidation = validatePassword(value);
+      if (!passwordValidation.isValid) {
+        setFieldErrors(prev => ({ ...prev, password: passwordValidation.message }));
+      }
+    }
+  };
+
+  const validateForm = () => {
+    const errors = {};
+
+    const emailValidation = validateEmail(email);
+    if (!emailValidation.isValid) {
+      errors.email = emailValidation.message;
+    }
+
+    const passwordValidation = validatePassword(password);
+    if (!passwordValidation.isValid) {
+      errors.password = passwordValidation.message;
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage("");
 
-    if (!email || !password) {
-      setErrorMessage("Please fill in all the fields.");
+    // Validate form before submission
+    if (!validateForm()) {
       return;
     }
 
+    setIsLoading(true);
+
     try {
       const response = await axios.post("http://localhost:3000/api/v1/auth/login", {
-        email,
+        email: email.trim(),
         password,
       });
 
@@ -46,6 +103,8 @@ const UserLogin = () => {
       setErrorMessage(
         error.response?.data?.message || "Something went wrong. Try again."
       );
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -118,12 +177,25 @@ const UserLogin = () => {
                   <input
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    onChange={handleEmailChange}
+                    className={`w-full pl-12 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent transition-all ${
+                      fieldErrors.email
+                        ? 'border-red-300 focus:ring-red-500'
+                        : 'border-gray-300 focus:ring-blue-500'
+                    }`}
                     placeholder="Enter your email"
                   />
                 </div>
+                {fieldErrors.email && (
+                  <motion.p
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-1 text-sm text-red-600 flex items-center"
+                  >
+                    <AlertCircle className="w-4 h-4 mr-1" />
+                    {fieldErrors.email}
+                  </motion.p>
+                )}
               </div>
 
               {/* Password Field */}
@@ -136,9 +208,12 @@ const UserLogin = () => {
                   <input
                     type={passwordVisible ? "text" : "password"}
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="w-full pl-12 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    onChange={handlePasswordChange}
+                    className={`w-full pl-12 pr-12 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent transition-all ${
+                      fieldErrors.password
+                        ? 'border-red-300 focus:ring-red-500'
+                        : 'border-gray-300 focus:ring-blue-500'
+                    }`}
                     placeholder="Enter your password"
                   />
                   <button
@@ -149,6 +224,16 @@ const UserLogin = () => {
                     {passwordVisible ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
+                {fieldErrors.password && (
+                  <motion.p
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-1 text-sm text-red-600 flex items-center"
+                  >
+                    <AlertCircle className="w-4 h-4 mr-1" />
+                    {fieldErrors.password}
+                  </motion.p>
+                )}
               </div>
 
               {/* Options */}
@@ -184,10 +269,24 @@ const UserLogin = () => {
               {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2"
+                disabled={isLoading || Object.values(fieldErrors).some(error => error !== '')}
+                className={`w-full font-semibold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2 ${
+                  isLoading || Object.values(fieldErrors).some(error => error !== '')
+                    ? 'bg-gray-400 cursor-not-allowed'
+                    : 'bg-blue-600 hover:bg-blue-700 text-white'
+                }`}
               >
-                <LogIn className="w-5 h-5" />
-                <span>Sign In</span>
+                {isLoading ? (
+                  <>
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    <span>Signing In...</span>
+                  </>
+                ) : (
+                  <>
+                    <LogIn className="w-5 h-5" />
+                    <span>Sign In</span>
+                  </>
+                )}
               </button>
             </form>
 

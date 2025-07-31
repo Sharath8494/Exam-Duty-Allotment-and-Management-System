@@ -4,6 +4,13 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { motion } from "framer-motion";
 import { User, Mail, Phone, Building, Lock, UserPlus, AlertCircle, Eye, EyeOff } from "lucide-react";
+import {
+  validateEmail,
+  validatePassword,
+  validateName,
+  validatePhone,
+  validateDepartment
+} from "../../utils/validation";
 
 const AddFaculty = ({ onAddFaculty }) => {
   const [formData, setFormData] = useState({
@@ -27,38 +34,73 @@ const AddFaculty = ({ onAddFaculty }) => {
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: "" }));
     }
+
+    // Real-time validation
+    validateField(name, value);
+  };
+
+  const validateField = (fieldName, value) => {
+    let validation;
+
+    switch (fieldName) {
+      case 'name':
+        validation = validateName(value);
+        break;
+      case 'email':
+        validation = validateEmail(value);
+        break;
+      case 'password':
+        validation = validatePassword(value);
+        break;
+      case 'phone':
+        validation = validatePhone(value);
+        break;
+      case 'department':
+        validation = validateDepartment(value);
+        break;
+      default:
+        return;
+    }
+
+    if (!validation.isValid && value.trim()) {
+      setErrors(prev => ({ ...prev, [fieldName]: validation.message }));
+    } else {
+      setErrors(prev => ({ ...prev, [fieldName]: "" }));
+    }
   };
 
   const validateForm = () => {
     const { name, email, password, phone, department } = formData;
     const newErrors = {};
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const phonePattern = /^[0-9]{10}$/;
 
-    if (!name.trim()) {
-      newErrors.name = "Name is required";
+    // Validate name
+    const nameValidation = validateName(name);
+    if (!nameValidation.isValid) {
+      newErrors.name = nameValidation.message;
     }
 
-    if (!email.trim()) {
-      newErrors.email = "Email is required";
-    } else if (!emailPattern.test(email)) {
-      newErrors.email = "Please enter a valid email address";
+    // Validate email
+    const emailValidation = validateEmail(email);
+    if (!emailValidation.isValid) {
+      newErrors.email = emailValidation.message;
     }
 
-    if (!password) {
-      newErrors.password = "Password is required";
-    } else if (password.length < 6) {
-      newErrors.password = "Password must be at least 6 characters long";
+    // Validate password
+    const passwordValidation = validatePassword(password);
+    if (!passwordValidation.isValid) {
+      newErrors.password = passwordValidation.message;
     }
 
-    if (!phone.trim()) {
-      newErrors.phone = "Phone number is required";
-    } else if (!phonePattern.test(phone)) {
-      newErrors.phone = "Please enter a valid 10-digit phone number";
+    // Validate phone
+    const phoneValidation = validatePhone(phone);
+    if (!phoneValidation.isValid) {
+      newErrors.phone = phoneValidation.message;
     }
 
-    if (!department.trim()) {
-      newErrors.department = "Department is required";
+    // Validate department
+    const departmentValidation = validateDepartment(department);
+    if (!departmentValidation.isValid) {
+      newErrors.department = departmentValidation.message;
     }
 
     setErrors(newErrors);
@@ -159,10 +201,14 @@ const AddFaculty = ({ onAddFaculty }) => {
                 }`}
               />
               {errors.name && (
-                <p className="mt-1 text-sm text-red-600 flex items-center">
+                <motion.p
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-1 text-sm text-red-600 flex items-center"
+                >
                   <AlertCircle className="w-4 h-4 mr-1" />
                   {errors.name}
-                </p>
+                </motion.p>
               )}
             </div>
             {/* Email Field */}
@@ -182,10 +228,14 @@ const AddFaculty = ({ onAddFaculty }) => {
                 }`}
               />
               {errors.email && (
-                <p className="mt-1 text-sm text-red-600 flex items-center">
+                <motion.p
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-1 text-sm text-red-600 flex items-center"
+                >
                   <AlertCircle className="w-4 h-4 mr-1" />
                   {errors.email}
-                </p>
+                </motion.p>
               )}
             </div>
             {/* Password Field */}
@@ -214,10 +264,14 @@ const AddFaculty = ({ onAddFaculty }) => {
                 </button>
               </div>
               {errors.password && (
-                <p className="mt-1 text-sm text-red-600 flex items-center">
+                <motion.p
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-1 text-sm text-red-600 flex items-center"
+                >
                   <AlertCircle className="w-4 h-4 mr-1" />
                   {errors.password}
-                </p>
+                </motion.p>
               )}
             </div>
 
@@ -238,10 +292,14 @@ const AddFaculty = ({ onAddFaculty }) => {
                 }`}
               />
               {errors.phone && (
-                <p className="mt-1 text-sm text-red-600 flex items-center">
+                <motion.p
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-1 text-sm text-red-600 flex items-center"
+                >
                   <AlertCircle className="w-4 h-4 mr-1" />
                   {errors.phone}
-                </p>
+                </motion.p>
               )}
             </div>
             {/* Department Field */}
@@ -250,21 +308,38 @@ const AddFaculty = ({ onAddFaculty }) => {
                 <Building className="w-4 h-4 mr-2" />
                 Department <span className="text-red-500 ml-1">*</span>
               </label>
-              <input
-                type="text"
+              <select
                 name="department"
                 value={formData.department}
                 onChange={handleChange}
-                placeholder="Enter department name"
-                className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all ${
+                className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all bg-white ${
                   errors.department ? 'border-red-500 bg-red-50' : 'border-gray-300'
                 }`}
-              />
+              >
+                <option value="">Select Department</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Civil">Civil</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Chemical">Chemical</option>
+                <option value="Biotechnology">Biotechnology</option>
+                <option value="Mathematics">Mathematics</option>
+                <option value="Physics">Physics</option>
+                <option value="Chemistry">Chemistry</option>
+                <option value="English">English</option>
+                <option value="Administration">Administration</option>
+              </select>
               {errors.department && (
-                <p className="mt-1 text-sm text-red-600 flex items-center">
+                <motion.p
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-1 text-sm text-red-600 flex items-center"
+                >
                   <AlertCircle className="w-4 h-4 mr-1" />
                   {errors.department}
-                </p>
+                </motion.p>
               )}
             </div>
           </div>

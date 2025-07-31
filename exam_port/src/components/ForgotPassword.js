@@ -13,17 +13,47 @@ import { ArrowLeft, Mail, Send } from 'lucide-react-native';
 import axios from 'axios';
 import { API_IP, API_PORT } from '@env';
 import { triggerHapticFeedback } from '../utils/mobileUtils';
+import { validateEmail } from '../utils/validation';
 
 const BASE_URL = `http://${API_IP}:${API_PORT}`;
 
 const ForgotPassword = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  const handleEmailChange = (value) => {
+    setEmail(value);
+
+    // Clear previous errors
+    setErrors(prev => ({ ...prev, email: "" }));
+
+    // Validate email if user has typed something
+    if (value.trim()) {
+      const emailValidation = validateEmail(value);
+      if (!emailValidation.isValid) {
+        setErrors(prev => ({ ...prev, email: emailValidation.message }));
+      }
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+
+    const emailValidation = validateEmail(email);
+    if (!emailValidation.isValid) {
+      newErrors.email = emailValidation.message;
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleSubmit = async () => {
-    if (!email) {
+    // Validate form before submission
+    if (!validateForm()) {
       triggerHapticFeedback('error');
-      Alert.alert('Error', 'Please enter your email address.');
+      Alert.alert('Validation Error', 'Please enter a valid email address.');
       return;
     }
 
@@ -32,7 +62,7 @@ const ForgotPassword = ({ navigation }) => {
 
     try {
       const response = await axios.post(`${BASE_URL}/api/v1/auth/forgot-password`, {
-        email,
+        email: email.trim(),
       });
 
       triggerHapticFeedback('success');
@@ -80,12 +110,12 @@ const ForgotPassword = ({ navigation }) => {
           {/* Email Field with Icon */}
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Email Address</Text>
-            <View style={styles.inputWrapper}>
+            <View style={[styles.inputWrapper, errors.email && styles.inputWrapperError]}>
               <Mail size={20} color="#9CA3AF" style={styles.inputIcon} />
               <TextInput
-                style={styles.input}
+                style={[styles.input, errors.email && styles.inputError]}
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={handleEmailChange}
                 placeholder="Enter your email address"
                 keyboardType="email-address"
                 autoCapitalize="none"
@@ -93,13 +123,19 @@ const ForgotPassword = ({ navigation }) => {
                 placeholderTextColor="#9CA3AF"
               />
             </View>
+            {errors.email && (
+              <Text style={styles.errorText}>{errors.email}</Text>
+            )}
           </View>
 
           {/* Modern Submit Button */}
           <TouchableOpacity
-            style={[styles.button, loading && styles.buttonDisabled]}
+            style={[
+              styles.button,
+              (loading || Object.values(errors).some(error => error !== '')) && styles.buttonDisabled
+            ]}
             onPress={handleSubmit}
-            disabled={loading}
+            disabled={loading || Object.values(errors).some(error => error !== '')}
           >
             <View style={styles.buttonContent}>
               {loading ? (
@@ -293,6 +329,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 4,
     fontWeight: '500',
+  },
+  inputWrapperError: {
+    borderColor: '#ef4444',
+    backgroundColor: '#fef2f2',
+  },
+  inputError: {
+    color: '#ef4444',
+  },
+  errorText: {
+    color: '#ef4444',
+    fontSize: 12,
+    marginTop: 4,
+    marginLeft: 4,
   },
 });
 

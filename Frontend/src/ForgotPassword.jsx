@@ -4,34 +4,68 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
 import { Mail, ArrowLeft, Send, CheckCircle, AlertCircle } from "lucide-react";
+import { validateEmail } from "./utils/validation";
 import { BackgroundBeams } from "./Components/ui/Background-beams";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+
+  // Real-time email validation
+  const handleEmailChange = (e) => {
+    const value = e.target.value;
+    setEmail(value);
+
+    // Clear previous errors
+    setFieldErrors(prev => ({ ...prev, email: "" }));
+    setErrorMessage("");
+    setMessage("");
+
+    // Validate email if user has typed something
+    if (value.trim()) {
+      const emailValidation = validateEmail(value);
+      if (!emailValidation.isValid) {
+        setFieldErrors(prev => ({ ...prev, email: emailValidation.message }));
+      }
+    }
+  };
+
+  const validateForm = () => {
+    const errors = {};
+
+    const emailValidation = validateEmail(email);
+    if (!emailValidation.isValid) {
+      errors.email = emailValidation.message;
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
     setErrorMessage("");
-    setIsLoading(true);
 
-    if (!email) {
-      setErrorMessage("Please enter your email address.");
-      setIsLoading(false);
+    // Validate form before submission
+    if (!validateForm()) {
       return;
     }
 
+    setIsLoading(true);
+
     try {
       const response = await axios.post("http://localhost:3000/api/v1/auth/forgot-password", {
-        email,
+        email: email.trim(),
       });
 
       setMessage(response.data.message);
       setEmail("");
+      setFieldErrors({});
     } catch (error) {
       setErrorMessage(
         error.response?.data?.message || "Something went wrong. Please try again."
@@ -72,12 +106,25 @@ const ForgotPassword = () => {
                 <input
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  onChange={handleEmailChange}
+                  className={`w-full pl-12 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent transition-all ${
+                    fieldErrors.email
+                      ? 'border-red-300 focus:ring-red-500'
+                      : 'border-gray-300 focus:ring-blue-500'
+                  }`}
                   placeholder="Enter your email address"
                 />
               </div>
+              {fieldErrors.email && (
+                <motion.p
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-1 text-sm text-red-600 flex items-center"
+                >
+                  <AlertCircle className="w-4 h-4 mr-1" />
+                  {fieldErrors.email}
+                </motion.p>
+              )}
             </div>
 
             {/* Success Message */}
@@ -114,8 +161,12 @@ const ForgotPassword = () => {
             <div className="space-y-3">
               <button
                 type="submit"
-                disabled={isLoading}
-                className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2"
+                disabled={isLoading || Object.values(fieldErrors).some(error => error !== '')}
+                className={`w-full font-semibold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2 ${
+                  isLoading || Object.values(fieldErrors).some(error => error !== '')
+                    ? 'bg-gray-400 cursor-not-allowed text-white'
+                    : 'bg-blue-600 hover:bg-blue-700 text-white'
+                }`}
               >
                 {isLoading ? (
                   <>
