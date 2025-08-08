@@ -152,12 +152,12 @@ exports.getExamById = async (req, res) => {
 exports.updateExam = async (req, res) => {
   try {
     const { id } = req.params; // id = exams.id
-    const { examName, examDates } = req.body;
+    const { examName, dueDate, examDates } = req.body;
 
-    // Update exam name
+    // Update exam name and due date
     await db.promise().query(
-      "UPDATE exams SET exam_name = ? WHERE id = ?",
-      [examName, id]
+      "UPDATE exams SET exam_name = ?, dueDate = ? WHERE id = ?",
+      [examName, dueDate, id]
     );
 
     // Delete old exam dates
@@ -221,8 +221,10 @@ exports.getAllExamsWithDates = async (req, res) => {
           );
   
           return {
+            internalId: exam.id, // Add the internal database ID
             examId: exam.exam_id,
             examName: exam.exam_name,
+            dueDate: exam.dueDate,
             dates: dates.map((d) => ({
               examDate: d.examDate,
               examDutyCount : d.lecturersRequired,
@@ -230,7 +232,7 @@ exports.getAllExamsWithDates = async (req, res) => {
               relieverDuty: d.relieverRequired > 0 ? "Yes" : "No",
               session:d.examSession
             })
-            
+
           ),
           };
         })
