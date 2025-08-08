@@ -217,7 +217,6 @@ const ShowSelection = () => {
           <Text style={[styles.tableHeaderText, { flex: 2 }]}>Date</Text>
           <Text style={[styles.tableHeaderText, { flex: 2 }]}>Session</Text>
           <Text style={[styles.tableHeaderText, { flex: 2 }]}>Duty Type</Text>
-          <Text style={[styles.tableHeaderText, { flex: 3 }]}>Reason</Text>
         </View>
 
         {/* Table Rows */}
@@ -256,17 +255,6 @@ const ShowSelection = () => {
                   {selection.duty_type.replace('_', ' ')}
                 </Text>
               </View>
-            </View>
-
-            {/* Reason Column */}
-            <View style={[styles.tableCell, { flex: 3 }]}>
-              {selection.reason ? (
-                <Text style={styles.reasonText} numberOfLines={2}>
-                  {selection.reason}
-                </Text>
-              ) : (
-                <Text style={styles.noReasonText}>No reason</Text>
-              )}
             </View>
           </View>
         ))}

@@ -235,9 +235,6 @@ const ShowSelection = () => {
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
                         Status
                       </th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                        Reason
-                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
@@ -290,19 +287,6 @@ const ShowSelection = () => {
                             <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
                             <span className="text-sm text-green-700 font-medium">Submitted</span>
                           </div>
-                        </td>
-
-                        {/* Reason */}
-                        <td className="px-6 py-4">
-                          {selection.reason ? (
-                            <div className="text-sm text-gray-700 max-w-xs">
-                              <p className="truncate" title={selection.reason}>
-                                {selection.reason}
-                              </p>
-                            </div>
-                          ) : (
-                            <span className="text-sm text-gray-400 italic">No reason provided</span>
-                          )}
                         </td>
                       </motion.tr>
                     ))}
