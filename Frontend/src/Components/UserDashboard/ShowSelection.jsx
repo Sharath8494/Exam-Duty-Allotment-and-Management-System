@@ -3,6 +3,9 @@ import axios from 'axios';
 import { Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, BookOpen, CheckCircle, AlertCircle, Eye, RefreshCw, Shield, Users, XCircle } from 'lucide-react';
+import LoadingSpinner, { CardSkeleton } from '../ui/LoadingSpinner';
+import Button from '../ui/Button';
+import Card, { StatCard, InfoCard } from '../ui/Card';
 
 const ShowSelection = () => {
   const [selections, setSelections] = useState([]);
@@ -127,69 +130,79 @@ const ShowSelection = () => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center">
-              <Eye className="w-6 h-6 mr-3 text-blue-600" />
-              Your Exam Selections
-            </h1>
-            <p className="text-gray-600 mt-1">
-              View all your exam duty selections organized by exam
+    <div className="min-h-screen bg-secondary-50 p-4 md:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Header */}
+        <Card className="border-0 shadow-soft">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl md:text-3xl font-bold text-secondary-900 flex items-center">
+                <Eye className="w-6 h-6 mr-3 text-primary-600" />
+                Your Exam Selections
+              </h1>
+              <p className="text-secondary-600 mt-1">
+                View all your exam duty selections organized by exam
+              </p>
+            </div>
+            <Button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              loading={refreshing}
+              variant="primary"
+              size="md"
+              className="w-full sm:w-auto"
+            >
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Refresh
+            </Button>
+          </div>
+        </Card>
+
+        {/* Loading State */}
+        {loading && (
+          <div className="flex items-center justify-center min-h-96">
+            <LoadingSpinner
+              size="lg"
+              color="primary"
+              text="Loading your exam selections..."
+            />
+          </div>
+        )}
+
+        {/* Error State */}
+        {error && (
+          <InfoCard
+            variant="danger"
+            title="Error Loading Data"
+            description={error}
+            icon={<AlertCircle className="w-6 h-6 text-danger-500" />}
+            action={
+              <Button
+                onClick={handleRefresh}
+                variant="danger"
+                size="sm"
+              >
+                Try Again
+              </Button>
+            }
+            className="text-center"
+          />
+        )}
+
+        {/* Empty State */}
+        {!loading && !error && examData.length === 0 && (
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-8 text-center">
+            <BookOpen className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-yellow-800 mb-2">No Selections Found</h3>
+            <p className="text-yellow-700">
+              You haven't made any exam duty selections yet. Go to the exam dates section to make your selections.
             </p>
           </div>
-          <button
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-4 py-2 rounded-lg transition-colors"
-          >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
-        </div>
-      </div>
+        )}
 
-      {/* Loading State */}
-      {loading && (
-        <div className="flex items-center justify-center min-h-96">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">Loading your exam selections...</p>
-          </div>
-        </div>
-      )}
-
-      {/* Error State */}
-      {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-red-800 mb-2">Error Loading Data</h3>
-          <p className="text-red-700 mb-4">{error}</p>
-          <button
-            onClick={handleRefresh}
-            className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors"
-          >
-            Try Again
-          </button>
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!loading && !error && examData.length === 0 && (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-8 text-center">
-          <BookOpen className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-yellow-800 mb-2">No Selections Found</h3>
-          <p className="text-yellow-700">
-            You haven't made any exam duty selections yet. Go to the exam dates section to make your selections.
-          </p>
-        </div>
-      )}
-
-      {/* Exam Tables */}
-      {!loading && !error && examData.length > 0 && (
-        <div className="space-y-8">
+        {/* Exam Tables */}
+        {!loading && !error && examData.length > 0 && (
+          <div className="space-y-8">
           {examData.map((exam, examIndex) => (
             <motion.div
               key={exam.examId}
@@ -294,64 +307,29 @@ const ShowSelection = () => {
                 </table>
               </div>
 
-              {/* Table Footer with Summary */}
-              <div className="bg-gray-50 px-6 py-3 border-t border-gray-200">
-                <div className="flex items-center justify-between text-sm text-gray-600">
-                  <span>
-                    Total selections for this exam: <strong>{exam.dates.length}</strong>
-                  </span>
-                  <div className="flex space-x-4">
-                    <span>
-                      Exam Duties: <strong className="text-blue-600">
-                        {exam.dates.filter(d => d.duty_type === 'exam_duty').length}
-                      </strong>
-                    </span>
-                    <span>
-                      Reliever Duties: <strong className="text-green-600">
-                        {exam.dates.filter(d => d.duty_type === 'reliever_duty').length}
-                      </strong>
-                    </span>
-                    <span>
-                      Not Available: <strong className="text-red-600">
-                        {exam.dates.filter(d => d.duty_type === 'not_available').length}
-                      </strong>
-                    </span>
-                  </div>
-                </div>
-              </div>
+              
             </motion.div>
           ))}
         </div>
-      )}
+        )}
 
-      {/* Overall Summary */}
-      {!loading && !error && selections.length > 0 && (
-        <div className="bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-200 rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-indigo-900 mb-4">Overall Summary</h3>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
-            <div className="bg-white rounded-lg p-4 border border-indigo-100">
-              <span className="font-medium text-indigo-800">Total Exams:</span>
-              <span className="ml-2 text-indigo-700 font-bold text-lg">{examData.length}</span>
-            </div>
-            <div className="bg-white rounded-lg p-4 border border-blue-100">
-              <span className="font-medium text-blue-800">Total Selections:</span>
-              <span className="ml-2 text-blue-700 font-bold text-lg">{selections.length}</span>
-            </div>
-            <div className="bg-white rounded-lg p-4 border border-green-100">
-              <span className="font-medium text-green-800">Exam Duties:</span>
-              <span className="ml-2 text-green-700 font-bold text-lg">
-                {selections.filter(s => s.duty_type === 'exam_duty').length}
-              </span>
-            </div>
-            <div className="bg-white rounded-lg p-4 border border-red-100">
-              <span className="font-medium text-red-800">Reliever Duties:</span>
-              <span className="ml-2 text-red-700 font-bold text-lg">
-                {selections.filter(s => s.duty_type === 'reliever_duty').length}
-              </span>
+        {/* Overall Summary */}
+        {!loading && !error && selections.length > 0 && (
+          <div className="bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-200 rounded-lg p-6">
+            <h3 className="text-lg font-semibold text-indigo-900 mb-4">Overall Summary</h3>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+              <div className="bg-white rounded-lg p-4 border border-indigo-100">
+                <span className="font-medium text-indigo-800">Total Exams:</span>
+                <span className="ml-2 text-indigo-700 font-bold text-lg">{examData.length}</span>
+              </div>
+              <div className="bg-white rounded-lg p-4 border border-blue-100">
+                <span className="font-medium text-blue-800">Total Selections:</span>
+                <span className="ml-2 text-blue-700 font-bold text-lg">{selections.length}</span>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };

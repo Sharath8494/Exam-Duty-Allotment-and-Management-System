@@ -411,40 +411,70 @@ const SelectExamDates = () => {
                       {!isAlreadySaved && (
                         <div className="space-y-3">
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            {/* Exam Duty Button */}
                             <button
-                              onClick={() => toggleDateSelection(key, "Exam Duty", d.session)}
-                              className={`flex items-center justify-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all ${
-                                selected?.dutyType === "Exam Duty"
-                                  ? 'bg-blue-600 text-white shadow-lg'
-                                  : 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100'
+                              onClick={() => d.examDutyCount > 0 && toggleDateSelection(key, "Exam Duty", d.session)}
+                              disabled={d.examDutyCount <= 0}
+                              title={d.examDutyCount <= 0 ? "All exam duty slots are filled" : `${d.examDutyCount} exam duty slots available`}
+                              className={`flex flex-col items-center justify-center space-y-1 px-4 py-3 rounded-lg font-medium transition-all ${
+                                d.examDutyCount <= 0
+                                  ? 'bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed opacity-60'
+                                  : selected?.dutyType === "Exam Duty"
+                                    ? 'bg-blue-600 text-white shadow-lg'
+                                    : 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100'
                               }`}
                             >
-                              <BookOpen className="w-4 h-4" />
-                              <span>Exam Duty</span>
+                              <div className="flex items-center space-x-2">
+                                <BookOpen className="w-4 h-4" />
+                                <span>Exam Duty</span>
+                              </div>
+                              <span className="text-xs">
+                                {d.examDutyCount > 0
+                                  ? `${d.examDutyCount} slot${d.examDutyCount !== 1 ? 's' : ''} available`
+                                  : 'Slot Filled'
+                                }
+                              </span>
                             </button>
 
+                            {/* Reliever Duty Button */}
                             <button
-                              onClick={() => toggleDateSelection(key, "Reliever Duty", d.session)}
-                              className={`flex items-center justify-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all ${
-                                selected?.dutyType === "Reliever Duty"
-                                  ? 'bg-green-600 text-white shadow-lg'
-                                  : 'bg-green-50 text-green-700 border border-green-200 hover:bg-green-100'
+                              onClick={() => d.relieverDutyCount > 0 && toggleDateSelection(key, "Reliever Duty", d.session)}
+                              disabled={d.relieverDutyCount <= 0}
+                              title={d.relieverDutyCount <= 0 ? "All reliever duty slots are filled" : `${d.relieverDutyCount} reliever duty slots available`}
+                              className={`flex flex-col items-center justify-center space-y-1 px-4 py-3 rounded-lg font-medium transition-all ${
+                                d.relieverDutyCount <= 0
+                                  ? 'bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed opacity-60'
+                                  : selected?.dutyType === "Reliever Duty"
+                                    ? 'bg-green-600 text-white shadow-lg'
+                                    : 'bg-green-50 text-green-700 border border-green-200 hover:bg-green-100'
                               }`}
                             >
-                              <Users className="w-4 h-4" />
-                              <span>Reliever Duty</span>
+                              <div className="flex items-center space-x-2">
+                                <Users className="w-4 h-4" />
+                                <span>Reliever Duty</span>
+                              </div>
+                              <span className="text-xs">
+                                {d.relieverDutyCount > 0
+                                  ? `${d.relieverDutyCount} slot${d.relieverDutyCount !== 1 ? 's' : ''} available`
+                                  : 'Slot Filled'
+                                }
+                              </span>
                             </button>
 
+                            {/* Not Available Button */}
                             <button
                               onClick={() => toggleDateSelection(key, "Not Available", d.session)}
-                              className={`flex items-center justify-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all ${
+                              className={`flex flex-col items-center justify-center space-y-1 px-4 py-3 rounded-lg font-medium transition-all ${
                                 selected?.dutyType === "Not Available"
                                   ? 'bg-red-600 text-white shadow-lg'
                                   : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
                               }`}
                             >
-                              <AlertCircle className="w-4 h-4" />
-                              <span>Not Available</span>
+                              <div className="flex items-center space-x-2">
+                                <AlertCircle className="w-4 h-4" />
+                                <span>Not Available</span>
+                              </div>
+                              <span className="text-xs">Mark as unavailable</span>
                             </button>
                           </div>
 

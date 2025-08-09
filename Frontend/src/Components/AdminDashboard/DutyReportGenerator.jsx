@@ -51,6 +51,9 @@ const DutyReportGenerator = () => {
         return acc;
       }, {});
 
+      // Get exam name from the first duty record (all records will have the same exam_name)
+      const examName = dutyData.length > 0 ? dutyData[0].exam_name : 'Unknown Exam';
+
       const content = [
         {
           text: "INVIGILATION DUTY FOR END SEM EXAMINATIONS",
@@ -59,7 +62,7 @@ const DutyReportGenerator = () => {
           margin: [0, 0, 0, 20],
         },
         {
-          text: `Exam ID: ${examId}`,
+          text: `Exam: ${examName} (ID: ${examId})`,
           style: "subheader",
           alignment: "center",
           margin: [0, 0, 0, 20],
@@ -68,19 +71,22 @@ const DutyReportGenerator = () => {
 
       // Generate a table per faculty
       Object.entries(grouped).forEach(([name, duties]) => {
-      content.push(
-    
-        {
-          style: "tableStyle",
-          table: {
-            headerRows: 2,
-            widths: ["auto", "*", "*", "*", "*"],
-            body: [
-              // 👇 Name row as first row, spanning all 5 columns
-              [
-                { text: name, bold: true, colSpan: 5, alignment: "center", fillColor: "#f2f2f2" },
-                {}, {}, {}, {}
-              ],
+        // Get email from the first duty record for this faculty
+        const facultyEmail = duties.length > 0 ? duties[0].email : '';
+        const facultyDisplayName = facultyEmail ? `${name} (${facultyEmail})` : name;
+
+        content.push(
+          {
+            style: "tableStyle",
+            table: {
+              headerRows: 2,
+              widths: ["auto", "*", "*", "*", "*"],
+              body: [
+                // 👇 Name and email row as first row, spanning all 5 columns
+                [
+                  { text: facultyDisplayName, bold: true, colSpan: 5, alignment: "center", fillColor: "#f2f2f2" },
+                  {}, {}, {}, {}
+                ],
               // 👇 Table headers
               [
                 { text: "S.No", bold: true },

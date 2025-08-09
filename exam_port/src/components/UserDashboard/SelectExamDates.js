@@ -241,27 +241,110 @@ const SelectExamDates = () => {
                 ) : (
                   <>
                     <View style={styles.buttonGroup}>
-                      {["Exam Duty", "Reliever Duty", "Not Available"].map(
-                        (type) => (
-                          <TouchableOpacity
-                            key={type}
-                            onPress={() => toggleDateSelection(key, type, d.session)}
-                            style={[
-                              styles.button,
-                              selected?.dutyType === type && styles.activeButton,
-                            ]}
-                          >
-                            <Text
-                              style={[
-                                styles.buttonText,
-                                selected?.dutyType === type && styles.activeButtonText,
-                              ]}
-                            >
-                              {type}
-                            </Text>
-                          </TouchableOpacity>
-                        )
-                      )}
+                      {/* Exam Duty Button */}
+                      <TouchableOpacity
+                        onPress={() => {
+                          if (d.examDutyCount > 0) {
+                            triggerHapticFeedback('light');
+                            toggleDateSelection(key, "Exam Duty", d.session);
+                          }
+                        }}
+                        disabled={d.examDutyCount <= 0}
+                        style={[
+                          styles.button,
+                          selected?.dutyType === "Exam Duty" && styles.activeButton,
+                          d.examDutyCount <= 0 && styles.disabledButton,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.buttonText,
+                            selected?.dutyType === "Exam Duty" && styles.activeButtonText,
+                            d.examDutyCount <= 0 && styles.disabledButtonText,
+                          ]}
+                        >
+                          Exam Duty
+                        </Text>
+                        <Text
+                          style={[
+                            styles.slotText,
+                            selected?.dutyType === "Exam Duty" && styles.activeSlotText,
+                            d.examDutyCount <= 0 && styles.disabledSlotText,
+                          ]}
+                        >
+                          {d.examDutyCount > 0
+                            ? `${d.examDutyCount} slot${d.examDutyCount !== 1 ? 's' : ''} available`
+                            : 'Slot Filled'
+                          }
+                        </Text>
+                      </TouchableOpacity>
+
+                      {/* Reliever Duty Button */}
+                      <TouchableOpacity
+                        onPress={() => {
+                          if (d.relieverDutyCount > 0) {
+                            triggerHapticFeedback('light');
+                            toggleDateSelection(key, "Reliever Duty", d.session);
+                          }
+                        }}
+                        disabled={d.relieverDutyCount <= 0}
+                        style={[
+                          styles.button,
+                          selected?.dutyType === "Reliever Duty" && styles.activeButton,
+                          d.relieverDutyCount <= 0 && styles.disabledButton,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.buttonText,
+                            selected?.dutyType === "Reliever Duty" && styles.activeButtonText,
+                            d.relieverDutyCount <= 0 && styles.disabledButtonText,
+                          ]}
+                        >
+                          Reliever Duty
+                        </Text>
+                        <Text
+                          style={[
+                            styles.slotText,
+                            selected?.dutyType === "Reliever Duty" && styles.activeSlotText,
+                            d.relieverDutyCount <= 0 && styles.disabledSlotText,
+                          ]}
+                        >
+                          {d.relieverDutyCount > 0
+                            ? `${d.relieverDutyCount} slot${d.relieverDutyCount !== 1 ? 's' : ''} available`
+                            : 'Slot Filled'
+                          }
+                        </Text>
+                      </TouchableOpacity>
+
+                      {/* Not Available Button */}
+                      <TouchableOpacity
+                        onPress={() => {
+                          triggerHapticFeedback('light');
+                          toggleDateSelection(key, "Not Available", d.session);
+                        }}
+                        style={[
+                          styles.button,
+                          selected?.dutyType === "Not Available" && styles.activeButton,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.buttonText,
+                            selected?.dutyType === "Not Available" && styles.activeButtonText,
+                          ]}
+                        >
+                          Not Available
+                        </Text>
+                        <Text
+                          style={[
+                            styles.slotText,
+                            selected?.dutyType === "Not Available" && styles.activeSlotText,
+                          ]}
+                        >
+                          Mark as unavailable
+                        </Text>
+                      </TouchableOpacity>
                     </View>
 
                     {selected?.dutyType === "Not Available" && (
@@ -459,6 +542,27 @@ const styles = StyleSheet.create({
   activeButtonText: {
     color: "white",
     fontWeight: "700",
+  },
+  disabledButton: {
+    backgroundColor: "#f3f4f6",
+    borderColor: "#d1d5db",
+    opacity: 0.6,
+  },
+  disabledButtonText: {
+    color: "#9ca3af",
+    fontWeight: "500",
+  },
+  slotText: {
+    fontSize: 10,
+    color: "#6b7280",
+    marginTop: 2,
+    textAlign: "center",
+  },
+  activeSlotText: {
+    color: "rgba(255, 255, 255, 0.8)",
+  },
+  disabledSlotText: {
+    color: "#9ca3af",
   },
   textArea: {
     marginTop: 12,

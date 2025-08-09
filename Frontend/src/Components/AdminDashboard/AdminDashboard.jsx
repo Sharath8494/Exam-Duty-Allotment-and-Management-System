@@ -45,7 +45,7 @@ const AdminDashboard = () => {
       <div className="flex flex-1 relative pt-20 md:pt-0">
         {/* Sidebar */}
         <aside
-          className={`sidebar-full-height fixed md:static top-20 md:top-0 left-0 z-40 w-64 bg-white shadow-xl border-r border-gray-200 transform transition-transform duration-300 ease-in-out
+          className={`sidebar-full-height fixed top-20 left-0 z-40 w-64 bg-white shadow-xl border-r border-gray-200 transform transition-transform duration-300 ease-in-out
             ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
         >
           <Sidebar
@@ -64,8 +64,9 @@ const AdminDashboard = () => {
         )}
 
         {/* Main Content */}
-        <main className="flex-1 p-4 md:p-8 min-h-screen overflow-y-auto bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/30">
-          <div className="max-w-7xl mx-auto">
+        <main className="flex-1 md:ml-64 h-screen overflow-hidden bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/30">
+          <div className="h-full overflow-y-auto p-4 md:p-8 pt-24 md:pt-8">
+            <div className="max-w-7xl mx-auto">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeSection}
@@ -101,6 +102,7 @@ const AdminDashboard = () => {
                 )}
               </motion.div>
             </AnimatePresence>
+            </div>
           </div>
         </main>
       </div>

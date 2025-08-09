@@ -37,6 +37,7 @@ const UserDashboard = ({ navigation }) => {
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const sidebarAnimation = useState(new Animated.Value(-280))[0]; // Start off-screen
   const backdropAnimation = useState(new Animated.Value(0))[0]; // Start transparent
+  const scrollY = useState(new Animated.Value(0))[0];
 
   useEffect(() => {
     const subscription = Dimensions.addEventListener('change', ({ window }) => {
@@ -285,10 +286,13 @@ const UserDashboard = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <Navbar onToggleSidebar={() => {
-        triggerHapticFeedback('light');
-        setSidebarOpen(!sidebarOpen);
-      }} />
+      <Navbar
+        onToggleSidebar={() => {
+          triggerHapticFeedback('light');
+          setSidebarOpen(!sidebarOpen);
+        }}
+        scrollY={scrollY}
+      />
 
       {/* Breadcrumb Navigation */}
       <Breadcrumb
@@ -298,9 +302,16 @@ const UserDashboard = ({ navigation }) => {
       />
 
       <View style={styles.dashboard}>
-        <ScrollView style={styles.content}>
+        <Animated.ScrollView
+          style={styles.content}
+          onScroll={Animated.event(
+            [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+            { useNativeDriver: false }
+          )}
+          scrollEventThrottle={16}
+        >
           {renderContent()}
-        </ScrollView>
+        </Animated.ScrollView>
 
         {/* Animated Backdrop */}
         <Animated.View

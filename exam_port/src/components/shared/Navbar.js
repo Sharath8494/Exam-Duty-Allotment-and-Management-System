@@ -1,13 +1,61 @@
-import React from "react";
-import { View, Text, Image, StyleSheet, TouchableOpacity } from "react-native";
+import React, { useState, useEffect, useRef } from "react";
+import { View, Text, Image, StyleSheet, TouchableOpacity, Animated } from "react-native";
 import { Menu, GraduationCap } from "lucide-react-native";
 import { triggerHapticFeedback } from "../../utils/mobileUtils";
 
-const Navbar = ({ onToggleSidebar }) => {
+const Navbar = ({ onToggleSidebar, scrollY }) => {
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+  const translateY = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (scrollY) {
+      const listenerId = scrollY.addListener(({ value }) => {
+        const currentScrollY = value;
+
+        // Show navbar when scrolling up or at top
+        if (currentScrollY < lastScrollY || currentScrollY < 10) {
+          if (!isVisible) {
+            setIsVisible(true);
+            Animated.timing(translateY, {
+              toValue: 0,
+              duration: 300,
+              useNativeDriver: true,
+            }).start();
+          }
+        }
+        // Hide navbar when scrolling down (but not at the very top)
+        else if (currentScrollY > lastScrollY && currentScrollY > 100) {
+          if (isVisible) {
+            setIsVisible(false);
+            Animated.timing(translateY, {
+              toValue: -100,
+              duration: 300,
+              useNativeDriver: true,
+            }).start();
+          }
+        }
+
+        setLastScrollY(currentScrollY);
+      });
+
+      return () => {
+        scrollY.removeListener(listenerId);
+      };
+    }
+  }, [scrollY, isVisible, lastScrollY, translateY]);
+
   return (
     <>
-      {/* Modern Navbar Container */}
-      <View style={styles.navbar}>
+      {/* Animated Navbar Container */}
+      <Animated.View
+        style={[
+          styles.navbar,
+          {
+            transform: [{ translateY }],
+          }
+        ]}
+      >
         <View style={styles.navInner}>
           {/* Enhanced Mobile Toggle Button */}
           <TouchableOpacity
@@ -44,7 +92,7 @@ const Navbar = ({ onToggleSidebar }) => {
             </View>
           </View>
         </View>
-      </View>
+      </Animated.View>
 
       {/* Enhanced Spacer */}
       <View style={styles.spacer} />

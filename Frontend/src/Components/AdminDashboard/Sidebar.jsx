@@ -12,7 +12,7 @@ import {
   User,
   LogOut,
   Shield,
-  BarChart3
+  BarChart3,
 } from "lucide-react";
 
 const Sidebar = ({ activeSection, setActiveSection, onNavigate }) => {
@@ -55,6 +55,8 @@ const Sidebar = ({ activeSection, setActiveSection, onNavigate }) => {
     localStorage.clear();
     window.location.href = "/";
   };
+
+
 
   const navItems = [
     {
@@ -147,6 +149,8 @@ const Sidebar = ({ activeSection, setActiveSection, onNavigate }) => {
 
         
 
+
+
         {/* Navigation */}
         <nav className="space-y-2 flex-1">
           {navItems.map((item) => (
@@ -160,8 +164,8 @@ const Sidebar = ({ activeSection, setActiveSection, onNavigate }) => {
               }}
               className={`flex items-start w-full px-4 py-4 rounded-xl text-left transition-all duration-200 group ${
                 activeSection === item.id
-                  ? "bg-red-600 text-white shadow-lg shadow-red-600/25"
-                  : "hover:bg-gray-50 text-gray-700 hover:text-gray-900"
+                  ? "bg-primary-600 text-white shadow-lg shadow-primary-600/25"
+                  : "hover:bg-secondary-50 text-secondary-700 hover:text-secondary-900"
               }`}
             >
               <div className="flex-shrink-0">
@@ -171,7 +175,7 @@ const Sidebar = ({ activeSection, setActiveSection, onNavigate }) => {
                 <span className="font-semibold text-sm block">{item.label}</span>
                 {item.description && (
                   <span className={`text-xs mt-1 block ${
-                    activeSection === item.id ? "text-red-100" : "text-gray-500"
+                    activeSection === item.id ? "text-primary-100" : "text-secondary-500"
                   }`}>
                     {item.description}
                   </span>
@@ -194,8 +198,8 @@ const Sidebar = ({ activeSection, setActiveSection, onNavigate }) => {
               onClick={item.action}
               className={`flex items-start w-full px-4 py-3 rounded-xl text-left transition-all duration-200 group ${
                 item.id === "logout"
-                  ? "hover:bg-red-50 text-red-600 hover:text-red-700"
-                  : "hover:bg-gray-50 text-gray-700 hover:text-gray-900"
+                  ? "hover:bg-danger-50 text-danger-600 hover:text-danger-700"
+                  : "hover:bg-secondary-50 text-secondary-700 hover:text-secondary-900"
               }`}
             >
               <div className="flex-shrink-0">
@@ -204,7 +208,7 @@ const Sidebar = ({ activeSection, setActiveSection, onNavigate }) => {
               <div className="flex-1 min-w-0">
                 <span className="font-semibold text-sm block">{item.label}</span>
                 {item.description && (
-                  <span className="text-xs mt-1 block text-gray-500">
+                  <span className="text-xs mt-1 block text-secondary-500">
                     {item.description}
                   </span>
                 )}

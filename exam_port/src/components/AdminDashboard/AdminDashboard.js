@@ -32,6 +32,7 @@ const AdminDashboard = ({ navigation }) => {
   const [screenWidth, setScreenWidth] = useState(Dimensions.get('window').width);
   const sidebarAnimation = useState(new Animated.Value(-280))[0];
   const backdropAnimation = useState(new Animated.Value(0))[0];
+  const scrollY = useState(new Animated.Value(0))[0];
 
   useEffect(() => {
     const subscription = Dimensions.addEventListener('change', ({ window }) => {
@@ -140,10 +141,13 @@ const AdminDashboard = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <Navbar onToggleSidebar={() => {
-        triggerHapticFeedback('light');
-        setSidebarOpen(!sidebarOpen);
-      }} />
+      <Navbar
+        onToggleSidebar={() => {
+          triggerHapticFeedback('light');
+          setSidebarOpen(!sidebarOpen);
+        }}
+        scrollY={scrollY}
+      />
 
       {/* Breadcrumb Navigation */}
       <Breadcrumb
@@ -153,9 +157,16 @@ const AdminDashboard = ({ navigation }) => {
       />
 
       <View style={styles.dashboard}>
-        <ScrollView style={styles.content}>
+        <Animated.ScrollView
+          style={styles.content}
+          onScroll={Animated.event(
+            [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+            { useNativeDriver: false }
+          )}
+          scrollEventThrottle={16}
+        >
           {renderSection()}
-        </ScrollView>
+        </Animated.ScrollView>
 
         {/* Animated Backdrop */}
         <Animated.View

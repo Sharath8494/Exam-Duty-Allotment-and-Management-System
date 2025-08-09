@@ -256,32 +256,10 @@ const ShowSelection = () => {
                 </Text>
               </View>
             </View>
+
+            
           </View>
         ))}
-      </View>
-
-      {/* Table Footer with Summary */}
-      <View style={styles.tableFooter}>
-        <Text style={styles.footerText}>
-          Total: <Text style={styles.footerBold}>{exam.dates.length}</Text>
-        </Text>
-        <View style={styles.footerStats}>
-          <Text style={styles.footerStat}>
-            Exam: <Text style={[styles.footerBold, { color: '#3B82F6' }]}>
-              {exam.dates.filter(d => d.duty_type === 'exam_duty').length}
-            </Text>
-          </Text>
-          <Text style={styles.footerStat}>
-            Reliever: <Text style={[styles.footerBold, { color: '#10B981' }]}>
-              {exam.dates.filter(d => d.duty_type === 'reliever_duty').length}
-            </Text>
-          </Text>
-          <Text style={styles.footerStat}>
-            N/A: <Text style={[styles.footerBold, { color: '#EF4444' }]}>
-              {exam.dates.filter(d => d.duty_type === 'not_available').length}
-            </Text>
-          </Text>
-        </View>
       </View>
     </View>
   );
@@ -381,14 +359,6 @@ const ShowSelection = () => {
               <View style={styles.summaryCard}>
                 <Text style={styles.summaryLabel}>Total Selections</Text>
                 <Text style={[styles.summaryNumber, { color: '#3B82F6' }]}>{selections.length}</Text>
-              </View>
-              <View style={styles.summaryCard}>
-                <Text style={styles.summaryLabel}>Exam Duties</Text>
-                <Text style={[styles.summaryNumber, { color: '#10B981' }]}>{examDuties}</Text>
-              </View>
-              <View style={styles.summaryCard}>
-                <Text style={styles.summaryLabel}>Reliever Duties</Text>
-                <Text style={[styles.summaryNumber, { color: '#EF4444' }]}>{relieverDuties}</Text>
               </View>
             </View>
           </View>
@@ -582,16 +552,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textTransform: 'capitalize',
   },
-  reasonText: {
-    fontSize: 12,
-    color: '#6B7280',
-    lineHeight: 16,
-  },
-  noReasonText: {
-    fontSize: 12,
-    color: '#9CA3AF',
-    fontStyle: 'italic',
-  },
+  
+
   tableFooter: {
     backgroundColor: '#F9FAFB',
     paddingVertical: 12,

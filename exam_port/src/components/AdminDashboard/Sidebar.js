@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 40,
     height: 40,
-    backgroundColor: "#fee2e2",
+    backgroundColor: "#eff6ff",
     borderRadius: 20,
     justifyContent: "center",
     alignItems: "center",
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   },
   userRole: {
     fontSize: 12,
-    color: "#dc2626",
+    color: "#2563eb",
     fontWeight: "500",
   },
   navItem: {
@@ -273,8 +273,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   navItemActive: {
-    backgroundColor: "#dc2626",
-    shadowColor: "#dc2626",
+    backgroundColor: "#2563eb",
+    shadowColor: "#2563eb",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,

@@ -40,9 +40,20 @@ const DutyReportGeneratorMobile = () => {
       return acc;
     }, {});
 
-    const htmlParts = ['<h1 style="text-align:center;">Invigilation Duty Report</h1>', `<h3 style="text-align:center;">Exam ID: ${examId}</h3>`];
+    // Get exam name from the first duty record
+    const examName = dutyData.length > 0 ? dutyData[0].exam_name : 'Unknown Exam';
+
+    const htmlParts = [
+      '<h1 style="text-align:center;">INVIGILATION DUTY FOR END SEM EXAMINATIONS</h1>',
+      `<h3 style="text-align:center;">Exam: ${examName} (ID: ${examId})</h3>`
+    ];
+
     for (const [name, duties] of Object.entries(grouped)) {
-      htmlParts.push(`<h2>${name}</h2><table border="1" style="width:100%;border-collapse:collapse;"><tr><th>S No</th><th>Dept</th><th>Date</th><th>Duty Type</th><th>Session</th></tr>`);
+      // Get email from the first duty record for this faculty
+      const facultyEmail = duties.length > 0 ? duties[0].email : '';
+      const facultyDisplayName = facultyEmail ? `${name} (${facultyEmail})` : name;
+
+      htmlParts.push(`<h2 style="text-align:center;background-color:#f2f2f2;padding:8px;margin:10px 0;">${facultyDisplayName}</h2><table border="1" style="width:100%;border-collapse:collapse;"><tr><th>S No</th><th>Dept</th><th>Date</th><th>Duty Type</th><th>Session</th></tr>`);
       duties.forEach((d, idx) => {
         htmlParts.push(`<tr><td>${idx+1}</td><td>${d.department}</td><td>${new Date(d.exam_date).toLocaleDateString("en-GB")}</td><td>${d.duty_type}</td><td>${d.session}</td></tr>`);
       });

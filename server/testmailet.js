@@ -1,5 +1,4 @@
 
-
 // Load .env
 const { getTinyLLaMAEmailContent, sendEmail } = require('./controllers/aiEmailAgent.js'); // Update with actual file name
 
@@ -10,7 +9,7 @@ const { getTinyLLaMAEmailContent, sendEmail } = require('./controllers/aiEmailAg
     const emailText = await getTinyLLaMAEmailContent(prompt);
     console.log('\n✅ AI Response:\n', emailText);
     
-    // Comment this if you don’t want to send the email during testing
+    // Comment this if you don't want to send the email during testing
     await sendEmail('praneethkumar189201@gmail.com', 'Exam Duty Notification', emailText);
     console.log('\n📧 Email sent successfully!');
   } catch (err) {

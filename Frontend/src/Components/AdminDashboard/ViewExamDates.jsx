@@ -3,6 +3,9 @@ import axios from "axios";
 import { motion } from "framer-motion";
 import { Calendar, Clock, Users, BookOpen, AlertCircle, CheckCircle, Eye, RefreshCw, Edit3, Trash2, Plus } from "lucide-react";
 import { toast } from "react-toastify";
+import LoadingSpinner, { CardSkeleton } from '../ui/LoadingSpinner';
+import Button from '../ui/Button';
+import Card, { StatCard, InfoCard } from '../ui/Card';
 
 const ViewExamDates = () => {
   const [examDates, setExamDates] = useState([]);

@@ -361,22 +361,26 @@ exports.displaySelectionsByExam = async (req, res) => {
     try {
         
         const [selections] = await db.promise().query(`
-            SELECT 
+            SELECT
                 es.selection_id,
                 u.id as user_id,
                 u.name as user_name,
+                u.email,
                 u.department,
+                e.exam_name,
                 es.exam_date,
                 es.duty_type,
                 es.session,
                 es.created_at as selection_time
-            FROM 
+            FROM
                 exam_selections es
-            JOIN 
+            JOIN
                 users u ON es.user_id = u.id
-            WHERE 
+            JOIN
+                exams e ON es.exam_id = e.exam_id
+            WHERE
                 es.exam_id = ?
-            ORDER BY 
+            ORDER BY
                 es.exam_date, u.name
         `, [id]);
 
