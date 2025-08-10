@@ -149,6 +149,8 @@ const validateName = (name, options = {}) => {
 // Department validation
 const validateDepartment = (department) => {
   const validDepartments = [
+    'MCA',
+    'MBA',
     'Computer Science',
     'Information Technology',
     'Electronics',
@@ -156,11 +158,9 @@ const validateDepartment = (department) => {
     'Civil',
     'Electrical',
     'Chemical',
-    'Biotechnology',
     'Mathematics',
     'Physics',
     'Chemistry',
-    'English',
     'Administration'
   ];
 

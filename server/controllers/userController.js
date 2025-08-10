@@ -4,7 +4,8 @@ const bcrypt = require('bcryptjs');
 const {
   validateName,
   validatePhone,
-  validatePassword
+  validatePassword,
+  validateEmail
 } = require('../utils/validation');
 // Get all users
 exports.getAllUsers = async (req, res) => {
@@ -120,7 +121,7 @@ exports.createUser = (req, res) => {
   // Update user
   exports.updateUser = (req, res) => {
     const { id } = req.params;
-    const { name, phone, newPassword } = req.body;
+    const { name, email, phone, department, role, newPassword } = req.body;
 
     // Validate inputs
     const validationErrors = {};
@@ -133,11 +134,27 @@ exports.createUser = (req, res) => {
       }
     }
 
+    // Validate email if provided
+    if (email !== undefined && email !== null && email !== '') {
+      const emailValidation = validateEmail(email);
+      if (!emailValidation.isValid) {
+        validationErrors.email = emailValidation.message;
+      }
+    }
+
     // Validate phone if provided
     if (phone !== undefined && phone !== null && phone !== '') {
       const phoneValidation = validatePhone(phone, { required: false });
       if (!phoneValidation.isValid) {
         validationErrors.phone = phoneValidation.message;
+      }
+    }
+
+    // Validate role if provided
+    if (role !== undefined && role !== null && role !== '') {
+      const validRoles = ['faculty', 'admin'];
+      if (!validRoles.includes(role.toLowerCase())) {
+        validationErrors.role = 'Role must be either faculty or admin';
       }
     }
 
@@ -162,8 +179,17 @@ exports.createUser = (req, res) => {
     if (name !== undefined) {
       updates.name = name.trim();
     }
+    if (email !== undefined && email !== null && email !== '') {
+      updates.email = email.trim().toLowerCase();
+    }
     if (phone !== undefined) {
       updates.phone = phone ? phone.trim() : null;
+    }
+    if (department !== undefined) {
+      updates.department = department ? department.trim() : null;
+    }
+    if (role !== undefined && role !== null && role !== '') {
+      updates.role = role.toLowerCase();
     }
     if (newPassword !== undefined && newPassword !== null && newPassword !== '') {
       updates.password = bcrypt.hashSync(newPassword, 10);
@@ -177,6 +203,9 @@ exports.createUser = (req, res) => {
     db.query('UPDATE users SET ? WHERE id = ?', [updates, id], (err) => {
       if (err) {
         console.error('Error updating user:', err);
+        if (err.code === 'ER_DUP_ENTRY') {
+          return res.status(400).json({ error: 'Email already exists' });
+        }
         return res.status(500).json({ error: 'Update failed' });
       }
       res.json({ message: 'User updated successfully' });

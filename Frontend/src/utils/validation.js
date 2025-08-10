@@ -282,7 +282,10 @@ export const validateDepartment = (department) => {
     'Physics',
     'Chemistry',
     'English',
-    'Administration'
+    'Administration',
+    'MCA',
+    'MBA'
+    
   ];
 
   if (!department) {
