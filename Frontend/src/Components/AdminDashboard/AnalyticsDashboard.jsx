@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import axios from "axios";
-import { analyticsAPI } from "../../services/analyticsAPI";
+import { analyticsAPI } from "../../services/api";
 
 const AnalyticsDashboard = () => {
   const [analyticsData, setAnalyticsData] = useState({
@@ -36,12 +35,12 @@ const AnalyticsDashboard = () => {
     try {
       // Fetch from your backend API endpoints
       const [overview, departments, dutyTypes, trends, workload, exams] = await Promise.all([
-        axios.get(`http://localhost:3000/api/v1/analytics/overview?days=${selectedTimeRange}`),
-        axios.get(`http://localhost:3000/api/v1/analytics/departments?days=${selectedTimeRange}`),
-        axios.get(`http://localhost:3000/api/v1/analytics/duty-types?days=${selectedTimeRange}`),
-        axios.get(`http://localhost:3000/api/v1/analytics/trends?days=${selectedTimeRange}`),
-        axios.get(`http://localhost:3000/api/v1/analytics/faculty-workload?days=${selectedTimeRange}`),
-        axios.get(`http://localhost:3000/api/v1/analytics/exam-stats?days=${selectedTimeRange}`)
+        analyticsAPI.getOverview(selectedTimeRange),
+        analyticsAPI.getDepartments(selectedTimeRange),
+        analyticsAPI.getDutyTypes(selectedTimeRange),
+        analyticsAPI.getTrends(selectedTimeRange),
+        analyticsAPI.getFacultyWorkload(selectedTimeRange),
+        analyticsAPI.getExamStats(selectedTimeRange)
       ]);
 
       setAnalyticsData({

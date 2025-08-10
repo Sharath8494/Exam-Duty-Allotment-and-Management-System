@@ -1,10 +1,10 @@
 "use client";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Mail, Lock, LogIn, AlertCircle } from "lucide-react";
 import { validateEmail, validatePassword } from "./utils/validation";
+import { authAPI } from "./services/api";
 
 const UserLogin = () => {
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -79,7 +79,7 @@ const UserLogin = () => {
     setIsLoading(true);
 
     try {
-      const response = await axios.post("http://localhost:3000/api/v1/auth/login", {
+      const response = await authAPI.login({
         email: email.trim(),
         password,
       });

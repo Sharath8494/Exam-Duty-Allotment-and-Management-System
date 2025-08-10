@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import { examAPI } from '../../services/api';
 
 const CompletedExamDates = () => {
   const [examDates, setExamDates] = useState([]);
@@ -9,7 +9,7 @@ const CompletedExamDates = () => {
   useEffect(() => {
     const fetchCompletedExamDates = async () => {
       try {
-        const response = await axios.get('http://localhost:3000/api/v1/exam/exams/completed');
+        const response = await examAPI.getCompletedExams();
         setExamDates(response.data.completedExamDates || []);
       } catch (err) {
         setError('Failed to fetch completed exam dates');

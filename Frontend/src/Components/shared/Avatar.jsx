@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import { userAPI } from "../../services/api";
 
 const Avatar = ({ 
   user, 
@@ -45,9 +45,7 @@ const Avatar = ({
   useEffect(() => {
     const fetchProfilePic = async () => {
       try {
-        const response = await axios.get(
-          `http://localhost:3000/api/v1/users/user/${user.id}/profile-picture`
-        );
+        const response = await userAPI.getProfilePicture(user.id);
         setProfilePic(response.data.picurl);
       } catch (err) {
         setError("Failed to fetch profile picture");

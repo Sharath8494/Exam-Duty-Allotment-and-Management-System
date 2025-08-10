@@ -9,7 +9,7 @@ import UserDashboard from "./Components/UserDashboard/UserDashboard";  // Modifi
 import AdminDashboard from "./Components/AdminDashboard/AdminDashboard";  // Modified import for Admin Dashboard
 import Unauthorized from "../Unautherized";
 import Profile from "./Components/shared/Profile"; // Importing Profile component
-import PrivateRoutes from "./PrivateRoutes"
+import PrivateRoutes from "./PrivateRoutes";
 
 
 const App = () => {
@@ -17,14 +17,11 @@ const App = () => {
   return (
     <Router>
       <Routes>
-        
-     
-    
-      <Route path="/unauthorized" element={<Unauthorized />} />
+        <Route path="/unauthorized" element={<Unauthorized />} />
         <Route path="/" element={<UserLogin />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
-        <Route path="/user" element={<PrivateRoutes allowed={["faculty"]}><UserDashboard /></PrivateRoutes>} /> 
+        <Route path="/user" element={<PrivateRoutes allowed={["faculty"]}><UserDashboard /></PrivateRoutes>} />
         <Route path="/admindashboard" element={<PrivateRoutes allowed={["admin"]}><AdminDashboard /></PrivateRoutes>} />
       </Routes>
     </Router>

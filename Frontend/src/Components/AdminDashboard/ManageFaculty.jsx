@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Users,
@@ -18,6 +17,7 @@ import {
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Avatar from "../shared/Avatar";
+import { userAPI } from "../../services/api";
 
 const ManageFaculty = () => {
   const [facultyList, setFacultyList] = useState([]);
@@ -31,6 +31,7 @@ const ManageFaculty = () => {
     department: "",
     role: ""
   });
+  const [editErrors, setEditErrors] = useState({});
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
@@ -38,9 +39,9 @@ const ManageFaculty = () => {
   const fetchFaculty = async () => {
     try {
       setLoading(true);
-      const res = await axios.get("http://localhost:3000/api/v1/users");
-      setFacultyList(res.data.data);
-      setFilteredFaculty(res.data.data);
+      const response = await userAPI.getAllUsers();
+      setFacultyList(response.data.data);
+      setFilteredFaculty(response.data.data);
       setLoading(false);
     } catch (error) {
       console.error("Error fetching faculty data:", error);
@@ -75,7 +76,7 @@ const ManageFaculty = () => {
   const handleDelete = async (id, name) => {
     if (window.confirm(`Are you sure you want to delete ${name}? This action cannot be undone.`)) {
       try {
-        await axios.delete(`http://localhost:3000/api/v1/users/${id}`);
+        await userAPI.deleteUser(id);
         toast.success(`${name} has been deleted successfully`);
         await fetchFaculty();
       } catch (error) {
@@ -100,18 +101,62 @@ const ManageFaculty = () => {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setEditData(prev => ({ ...prev, [name]: value }));
+
+    // Clear any existing error for this field
+    if (editErrors[name]) {
+      setEditErrors(prev => ({ ...prev, [name]: "" }));
+    }
+  };
+
+  const validateEditForm = () => {
+    const errors = {};
+
+    if (!editData.name?.trim()) {
+      errors.name = "Name is required";
+    }
+
+    if (!editData.email?.trim()) {
+      errors.email = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editData.email)) {
+      errors.email = "Please enter a valid email address";
+    }
+
+    if (!editData.role) {
+      errors.role = "Role is required";
+    }
+
+    setEditErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
   const handleSubmitEdit = async (e) => {
     e.preventDefault();
+
+    if (!validateEditForm()) {
+      toast.error("Please fix the validation errors");
+      return;
+    }
+
     try {
-      await axios.put(`http://localhost:3000/api/v1/users/${selectedFaculty.id}/role`, editData);
+      await userAPI.updateUser(selectedFaculty.id, editData);
       toast.success("Faculty updated successfully");
       setIsModalOpen(false);
       await fetchFaculty();
     } catch (error) {
       console.error("Error updating faculty:", error);
-      toast.error("Failed to update faculty");
+
+      // Handle specific error messages from server
+      if (error.response?.data?.message === 'Validation failed') {
+        const errors = error.response.data.errors;
+        setEditErrors(errors);
+        const errorMessages = Object.values(errors).join(', ');
+        toast.error(`Validation Error: ${errorMessages}`);
+      } else if (error.response?.data?.error === 'Email already exists') {
+        toast.error("Email address is already in use by another user");
+      } else {
+        const errorMsg = error.response?.data?.message || error.response?.data?.error || "Failed to update faculty";
+        toast.error(errorMsg);
+      }
     }
   };
 
@@ -125,6 +170,7 @@ const ManageFaculty = () => {
       department: "",
       role: ""
     });
+    setEditErrors({});
   };
 
   return (
@@ -301,9 +347,14 @@ const ManageFaculty = () => {
                     name="name"
                     value={editData.name}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      editErrors.name ? 'border-red-500' : 'border-gray-300'
+                    }`}
                     required
                   />
+                  {editErrors.name && (
+                    <p className="mt-1 text-sm text-red-600">{editErrors.name}</p>
+                  )}
                 </div>
 
                 <div>
@@ -315,9 +366,14 @@ const ManageFaculty = () => {
                     name="email"
                     value={editData.email}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      editErrors.email ? 'border-red-500' : 'border-gray-300'
+                    }`}
                     required
                   />
+                  {editErrors.email && (
+                    <p className="mt-1 text-sm text-red-600">{editErrors.email}</p>
+                  )}
                 </div>
 
                 <div>
@@ -354,11 +410,16 @@ const ManageFaculty = () => {
                     name="role"
                     value={editData.role}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white ${
+                      editErrors.role ? 'border-red-500' : 'border-gray-300'
+                    }`}
                   >
                     <option value="faculty">Faculty</option>
                     <option value="admin">Admin</option>
                   </select>
+                  {editErrors.role && (
+                    <p className="mt-1 text-sm text-red-600">{editErrors.role}</p>
+                  )}
                 </div>
 
                 {/* Modal Actions */}

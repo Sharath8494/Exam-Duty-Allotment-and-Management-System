@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { motion } from "framer-motion";
@@ -11,6 +10,7 @@ import {
   validatePhone,
   validateDepartment
 } from "../../utils/validation";
+import { authAPI } from "../../services/api";
 
 const AddFaculty = ({ onAddFaculty }) => {
   const [formData, setFormData] = useState({
@@ -113,10 +113,7 @@ const AddFaculty = ({ onAddFaculty }) => {
 
     setIsSubmitting(true);
     try {
-      const response = await axios.post(
-        "http://localhost:3000/api/v1/auth/register",
-        formData
-      );
+      const response = await authAPI.register(formData);
 
       if (response.status === 200 || response.status === 201) {
         toast.success("Faculty added successfully!");
@@ -317,6 +314,7 @@ const AddFaculty = ({ onAddFaculty }) => {
                 }`}
               >
                 <option value="">Select Department</option>
+                <option value="MCA">MCA</option>
                 <option value="Computer Science">Computer Science</option>
                 <option value="Information Technology">Information Technology</option>
                 <option value="Electronics">Electronics</option>
@@ -324,11 +322,11 @@ const AddFaculty = ({ onAddFaculty }) => {
                 <option value="Civil">Civil</option>
                 <option value="Electrical">Electrical</option>
                 <option value="Chemical">Chemical</option>
-                <option value="Biotechnology">Biotechnology</option>
+                 <option value="MBA">MBA</option>
                 <option value="Mathematics">Mathematics</option>
                 <option value="Physics">Physics</option>
                 <option value="Chemistry">Chemistry</option>
-                <option value="English">English</option>
+              
                 <option value="Administration">Administration</option>
               </select>
               {errors.department && (
