@@ -264,7 +264,7 @@ const ManualDutyAssign = () => {
                         <option value="">Choose a faculty member...</option>
                         {eligibleUsers.map((user) => (
                           <option key={user.id} value={user.id}>
-                            {user.name} ({user.department})
+                            {user.name} - ({user.department})
                           </option>
                         ))}
                       </select>

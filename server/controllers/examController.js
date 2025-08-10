@@ -10,115 +10,118 @@ const {
 require('dotenv').config();
 
 exports.createExam = async (req, res) => {
-    try {
-      const { examId, examName, examDates, dueDate } = req.body;
+  try {
+    const { examId, examName, examDates, dueDate } = req.body;
 
-      // Comprehensive server-side validation
-      const validationErrors = {};
+    // ============================
+    // 1️⃣ Validation
+    // ============================
+    const validationErrors = {};
 
-      // Validate exam ID
-      const examIdValidation = validateExamId(examId);
-      if (!examIdValidation.isValid) {
-        validationErrors.examId = examIdValidation.message;
-      }
-
-      // Validate exam name
-      if (!examName || typeof examName !== 'string' || examName.trim().length < 3) {
-        validationErrors.examName = 'Exam name must be at least 3 characters long';
-      } else if (examName.trim().length > 100) {
-        validationErrors.examName = 'Exam name must be less than 100 characters';
-      }
-
-      // Validate due date
-      const dueDateValidation = validateDate(dueDate, {
-        required: true,
-        futureOnly: false
-      });
-      if (!dueDateValidation.isValid) {
-        validationErrors.dueDate = dueDateValidation.message;
-      }
-
-      // Validate exam dates array
-      if (!examDates || !Array.isArray(examDates) || examDates.length === 0) {
-        validationErrors.examDates = 'At least one exam date is required';
-      } else {
-        // Validate each exam date
-        examDates.forEach((date, index) => {
-          const dateValidation = validateDate(date.examDate, {
-            required: true,
-            futureOnly: true
-          });
-          if (!dateValidation.isValid) {
-            validationErrors[`examDate_${index}`] = `Exam date ${index + 1}: ${dateValidation.message}`;
-          }
-
-          const examDutyValidation = validateNumber(date.examDuty, {
-            required: true,
-            min: 1,
-            max: 100,
-            integer: true
-          });
-          if (!examDutyValidation.isValid) {
-            validationErrors[`examDuty_${index}`] = `Exam duty ${index + 1}: ${examDutyValidation.message}`;
-          }
-
-          const relieverDutyValidation = validateNumber(date.relieverDuty, {
-            required: true,
-            min: 1,
-            max: 100,
-            integer: true
-          });
-          if (!relieverDutyValidation.isValid) {
-            validationErrors[`relieverDuty_${index}`] = `Reliever duty ${index + 1}: ${relieverDutyValidation.message}`;
-          }
-
-          const validSessions = ['morning', 'afternoon', 'evening'];
-          if (!date.session || !validSessions.includes(date.session)) {
-            validationErrors[`session_${index}`] = `Session ${index + 1}: Must be one of morning, afternoon, or evening`;
-          }
-        });
-      }
-
-      // If there are validation errors, return them
-      if (Object.keys(validationErrors).length > 0) {
-        return res.status(400).json({
-          message: 'Validation failed',
-          errors: validationErrors
-        });
-      }
-
-      // Sanitize inputs
-      const sanitizedExamId = examId.trim();
-      const sanitizedExamName = examName.trim();
-
-      const [examResult] = await db.promise().query(
-        "INSERT INTO exams (exam_id, exam_name, dueDate) VALUES (?, ?, ?)",
-        [sanitizedExamId, sanitizedExamName, dueDate]
-      );
-  
-      const examDbId = examResult.insertId;
-  
-      const insertPromises = examDates.map(date => {
-        return db.promise().query(
-          "INSERT INTO exam_dates (exam_id, exam_date, exam_duty_count, reliever_duty_count,session) VALUES (?, ?, ?, ?,?)",
-          [
-            examDbId,
-            date.examDate,
-            date.examDuty ?? 0,
-            date.relieverDuty ?? 0,
-            date.session ?? 'morning'
-          ]
-        );
-      });
-      await Promise.all(insertPromises);
-  
-      res.status(201).json({ message: "Exam created successfully" });
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ message: "Server error while creating exam" });
+    // Validate exam ID
+    const examIdValidation = validateExamId(examId);
+    if (!examIdValidation.isValid) {
+      validationErrors.examId = examIdValidation.message;
     }
-  };
-  
+
+    // Validate exam name
+    if (!examName || typeof examName !== "string" || examName.trim().length < 3) {
+      validationErrors.examName = "Exam name must be at least 3 characters long";
+    } else if (examName.trim().length > 100) {
+      validationErrors.examName = "Exam name must be less than 100 characters";
+    }
+
+    // Validate due date
+    const dueDateValidation = validateDate(dueDate, { required: true, futureOnly: false });
+    if (!dueDateValidation.isValid) {
+      validationErrors.dueDate = dueDateValidation.message;
+    }
+
+    // Validate exam dates
+    if (!examDates || !Array.isArray(examDates) || examDates.length === 0) {
+      validationErrors.examDates = "At least one exam date is required";
+    } else {
+      examDates.forEach((date, index) => {
+        const dateValidation = validateDate(date.examDate, { required: true, futureOnly: true });
+        if (!dateValidation.isValid) {
+          validationErrors[`examDate_${index}`] = `Exam date ${index + 1}: ${dateValidation.message}`;
+        }
+
+        const examDutyValidation = validateNumber(date.examDuty, {
+          required: true,
+          min: 1,
+          max: 100,
+          integer: true,
+        });
+        if (!examDutyValidation.isValid) {
+          validationErrors[`examDuty_${index}`] = `Exam duty ${index + 1}: ${examDutyValidation.message}`;
+        }
+
+        const relieverDutyValidation = validateNumber(date.relieverDuty, {
+          required: true,
+          min: 1,
+          max: 100,
+          integer: true,
+        });
+        if (!relieverDutyValidation.isValid) {
+          validationErrors[`relieverDuty_${index}`] = `Reliever duty ${index + 1}: ${relieverDutyValidation.message}`;
+        }
+
+        const validSessions = ["morning", "afternoon", "evening"];
+        if (!date.session || !validSessions.includes(date.session)) {
+          validationErrors[`session_${index}`] = `Session ${index + 1}: Must be one of morning, afternoon, or evening`;
+        }
+      });
+    }
+
+    // Return errors if any
+    if (Object.keys(validationErrors).length > 0) {
+      return res.status(400).json({ message: "Validation failed", errors: validationErrors });
+    }
+
+    // ============================
+    // 2️⃣ Insert into `exams` table
+    // ============================
+    const sanitizedExamId = examId.trim();
+    const sanitizedExamName = examName.trim();
+
+    const [examResult] = await db.promise().query(
+      "INSERT INTO exams (exam_id, exam_name, dueDate) VALUES (?, ?, ?)",
+      [sanitizedExamId, sanitizedExamName, dueDate]
+    );
+
+    const examDbId = examResult.insertId;
+
+    // ============================
+    // 3️⃣ Insert into `exam_dates` table
+    // ============================
+    const insertPromises = examDates.map((date) => {
+      const formattedExamDate = new Date(date.examDate).toISOString().split("T")[0];
+      return db.promise().query(
+        "INSERT INTO exam_dates (exam_id, exam_date, exam_duty_count, reliever_duty_count, session) VALUES (?, ?, ?, ?, ?)",
+        [
+          examDbId,
+          formattedExamDate,
+          date.examDuty ?? 0,
+          date.relieverDuty ?? 0,
+          date.session ?? "morning",
+        ]
+      );
+    });
+
+    await Promise.all(insertPromises);
+
+    // ============================
+    // 4️⃣ Success Response
+    // ============================
+    res.status(201).json({ message: "Exam created successfully" });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error while creating exam" });
+  }
+};
+
 // Get exam by ID
 exports.getExamById = async (req, res) => {
   try {
@@ -200,7 +203,6 @@ exports.deleteExam = async (req, res) => {
   }
 };
 
-
 exports.getAllExamsWithDates = async (req, res) => {
     try {
       // Fetch all exams
@@ -211,29 +213,27 @@ exports.getAllExamsWithDates = async (req, res) => {
         exams.map(async (exam) => {
           const [dates] = await db.promise().query(
             `SELECT 
-              exam_date AS examDate, 
+              DATE_FORMAT(exam_date, '%Y-%m-%d') AS examDate, 
               exam_duty_count AS lecturersRequired, 
               reliever_duty_count AS relieverRequired,
               session as examSession
             FROM exam_dates 
             WHERE exam_id = ?`,
-            [exam.id] // use exam.id, not exam.exam_id
+            [exam.id]
           );
   
           return {
-            internalId: exam.id, // Add the internal database ID
+            internalId: exam.id,
             examId: exam.exam_id,
             examName: exam.exam_name,
-            dueDate: exam.dueDate,
+            dueDate: exam.dueDate ? new Date(exam.dueDate).toISOString().split('T')[0] : null,
             dates: dates.map((d) => ({
-              examDate: d.examDate,
-              examDutyCount : d.lecturersRequired,
+              examDate: d.examDate, // This will now be just the date part without time
+              examDutyCount: d.lecturersRequired,
               relieverDutyCount: d.relieverRequired,
               relieverDuty: d.relieverRequired > 0 ? "Yes" : "No",
-              session:d.examSession
-            })
-
-          ),
+              session: d.examSession
+            }))
           };
         })
       );
@@ -242,8 +242,8 @@ exports.getAllExamsWithDates = async (req, res) => {
     } catch (error) {
       console.error("Error fetching exams with dates:", error);
       res.status(500).json({ message: "Internal server error" });
-    }
-  };
+    } 
+};
 
 
 
@@ -434,9 +434,9 @@ exports.saveExamSelections = async (req, res) => {
         if (selection.dutyType === "Not Available") {
           await new Promise((resolve, reject) => {
             db.query(
-              `INSERT INTO exam_availability (exam_id, exam_date, user_id, availability_status, reason)
-               VALUES (?, ?, ?, ?, ?)`,
-              [selection.examId, dateStr, userId, "Not Available", selection.reason || null],
+              `INSERT INTO exam_availability (exam_id, exam_date, user_id, availability_status, reason,session)
+               VALUES (?, ?, ?, ?, ?,?)`,
+              [selection.examId, dateStr, userId, "Not Available", selection.reason || null,selection.session],
               (err) => err ? reject(err) : resolve()
             );
           });
@@ -531,29 +531,38 @@ exports.saveExamSelections = async (req, res) => {
 exports.getEligibleUsersByExamT = async (req, res) => {
   try {
     const { examId, examDate, session } = req.query;
-
+   
     if (!examId || !examDate || !session) {
       return res.status(400).json({ message: "Missing required fields" });
     }
 
     // Format the date to YYYY-MM-DD
     const formattedDate = new Date(examDate).toISOString().split("T")[0];
+    console.log(formattedDate)
+  const query = `
+  SELECT u.id, u.name, u.department
+  FROM users u
+  WHERE u.role = 'faculty'
+    AND u.id NOT IN (
+      SELECT ea.user_id
+      FROM exam_availability ea
+      WHERE ea.exam_id = ?
+        AND ea.exam_date = ?
+        AND ea.session = ?
+    )
+    AND u.id NOT IN (
+      SELECT es.user_id
+      FROM exam_selections es
+      WHERE es.exam_id = ?
+        AND es.exam_date = ?
+        AND es.session = ?
+    )
+`;
 
-    const query = `
-      SELECT u.id, u.name
-      FROM users u
-      WHERE NOT EXISTS (
-        SELECT 1
-        FROM exam_selections es
-        WHERE es.user_id = u.id
-          AND es.exam_id = ?
-          AND es.exam_date = ?
-          AND es.session = ?
-      )
-    `;
 
-    const [rows] = await db.promise().query(query, [examId, formattedDate, session]);
 
+    const [rows] = await db.promise().query(query, [examId, formattedDate,session,examId,formattedDate, session]);
+       console.log("Query Results:", rows); 
     res.status(200).json({
       message: "Eligible users fetched successfully",
       eligibleUsers: rows,
@@ -563,10 +572,6 @@ exports.getEligibleUsersByExamT = async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 };
-
-
-
-
 
 
 exports.assignDutyManually = async (req, res) => {
@@ -579,12 +584,8 @@ exports.assignDutyManually = async (req, res) => {
     });
   }
 
-  
   const d = new Date(examDate);
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  const dateStr = `${year}-${month}-${day}`; // -> "YYYY-MM-DD"
+  const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
   db.beginTransaction(async (err) => {
     if (err) {
@@ -593,7 +594,7 @@ exports.assignDutyManually = async (req, res) => {
     }
 
     try {
-      // Check for duplicate assignment
+      // 1. Duplicate check
       const [existing] = await new Promise((resolve, reject) => {
         db.query(
           "SELECT 1 FROM exam_selections WHERE user_id = ? AND exam_id = ? AND exam_date = ? AND session = ?",
@@ -601,10 +602,9 @@ exports.assignDutyManually = async (req, res) => {
           (err, results) => (err ? reject(err) : resolve(results))
         );
       });
-
       if (existing) throw new Error("User already assigned to this duty");
 
-      // Get internal exam ID
+      // 2. Get internal exam ID
       const [examRow] = await new Promise((resolve, reject) => {
         db.query(
           "SELECT id FROM exams WHERE exam_id = ?",
@@ -612,12 +612,11 @@ exports.assignDutyManually = async (req, res) => {
           (err, results) => (err ? reject(err) : resolve(results))
         );
       });
-
       if (!examRow) throw new Error("Invalid examId");
 
       const internalExamId = examRow.id;
 
-      // Lock the exam_dates row
+      // 3. Lock exam_dates row
       const [row] = await new Promise((resolve, reject) => {
         db.query(
           `SELECT id, exam_duty_count, reliever_duty_count 
@@ -628,15 +627,12 @@ exports.assignDutyManually = async (req, res) => {
           (err, results) => (err ? reject(err) : resolve(results))
         );
       });
-
       if (!row) throw new Error("No matching exam date");
 
-      const isExamDuty = dutyType === "Exam Duty";
-      const column = isExamDuty ? "exam_duty_count" : "reliever_duty_count";
-
+      const column = dutyType === "Exam Duty" ? "exam_duty_count" : "reliever_duty_count";
       if (row[column] <= 0) throw new Error(`${dutyType} slots are full`);
 
-      // Insert into exam_selections
+      // 4. Insert into exam_selections
       await new Promise((resolve, reject) => {
         db.query(
           `INSERT INTO exam_selections (user_id, exam_id, exam_date, duty_type, session) 
@@ -646,7 +642,7 @@ exports.assignDutyManually = async (req, res) => {
         );
       });
 
-      // Decrease slot count
+      // 5. Decrease slot count
       await new Promise((resolve, reject) => {
         db.query(
           `UPDATE exam_dates SET ${column} = ${column} - 1 WHERE id = ?`,
@@ -655,114 +651,172 @@ exports.assignDutyManually = async (req, res) => {
         );
       });
 
-      db.commit((err) => {
+      // 6. Commit
+      db.commit(async (err) => {
         if (err) {
           return db.rollback(() => {
             console.error("Commit failed:", err);
-            res.status(500).json({ success: false, message: "Commit failed" });
+            return res.status(500).json({ success: false, message: "Commit failed" });
           });
         }
 
-        res.status(200).json({
+        const [userRow] = await new Promise((resolve, reject) => {
+          db.query("SELECT name, email FROM users WHERE id = ?", [userId], (err, results) => {
+            if (err) reject(err);
+            else resolve(results);
+          });
+        });
+
+        if (userRow) {
+          const transporter = nodemailer.createTransport({
+            service: 'gmail',
+            auth: {
+              user: process.env.EMAIL_USER,
+              pass: process.env.EMAIL_PASS
+            }
+          });
+
+          const mailOptions = {
+            from: '"Exam Duty System" <yourcollege@gmail.com>',
+            to: userRow.email,
+            subject: `Exam Duty Assigned on ${dateStr}`,
+            html: `
+              <p>Dear ${userRow.name},</p>
+              <p>You have been assigned a <strong>${dutyType}</strong> on <strong>${dateStr}</strong> during the <strong>${session}</strong> session.</p>
+              <p>Please check the exam portal for more details.</p>
+              <br/>
+              <p>Regards,<br/>Exam Coordinator</p>
+            `
+          };
+
+          transporter.sendMail(mailOptions, (error, info) => {
+            if (error) {
+              console.error("Email sending failed:", error);
+            } else {
+              console.log("Email sent:", info.response);
+            }
+          });
+        }
+
+        return res.status(200).json({
           success: true,
           message: "Manual duty assigned successfully.",
         });
       });
+
     } catch (error) {
       db.rollback(() => {
         console.error("Transaction failed:", error);
-        res.status(500).json({ success: false, message: error.message });
+        return res.status(409).json({ success: false, message: error.message }); // 409 for conflict
       });
     }
-    const [userRow] = await new Promise((resolve, reject) => {
-      db.query("SELECT name, email FROM users WHERE id = ?", [userId], (err, results) => {
-        if (err) reject(err);
-        else resolve(results);
-      });
-    });
-  
-    if (!userRow) {
-      console.warn("Faculty email not found");
-      return;
-    }
-  
-    // Setup nodemailer transporter (replace with real credentials)
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-        // use App Passwords for Gmail, not your real password
-      }
-    });
-  
-    const mailOptions = {
-      from: '"Exam Duty System" <yourcollege@gmail.com>',
-      to: userRow.email,
-      subject: `Exam Duty Assigned on ${dateStr}`,
-      html: `
-        <p>Dear ${userRow.name},</p>
-        <p>You have been assigned a <strong>${dutyType}</strong> on <strong>${dateStr}</strong> during the <strong>${session}</strong> session.</p>
-        <p>Please check the exam portal for more details.</p>
-        <br/>
-        <p>Regards,<br/>Exam Coordinator</p>
-      `
-    };
-  
-    // Send email
-    transporter.sendMail(mailOptions, (error, info) => {
-      if (error) {
-        return console.error("Email sending failed:", error);
-      }
-      console.log("Email sent:", info.response);
-    });
-
   });
 };
 
-// Send reminder emails to faculty who have not selected exam duty for a given exam_id
+
+
+
 exports.sendExamSelectionReminders = async (req, res) => {
-  const { exam_id } = req.body; // expects exam_id in request body
+  const { exam_id } = req.body;
   if (!exam_id) {
     return res.status(400).json({ message: 'exam_id is required' });
   }
+
   try {
-    // Find all faculty who have NOT selected for this exam_id
+    // 1. Get exam details
+    const [exam] = await db.promise().query(
+      'SELECT exam_id, exam_name FROM exams WHERE id = ?',
+      [exam_id]
+    );
+    if (!exam.length) {
+      return res.status(404).json({ message: 'Exam not found' });
+    }
+    const examName = exam[0].exam_name;
+    const examCode = exam[0].exam_id;
+
+    // 2. Find faculty who haven't selected for this exam
     const [faculty] = await db.promise().query(
-      `SELECT u.*
+      `SELECT u.id, u.name, u.email
        FROM users u
        WHERE u.role = 'faculty'
          AND NOT EXISTS (
            SELECT 1 FROM exam_selections es
-           WHERE es.user_id = u.id
-             AND es.exam_id = ?
+           WHERE es.user_id = u.id AND es.exam_id = ?
          )`,
       [exam_id]
     );
 
+    // 3. Get admin emails
+    const [admins] = await db.promise().query(
+      "SELECT email FROM users WHERE role = 'admin'"
+    );
+    const adminEmails = admins.map(admin => admin.email);
+
     let sentCount = 0;
+    const nonResponders = [];
+    const currentDate = new Date().toLocaleDateString();
+
+    // 4. Send reminders to faculty
     for (const user of faculty) {
-      const prompt = `Compose a polite reminder email to ${user.name} (email: ${user.email}) reminding them that tomorrow is the last day to select their exam duty dates for exam ID ${exam_id}.`;
-      let emailContent = '';
+      const prompt = `Compose a polite reminder email to Professor ${user.name} reminding them to select their exam duty dates for ${examName} (${examCode}) by tomorrow. Keep it professional and under 100 words.`;
+      
       try {
-        emailContent = await getTinyLLaMAEmailContent(prompt);
-      } catch (err) {
-        console.error('ollama API error:', err.message);
-        continue;
-      }
-      try {
-        await sendEmail(user.email, 'Reminder: Select Your Exam Duty Dates', emailContent);
+        const emailContent = await getGeminiEmailContent(prompt);
+        await sendEmail(
+          user.email,
+          `Urgent: Select Your Exam Duty Dates for ${examCode}`,
+          emailContent
+        );
         sentCount++;
+        nonResponders.push(`${user.name} (${user.email})`);
       } catch (err) {
-        console.error('Email send error:', err.message);
+        console.error(`Error sending to ${user.email}:`, err.message);
+        nonResponders.push(`${user.name} (${user.email}) - FAILED`);
       }
     }
-    res.status(200).json({ message: `Reminders sent to ${sentCount} faculty.` });
+
+    // 5. Send summary to admin
+    if (adminEmails.length > 0 && faculty.length > 0) {
+      try {
+        const adminSubject = `[Action Required] ${faculty.length} Faculty Haven't Selected Duties for ${examCode}`;
+        const adminContent = `
+        Exam Duty Selection Status - ${currentDate}
+        -------------------------------
+        Exam: ${examName} (${examCode})
+        Total Non-responders: ${faculty.length}
+        Reminders Attempted: ${sentCount}
+        
+        Faculty Not Yet Responded:
+        ${nonResponders.join('\n')}
+        
+        Please follow up with these faculty members.
+        `;
+
+        await sendEmail(
+          adminEmails,
+          adminSubject,
+          adminContent
+        );
+      } catch (err) {
+        console.error('Error sending admin notification:', err.message);
+      }
+    }
+
+    res.status(200).json({
+      message: `Reminders sent to ${sentCount} faculty. Admin notified about ${faculty.length} non-responders.`,
+      nonResponders: faculty.map(f => ({ id: f.id, name: f.name, email: f.email }))
+    });
+
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error while sending reminders' });
+    console.error('Server error:', error);
+    res.status(500).json({ 
+      message: 'Server error while sending reminders',
+      error: error.message 
+    });
   }
+
 };
+
 
 exports.updateExamStatus = async () => {
   try {

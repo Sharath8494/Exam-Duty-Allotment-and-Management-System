@@ -1,18 +1,35 @@
+const { getGeminiEmailContent, sendEmail } = require('./controllers/aiEmailAgent');
+require('dotenv').config();
 
-// Load .env
-const { getTinyLLaMAEmailContent, sendEmail } = require('./controllers/aiEmailAgent.js'); // Update with actual file name
-
-(async () => {
+async function testEmailSystem() {
   try {
-    const prompt = 'Write a formal email to inform a professor about an upcoming exam duty on 20th July from 10 AM to 1 PM in Room 203.';
+    // Test prompt
+    const prompt = "Write a professional email reminding faculty about their exam duty tomorrow. Keep it under 100 words.";
+    console.log("Generating email content...");
     
-    const emailText = await getTinyLLaMAEmailContent(prompt);
-    console.log('\n✅ AI Response:\n', emailText);
+    const emailContent = await getGeminiEmailContent(prompt);
+    console.log("Generated Email Content:\n", emailContent);
+
+    if (emailContent && !emailContent.includes("Could not generate")) {
+      const testEmail = "your.test@email.com"; // Replace with actual email
+      console.log(`\nSending test email to ${testEmail}...`);
+      
+      await sendEmail(
+        testEmail,
+        "Test: Exam Duty Reminder",
+        emailContent
+      );
+      console.log("Test email sent successfully!");
+    }
     
-    // Comment this if you don't want to send the email during testing
-    await sendEmail('praneethkumar189201@gmail.com', 'Exam Duty Notification', emailText);
-    console.log('\n📧 Email sent successfully!');
-  } catch (err) {
-    console.error('\n❌ Error:', err.message);
+  } catch (error) {
+    console.error("Test failed:", error.message);
+    console.log("\nTroubleshooting Tips:");
+    console.log("1. Verify GEMINI_API_KEY in .env file");
+    console.log("2. Check API is enabled at: https://console.cloud.google.com/apis/library/generativelanguage.googleapis.com");
+    console.log("3. Ensure your billing is set up (free tier available)");
+    console.log("4. Try a simpler/shorter prompt");
   }
-})();
+}
+
+testEmailSystem();

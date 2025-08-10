@@ -201,7 +201,7 @@ exports.updateUserRole = (req, res) => {
     return res.status(400).json({ error: 'Role is required' });
   }
 
-  const validRoles = ['faculty', 'admin', 'exam_duty_officer'];
+  const validRoles = ['Faculty', 'Admin'];
   if (!validRoles.includes(role)) {
     return res.status(400).json({ error: 'Invalid role' });
   }

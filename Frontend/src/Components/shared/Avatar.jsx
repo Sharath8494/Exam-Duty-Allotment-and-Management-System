@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 
 const Avatar = ({ 
   user, 
@@ -26,7 +27,9 @@ const Avatar = ({
   };
 
   const borderClass = showBorder ? `border-4 ${borderColor}` : "";
-  
+  const [profilePic, setProfilePic] = useState(null);
+  const [error, setError] = useState(null);
+
   const getInitials = (name) => {
     if (!name) return "U";
     return name
@@ -37,18 +40,45 @@ const Avatar = ({
       .slice(0, 2);
   };
 
+  const user1 = JSON.parse(localStorage.getItem('user'));
+
+  useEffect(() => {
+    const fetchProfilePic = async () => {
+      try {
+        const response = await axios.get(
+          `http://localhost:3000/api/v1/users/user/${user.id}/profile-picture`
+        );
+        setProfilePic(response.data.picurl);
+      } catch (err) {
+        setError("Failed to fetch profile picture");
+        console.error(err);
+      }
+    };
+
+    if (user?.id) {
+      fetchProfilePic();
+    }
+  }, [user?.id]);
+
   const generateAvatarUrl = (name, size) => {
     const initials = getInitials(name);
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(initials)}&background=3b82f6&color=ffffff&size=${size}&font-size=0.6&bold=true`;
   };
 
-  const defaultImage = "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=" + sizePx[size] + "&h=" + sizePx[size] + "&q=80";
+  const defaultImage = `https://images.unsplash.com/photo-1472099645785-5658abf4ff4e
+    ?ixlib=rb-4.0.3
+    &ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D
+    &auto=format&fit=crop&w=${sizePx[size]}&h=${sizePx[size]}&q=80`
+    .replace(/\s+/g, '');
 
   return (
-    <div className={`${sizeClasses[size]} rounded-full ${borderClass} overflow-hidden bg-gradient-to-br from-blue-400 to-purple-500 shadow-lg ${className}`}>
+    <div
+      className={`${sizeClasses[size]} rounded-full ${borderClass} overflow-hidden 
+        bg-gradient-to-br from-blue-400 to-purple-500 shadow-lg ${className}`}
+    >
       <img
-        src={user?.profile_picture ? `/${user.profile_picture}` : defaultImage}
-        alt={`${user?.name || "User"}'s profile`}
+        src={profilePic}
+        alt={`${user1?.name || "User"}'s profile`}
         className="w-full h-full object-cover"
         onError={(e) => {
           e.target.src = generateAvatarUrl(user?.name, sizePx[size]);

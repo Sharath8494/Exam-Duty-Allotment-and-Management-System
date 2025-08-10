@@ -105,7 +105,7 @@ const ManageFaculty = () => {
   const handleSubmitEdit = async (e) => {
     e.preventDefault();
     try {
-      await axios.put(`http://localhost:3000/api/v1/users/${selectedFaculty.id}`, editData);
+      await axios.put(`http://localhost:3000/api/v1/users/${selectedFaculty.id}/role`, editData);
       toast.success("Faculty updated successfully");
       setIsModalOpen(false);
       await fetchFaculty();
@@ -210,7 +210,7 @@ const ManageFaculty = () => {
               <div className="p-6 pb-4">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center space-x-3">
-                    <Avatar name={faculty.name} size="md" />
+                    <img src={faculty.profilePicture } class="w-12 h-12 rounded-full" />
                     <div>
                       <h3 className="font-semibold text-gray-900">{faculty.name}</h3>
                       <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${

@@ -173,6 +173,7 @@ exports.login = (req, res) => {
         role: user.role,
         phone: user.phone,
         department: user.department,
+        profilepic:user.profile_picture,
         is_email_verified: user.is_email_verified
       }
     });
